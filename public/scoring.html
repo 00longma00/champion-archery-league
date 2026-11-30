@@ -188,12 +188,12 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start p-3 sm:p-6 pb-36">
-  <div id="main-app-container" class="w-full max-w-2xl mx-auto space-y-5">
+  <div id="main-app-container" class="relative z-10 w-full max-w-2xl mx-auto space-y-5">
 
     <!-- Top Navigation Header -->
     <header class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3.5 gap-2">
       <div class="flex items-center space-x-3 cursor-pointer" onclick="showEventsHub()">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-red-500 to-sky-500 p-0.5 shadow-lg shadow-amber-500/20 shrink-0">
+        <div data-theme-crest-ring class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-red-500 to-sky-500 p-0.5 shadow-lg shadow-amber-500/20 shrink-0">
           <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
             <svg viewBox="0 0 64 64" class="w-8 h-8">
               <circle cx="32" cy="32" r="22" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-opacity="0.35"/>
@@ -207,9 +207,10 @@
           </div>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             <span id="header-app-title">League Scoring</span>
             <span id="header-app-badge" class="text-[10px] bg-amber-500/15 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/30 uppercase">Live</span>
+            <span data-theme-header-pill class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
           </h1>
           <p id="header-app-subtitle" class="text-[11px] text-slate-400">Bale Assignment • Keypad Scoring • Leaderboard</p>
         </div>
@@ -1575,6 +1576,7 @@
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
+    import { applySiteTheme } from './site-themes.js?v=20261130';
     import {
       normalizeBaleCapacities,
       baleCapacity,
@@ -6555,10 +6557,15 @@
       handleScorerSelectChange
     });
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', loadEventsHub);
-    } else {
+    function bootScoringPage() {
+      applySiteTheme();
       loadEventsHub();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootScoringPage);
+    } else {
+      bootScoringPage();
     }
   </script>
 </body>

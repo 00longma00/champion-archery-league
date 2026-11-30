@@ -153,13 +153,13 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
-  <div class="w-full max-w-xl mx-auto space-y-6">
+  <div class="relative z-10 w-full max-w-xl mx-auto space-y-6 pb-6">
 
     <!-- Top Header & Custom Bow Crest Logo -->
     <header class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-4 gap-3">
       <div class="flex items-center space-x-3">
         <!-- Custom Recurve Bow + Target Crest SVG -->
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-red-500 to-sky-500 p-0.5 shadow-lg shadow-amber-500/20 shrink-0">
+        <div data-theme-crest-ring class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-red-500 to-sky-500 p-0.5 shadow-lg shadow-amber-500/20 shrink-0">
           <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
             <svg viewBox="0 0 64 64" class="w-9 h-9">
               <circle cx="32" cy="32" r="22" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.3"/>
@@ -174,8 +174,9 @@
           </div>
         </div>
         <div>
-          <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-            Archery League
+          <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
+            <span>Archery League</span>
+            <span data-theme-header-pill class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
           </h1>
           <p class="text-xs text-slate-400">Sunday Night RSVP</p>
         </div>
@@ -274,7 +275,7 @@
     <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 shadow-xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <span>🏹</span>
+          <span data-theme-rsvp-icon>🏹</span>
           <span>Your RSVP</span>
         </h3>
       </div>
@@ -362,9 +363,9 @@
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" id="btn-submit"
+        <button type="submit" id="btn-submit" data-theme-submit-btn
           class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-3 rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
-          <span>🏹</span>
+          <span data-theme-rsvp-icon>🏹</span>
           <span>Save RSVP</span>
         </button>
       </form>
@@ -489,6 +490,7 @@
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
+  import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261130';
     // Every spelling of an archer ("Long", "Long Ma") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appState = null;
@@ -928,8 +930,9 @@
         alert(err.message || ('Error submitting RSVP: ' + err));
       } finally {
         if (submitBtn) {
+          const icon = getSiteTheme().rsvpIcon || '🏹';
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `<span>🏹</span> <span>Save RSVP</span>`;
+          submitBtn.innerHTML = `<span data-theme-rsvp-icon>${icon}</span> <span>Save RSVP</span>`;
         }
       }
     }
@@ -1145,6 +1148,7 @@
     }
 
     function init() {
+      applySiteTheme();
       try {
         const savedName = archerDirectory.display(localStorage.getItem('archery_league_name') || '');
         if (savedName) {
