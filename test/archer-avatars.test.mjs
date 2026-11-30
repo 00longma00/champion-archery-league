@@ -1,6 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESET_AVATAR_IDS, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher, isPresetAvatar } from '../archer-avatars.js';
+import {
+  ACTIVE_AVATAR_THEME,
+  PRESET_AVATAR_IDS,
+  HOLIDAY_AVATAR_IDS,
+  ALL_PRESET_AVATAR_IDS,
+  leastUsedAvatar,
+  planArcherAvatars,
+  rosterAvatarsByArcher,
+  isPresetAvatar,
+  isHolidayIconAvatar
+} from '../archer-avatars.js';
+import {
+  CLASSIC_PET_AVATARS,
+  CHRISTMAS_PET_AVATARS,
+  HOLIDAY_ICON_AVATARS,
+  DEFAULT_NEUTRAL_AVATAR,
+  getActiveThemePack,
+  getThemeAvatars,
+  resolvePresetAvatar
+} from '../avatar-themes.js';
 
 const history = [
   { name: 'Maxwell Shepherd', avatar_id: 'husky_dog', date: '2026-10-24' },
@@ -83,3 +102,64 @@ test('roster badges are looked up by any spelling of the name', () => {
   assert.equal(byKey.get('alex grossman'), 'golden_dog');
   assert.equal(byKey.has('tz'), false, 'default_target is not a badge');
 });
+
+test('Christmas theme pack is active and preserves all 18 original classic pets alongside Christmas variants', () => {
+  assert.equal(ACTIVE_AVATAR_THEME, 'christmas');
+  assert.equal(Object.keys(CLASSIC_PET_AVATARS).length, 18);
+  assert.equal(Object.keys(CHRISTMAS_PET_AVATARS).length, 18);
+
+  const christmasCatalog = getThemeAvatars('christmas');
+  const defaultCatalog = getThemeAvatars('default');
+
+  for (const id of PRESET_AVATAR_IDS) {
+    const classic = CLASSIC_PET_AVATARS[id];
+    const xmas = CHRISTMAS_PET_AVATARS[id];
+    assert.ok(classic && xmas, `both classic and christmas variants exist for ${id}`);
+    assert.notEqual(classic.svg, xmas.svg, `${id} has distinct Christmas SVG artwork`);
+    assert.notEqual(classic.title, xmas.title, `${id} has distinct Christmas title`);
+    assert.match(classic.svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.match(xmas.svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.equal(christmasCatalog[id].svg, xmas.svg, `christmas theme resolves ${id} to Christmas variant`);
+    assert.equal(defaultCatalog[id].svg, classic.svg, `default theme reverts ${id} cleanly to original classic`);
+  }
+});
+
+test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, and are not auto-assigned', () => {
+  assert.equal(HOLIDAY_AVATAR_IDS.length, 9);
+  assert.equal(ALL_PRESET_AVATAR_IDS.length, 27);
+
+  const christmasPack = getActiveThemePack('christmas');
+  assert.ok(christmasPack.extraTab, 'christmas pack exposes a separate holiday tab');
+  assert.equal(christmasPack.extraTab.isNew, true, 'holiday tab carries the NEW badge');
+  assert.deepEqual(christmasPack.extraTab.ids, HOLIDAY_AVATAR_IDS);
+
+  const defaultPack = getActiveThemePack('default');
+  assert.equal(defaultPack.extraTab, null, 'default pack hides the holiday tab');
+
+  const defaultCatalog = getThemeAvatars('default');
+  for (const id of HOLIDAY_AVATAR_IDS) {
+    assert.equal(isPresetAvatar(id), true);
+    assert.equal(isHolidayIconAvatar(id), true);
+    assert.ok(HOLIDAY_ICON_AVATARS[id], `${id} exists in HOLIDAY_ICON_AVATARS`);
+    assert.match(HOLIDAY_ICON_AVATARS[id].svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.equal(defaultCatalog[id].id, id, `previously-picked ${id} still renders after reverting theme`);
+  }
+
+  // Auto-assignment always picks from the 18 core pets, never a standalone holiday icon
+  for (let i = 0; i < 50; i++) {
+    const picked = leastUsedAvatar(HOLIDAY_AVATAR_IDS);
+    assert.ok(PRESET_AVATAR_IDS.includes(picked));
+    assert.equal(isHolidayIconAvatar(picked), false);
+  }
+
+  // Explicitly picked holiday icons are preserved by planArcherAvatars
+  const plan = planArcherAvatars({
+    roster: [{ name: 'Long Ma', avatarId: 'santa_claus' }],
+    pastEntries: [{ name: 'Long', avatar_id: 'bengal_cat', date: '2026-10-24' }]
+  });
+  assert.equal(plan.get('long ma').avatarId, 'santa_claus');
+  assert.equal(plan.get('long ma').source, 'picked');
+
+  assert.equal(resolvePresetAvatar('unknown_id'), DEFAULT_NEUTRAL_AVATAR);
+});
+

@@ -19,7 +19,7 @@ import { deriveHubKey, generateSaltHex, sha256Hex, HUB_KEY_VERSION } from "./hub
 import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
-import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js";
+import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
 import {
   chunk,
   parseArrows,

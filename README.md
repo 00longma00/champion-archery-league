@@ -17,6 +17,8 @@ To link a new nickname or fix a typo, either add it to `KNOWN_ARCHER_ALIASES` in
 ## Archer Badges
 Every archer wears one of 18 preset badges, the same one on every event. Returning archers keep the badge they picked or last wore; new archers are given a random one nobody wears yet (a random least-used one once all 18 are taken). Archers can change theirs on the RSVP page with **Change Badge**.
 
+**Seasonal Theme Packs:** Original pet artwork and seasonal variants live in `avatar-themes.js` (and `public/` + `docs/`). Set `ACTIVE_AVATAR_THEME` in `archer-avatars.js` to `'christmas'` to dress all 18 classic pets in their Christmas variants and show the **Holiday Icons (`NEW`)** tab in the badge picker; set it back to `'default'` (and copy to `public/` and `docs/`) to immediately revert all archers to their original classic pets without modifying Firestore records.
+
 `node scripts/assign-avatars.mjs` previews giving badges to existing roster entries; add `--write` to save them. It only fills in missing badges and never replaces one an archer already has.
 
 ## Bale Limits

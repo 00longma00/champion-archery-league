@@ -4,8 +4,16 @@
 // Every archer keeps one badge: the one they picked, otherwise the one they used
 // most recently in a league. Archers with no badge get one nobody uses yet, or
 // a random least-used one once all 18 are taken.
+//
+// Theme packs (see avatar-themes.js):
+//   Set ACTIVE_AVATAR_THEME to 'christmas' to display every archer's classic pet
+//   in its duplicated Christmas variant and enable the Holiday Icons tab.
+//   Set back to 'default' after the holidays to immediately revert all 18 pets
+//   to their originals without modifying any Firestore records.
 
 import { archerDirectory } from './archer-names.js';
+
+export const ACTIVE_AVATAR_THEME = 'christmas';
 
 export const PRESET_AVATAR_IDS = [
   'tabby_cat', 'calico_cat', 'shiba_dog', 'husky_dog', 'golden_dog', 'shadow_cat',
@@ -13,12 +21,24 @@ export const PRESET_AVATAR_IDS = [
   'scottish_fold_cat', 'german_shepherd_dog', 'border_collie_dog', 'samoyed_dog', 'dachshund_dog', 'poodle_dog'
 ];
 
+export const HOLIDAY_AVATAR_IDS = [
+  'santa_claus', 'rudolph_reindeer', 'frosty_snowman', 'holiday_elf', 'gingerbread_archer',
+  'christmas_tree', 'winter_penguin', 'polar_bear', 'nutcracker_soldier'
+];
+
+export const ALL_PRESET_AVATAR_IDS = [...PRESET_AVATAR_IDS, ...HOLIDAY_AVATAR_IDS];
+
 export function isPresetAvatar(id) {
-  return PRESET_AVATAR_IDS.includes(id);
+  return ALL_PRESET_AVATAR_IDS.includes(id);
+}
+
+export function isHolidayIconAvatar(id) {
+  return HOLIDAY_AVATAR_IDS.includes(id);
 }
 
 // A preset nobody (or the fewest archers) wears, picked at random among those tied,
 // so new archers don't all start with the same badge. `random` returns [0, 1).
+// Auto-assignment always draws from the 18 core pet badges so seasonal themes stay reversible.
 export function leastUsedAvatar(usedAvatarIds = [], random = Math.random) {
   const counts = new Map(PRESET_AVATAR_IDS.map(id => [id, 0]));
   usedAvatarIds.forEach(id => { if (counts.has(id)) counts.set(id, counts.get(id) + 1); });
