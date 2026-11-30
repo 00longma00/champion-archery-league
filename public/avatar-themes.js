@@ -170,8 +170,8 @@ export const CLASSIC_PET_AVATARS = {
       <ellipse cx="68" cy="46" rx="7" ry="15" transform="rotate(-15 68 46)" fill="#ca8a04"/>
       <circle cx="46" cy="45" r="20" fill="#facc15"/>
       <ellipse cx="46" cy="52" rx="11" ry="8" fill="#fef08a"/>
-      <path d="M28 32 Q46 22 64 32 Z" fill="#10b981"/>
-      <path d="M26 32 Q46 28 68 34" stroke="#059669" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M28 32 Q46 22 64 32 Z" fill="#1d4ed8"/>
+      <path d="M26 32 Q46 28 68 34" stroke="#1e3a8a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <circle cx="38" cy="42" r="3.4" fill="#0f172a"/>
       <circle cx="54" cy="42" r="3.4" fill="#0f172a"/>
       <ellipse cx="46" cy="49" rx="4.5" ry="3.2" fill="#451a03"/>
@@ -672,21 +672,21 @@ const XMAS_OVERLAYS = {
       <circle cx="58" cy="18" r="3.4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>`,
   fullSantaHat: `
       <path d="M26 34 Q36 10 62 17 Q68 20 67 27 L63 34 Z" fill="#dc2626"/>
-      <rect x="24" y="30" width="43" height="6.5" rx="3.2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+      <rect x="23" y="30" width="46" height="6.5" rx="3.2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
       <circle cx="68" cy="25" r="4.4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>`,
   topknotSanta: `
       <path d="M34 22 Q44 5 61 13 L57 22 Z" fill="#dc2626"/>
       <rect x="32.5" y="19" width="27" height="5" rx="2.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
       <circle cx="61" cy="14" r="3.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>`,
   elfHat: `
-      <path d="M32 32 Q44 9 62 16 L58 32 Z" fill="#16a34a"/>
-      <polygon points="31,32 37,27 42,32 47,27 52,32 59,27 59,33 31,33" fill="#dc2626"/>
+      <path d="M32 32 Q44 9 62 16 L58 32 Z" fill="#dc2626"/>
+      <polygon points="31,32 37,27 42,32 47,27 52,32 59,27 59,33 31,33" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
       <circle cx="63" cy="17" r="3.8" fill="#facc15" stroke="#b45309" stroke-width="0.8"/>`,
   antlers: `
       <path d="M38 26 L33 11 M35 17 L28 15 M37 21 L42 14" stroke="#78350f" stroke-width="2.8" stroke-linecap="round" fill="none"/>
       <path d="M54 26 L59 11 M57 17 L64 15 M55 21 L50 14" stroke="#78350f" stroke-width="2.8" stroke-linecap="round" fill="none"/>
       <path d="M34 27 Q46 23 58 27" stroke="#dc2626" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <circle cx="46" cy="25" r="2.2" fill="#22c55e"/>
+      <circle cx="46" cy="25" r="2.2" fill="#facc15"/>
       <circle cx="46" cy="25" r="1.1" fill="#ef4444"/>`,
   redScarf: `
       <path d="M31 63 Q46 69 61 63" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" fill="none"/>
@@ -933,7 +933,7 @@ export const HOLIDAY_ICON_AVATARS = {
       <rect x="28" y="29" width="36" height="4.5" rx="2" fill="#1e293b"/>
       <rect x="34" y="14" width="24" height="16" rx="2.5" fill="#1e293b"/>
       <rect x="34" y="25" width="24" height="4" fill="#ef4444"/>
-      <circle cx="54" cy="27" r="2.2" fill="#22c55e"/>
+      <circle cx="54" cy="27" r="2.2" fill="#facc15"/>
       <path d="M73 16 C83 28, 83 72, 73 84" fill="none" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round"/>
       <polyline points="73,16 38,54 73,84" fill="none" stroke="#bae6fd" stroke-width="1.5"/>
       <circle cx="74" cy="54" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
@@ -947,7 +947,7 @@ export const HOLIDAY_ICON_AVATARS = {
     shortLabel: 'Elf',
     emoji: '🧝',
     title: 'North Pole Elf Sharp-Shooter',
-    traits: 'Jingle-bell hat • Aiming wink',
+    traits: 'Red jingle-bell hat • Aiming wink',
     borderClass: 'border-emerald-400',
     bgClass: 'bg-emerald-500/15',
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
@@ -967,8 +967,8 @@ export const HOLIDAY_ICON_AVATARS = {
       <ellipse cx="34" cy="50" rx="3" ry="1.8" fill="#fda4af"/>
       <ellipse cx="58" cy="50" rx="3" ry="1.8" fill="#fda4af"/>
       <path d="M41 54 Q46 58 51 54" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M27 36 Q38 10 66 19 L62 36 Z" fill="#16a34a"/>
-      <polygon points="26,35 34,30 41,36 48,30 55,36 64,31 64,37 26,37" fill="#dc2626"/>
+      <path d="M27 36 Q38 10 66 19 L62 36 Z" fill="#dc2626"/>
+      <polygon points="26,35 34,30 41,36 48,30 55,36 64,31 64,37 26,37" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
       <circle cx="67" cy="20" r="4.5" fill="#facc15" stroke="#b45309" stroke-width="1"/>
       <path d="M73 16 C83 28, 83 72, 73 84" fill="none" stroke="#10b981" stroke-width="4.2" stroke-linecap="round"/>
       <polyline points="73,16 38,54 73,84" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
