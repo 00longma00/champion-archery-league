@@ -400,6 +400,19 @@
       </div>
     </section>
 
+    <!-- Slim Feature Request & Idea Board Banner -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 text-xs text-slate-300">
+        <i class="fa-solid fa-lightbulb text-amber-400"></i>
+        <span>Have an idea to make the league app better?</span>
+      </div>
+      <button id="feature-request-btn" type="button"
+              class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+        <i class="fa-solid fa-comment-dots text-amber-400"></i>
+        <span>Request a Feature</span>
+      </button>
+    </section>
+
     <!-- Footer -->
     <footer class="text-center text-xs text-slate-500 pb-8 space-y-2">
       <div class="flex items-center justify-center gap-4">
@@ -487,8 +500,9 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus } from './firebase-adapter.js?v=20261206';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, submitFeatureRequest, voteFeatureRequest } from './firebase-adapter.js?v=20261206c';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
+  import { initFeatureRequests } from './feature-requests.js?v=20261206';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -1152,6 +1166,13 @@
     function init() {
       applySiteTheme();
       initBackupStatus({ fetchBackupStatus: getBackupStatus });
+      initFeatureRequests({
+        page: 'rsvp',
+        fetchRequests: getFeatureRequests,
+        submitRequest: submitFeatureRequest,
+        voteRequest: voteFeatureRequest,
+        getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || ''
+      });
       try {
         const savedName = archerDirectory.display(localStorage.getItem('archery_league_name') || '');
         if (savedName) {

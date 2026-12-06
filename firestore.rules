@@ -236,6 +236,25 @@ service cloud.firestore {
       allow delete: if canDeleteOwned();
     }
 
+    // ---------- feature requests & idea board ----------
+
+    match /feature_requests/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 300
+        && request.resource.data.category in ['Idea', 'Scoring', 'RSVP', 'Private Hub', 'Bug']
+        && request.resource.data.status == 'open'
+        && request.resource.data.votes == 1
+        && request.resource.data.created_at is string;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+        && request.resource.data.votes is int
+        && request.resource.data.votes >= 0
+        && (request.resource.data.votes == resource.data.votes + 1
+            || request.resource.data.votes == resource.data.votes - 1);
+      allow delete: if false;
+    }
+
     // ---------- everything else: unchanged open access ----------
     // Not a recursive wildcard, and the league collections are excluded,
     // because any rule that allows a write wins over the ones above.
@@ -244,7 +263,8 @@ service cloud.firestore {
       allow read, write: if !(collectionName in
         ['scoring_events', 'end_scores', 'event_participants', 'scoring_groups',
          'private_hubs', 'private_hub_keys', 'private_events', 'private_end_scores',
-         'private_participants', 'private_groups', 'private_league_notes']);
+         'private_participants', 'private_groups', 'private_league_notes',
+         'feature_requests']);
     }
   }
 }

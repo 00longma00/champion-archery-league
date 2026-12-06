@@ -14,12 +14,13 @@ import {
   onSnapshot,
   app
 } from "./firebase-config.js";
-import { writeBatch, limit, startAfter, deleteField, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { writeBatch, limit, startAfter, deleteField, getCountFromServer, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { deriveHubKey, generateSaltHex, sha256Hex, HUB_KEY_VERSION } from "./hub-keys.js";
 import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
+import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js";
 import {
   chunk,
   parseArrows,
@@ -1753,6 +1754,58 @@ export async function submitSiteFeedback({ message, page = "unknown" }) {
     remaining: Math.max(0, FEEDBACK_DAILY_LIMIT - newCount)
   };
 }
+
+// ============================================================================
+// FEATURE REQUESTS & LEAGUE IDEA BOARD (FIRESTORE-BACKED WITH VOTING)
+// ============================================================================
+export async function getFeatureRequests() {
+  const q = query(collection(db, "feature_requests"), limit(100));
+  const snap = await getDocs(q);
+  const items = [];
+  snap.forEach(d => {
+    const data = d.data() || {};
+    items.push({
+      id: data.id || d.id,
+      category: normalizeFeatureCategory(data.category),
+      message: String(data.message || ""),
+      author: String(data.author || ""),
+      status: data.status === "planned" || data.status === "done" ? data.status : "open",
+      votes: Math.max(0, Number(data.votes || 0)),
+      page: String(data.page || ""),
+      created_at: String(data.created_at || "")
+    });
+  });
+  return sortFeatureRequests(items);
+}
+
+export async function submitFeatureRequest({ message, category = "Idea", author = "", page = "rsvp" }) {
+  const clean = validateFeatureRequestInput({ message, category, author });
+  const now = new Date().toISOString();
+  const id = `fr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const record = {
+    id,
+    category: clean.category,
+    message: clean.message,
+    author: clean.author,
+    status: "open",
+    votes: 1,
+    page: String(page || "rsvp").slice(0, 40),
+    created_at: now
+  };
+  await setDoc(doc(db, "feature_requests", id), record);
+  return record;
+}
+
+export async function voteFeatureRequest(id, delta = 1) {
+  const cleanId = String(id || "").trim();
+  const step = delta === -1 ? -1 : 1;
+  if (!cleanId) throw new Error("Missing feature request id.");
+  await updateDoc(doc(db, "feature_requests", cleanId), {
+    votes: increment(step)
+  });
+  return { success: true, id: cleanId, delta: step };
+}
+
 
 
 
