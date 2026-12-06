@@ -24,7 +24,7 @@ export function classifyBackupStatus(data, nowMs = Date.now()) {
       relative: 'never',
       title: 'Backup Status Unavailable',
       tooltip: 'Backup status not yet recorded',
-      note: 'No backup heartbeat has been recorded yet. Run the Firestore Backup workflow in your private backup repository.'
+      note: 'Backup status has not been recorded yet.'
     };
   }
 
@@ -41,7 +41,7 @@ export function classifyBackupStatus(data, nowMs = Date.now()) {
       relative,
       title: 'Score Drop Detected',
       tooltip: `Alert: Score count dropped in last backup (${relative})`,
-      note: `A score collection lost documents in the latest backup${details}. Previous scores are preserved in Git history and can be restored anytime.`
+      note: `A score count drop was detected in the latest backup${details}. Previous backups are preserved and can be restored.`
     };
   }
 
@@ -51,7 +51,7 @@ export function classifyBackupStatus(data, nowMs = Date.now()) {
       relative,
       title: `Backup Overdue (${relative})`,
       tooltip: `Backup overdue — last synced ${relative}`,
-      note: 'No backup has completed in over 36 hours. Check the Actions tab in your private backup repository to make sure the schedule is active.'
+      note: 'No backup has completed in over 36 hours.'
     };
   }
 
@@ -60,7 +60,7 @@ export function classifyBackupStatus(data, nowMs = Date.now()) {
     relative,
     title: `Backed Up ${relative}`,
     tooltip: `Scores backed up ${relative} (${Number(data.total_documents || 0).toLocaleString()} records)`,
-    note: 'All league and Private Hub scores are safely backed up to your private GitHub repository. Automatic sync runs nightly.'
+    note: 'All league and Private Hub scores are safely backed up. Automatic backup runs nightly.'
   };
 }
 
