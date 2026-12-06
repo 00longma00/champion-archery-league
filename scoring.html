@@ -216,7 +216,7 @@
         </div>
       </div>
 
-      <!-- League Navigation Bar: Scoring, Private Hub, Group wise, then separated RSVP -->
+      <!-- League Navigation Bar: Scoring, Private Hub, then separated RSVP -->
       <div id="nav-group-league" class="flex flex-wrap items-center gap-2">
         <button id="btn-all-events" onclick="showEventsHub()" class="hidden text-xs text-slate-300 hover:text-white transition bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <i class="fa-solid fa-layer-group text-amber-400"></i>
@@ -234,15 +234,6 @@
           <i class="fa-solid fa-user-shield text-sky-400"></i>
           <span>Private Hub</span>
         </button>
-        <a href="https://archery.mshep.com/" 
-           target="_blank" 
-           rel="noopener noreferrer" 
-           title="Group wise: Target photo analysis & arrow grouping (archery.mshep.com)" 
-           class="text-xs text-teal-300 hover:text-teal-200 transition bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/40 px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-bold">
-          <i class="fa-solid fa-circle-dot text-teal-400"></i>
-          <span>Group wise</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
-        </a>
 
         <!-- Separator -->
         <span class="h-4 w-px bg-slate-800 hidden sm:inline-block mx-0.5" aria-hidden="true"></span>
@@ -256,34 +247,34 @@
         </a>
       </div>
 
-      <!-- Private Hub Navigation Bar -->
-      <div id="nav-group-private" class="hidden flex flex-wrap items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-        <button id="nav-btn-sessions" onclick="showEventsHub()" class="text-xs font-extrabold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow">
-          <i class="fa-solid fa-bullseye"></i>
-          <span>Sessions &amp; Scoring</span>
+      <!-- Private Hub Top Utility Actions: Back to League & Log Out -->
+      <div id="nav-group-private" class="hidden flex items-center gap-2 shrink-0">
+        <button onclick="switchToPublicLeagueMode()"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 shadow-sm"
+                title="Go back to League Scoring">
+          <i class="fa-solid fa-arrow-left text-amber-400"></i>
+          <span>Back to League</span>
         </button>
-        <button id="nav-btn-analytics" onclick="showAnalyticsPage()" class="text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-400 hover:text-white">
-          <i class="fa-solid fa-chart-line text-emerald-400"></i>
-          <span>Progress &amp; Graphs</span>
-        </button>
-        <button onclick="switchToPublicLeagueMode()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 text-slate-300 hover:text-white bg-slate-900 border border-slate-800">
-          <i class="fa-solid fa-trophy text-amber-400"></i>
-          <span>League</span>
-        </button>
-        <a href="https://archery.mshep.com/" 
-           target="_blank" 
-           rel="noopener noreferrer" 
-           title="Group wise: Target photo analysis & arrow grouping (archery.mshep.com)" 
-           class="text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 text-teal-300 hover:text-teal-200 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30">
-          <i class="fa-solid fa-circle-dot text-teal-400 text-[11px]"></i>
-          <span>Group wise</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
-        </a>
-        <button onclick="logoutPrivateHub()" title="Lock Private Hub" class="text-xs font-bold px-2 py-1.5 rounded-lg transition text-rose-400 hover:bg-rose-500/10">
-          <i class="fa-solid fa-lock"></i>
+        <button onclick="logoutPrivateHub()"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-rose-400 bg-rose-950/60 hover:bg-rose-500/15 border border-rose-500/30 shadow-sm"
+                title="Log out of Private Hub">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Log Out</span>
         </button>
       </div>
     </header>
+
+    <!-- Dedicated Private Hub View Switcher Bar -->
+    <nav id="nav-private-tabs" aria-label="Private Hub Views" class="hidden grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-800">
+      <button id="nav-btn-sessions" onclick="showEventsHub()" class="text-xs font-extrabold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+        <i class="fa-solid fa-bullseye"></i>
+        <span>Sessions &amp; Scoring</span>
+      </button>
+      <button id="nav-btn-analytics" onclick="showAnalyticsPage()" class="text-xs font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-chart-line text-emerald-400"></i>
+        <span>Progress &amp; Graphs</span>
+      </button>
+    </nav>
 
     <!-- ================================================================== -->
     <!-- VIEW 0: MY PRIVATE HUB — WELCOME, SIGN UP & LOGIN GATE             -->
@@ -834,39 +825,44 @@
           </div>
         </div>
 
-        <!-- Time Range (with Custom Months Input) & Category Filter Pills -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mt-4 pt-3.5 border-t border-slate-800/80">
-          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-2">
-            <!-- Lookback Filter Row -->
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold text-slate-400 min-w-[56px] sm:min-w-0 sm:mr-0.5">Lookback:</span>
-              <button type="button" id="filter-time-6M" onclick="setAnalyticsTimeFilter('6M')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40 transition whitespace-nowrap">6M</button>
-              <button type="button" id="filter-time-3M" onclick="setAnalyticsTimeFilter('3M')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap">3M</button>
-              <button type="button" id="filter-time-12M" onclick="setAnalyticsTimeFilter('12M')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap">12M</button>
-              <button type="button" id="filter-time-ALL" onclick="setAnalyticsTimeFilter('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap">All Time</button>
+        <!-- Organized 2-Group Filter Bar: Lookback Window & Session Type -->
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 mt-4 pt-3.5 border-t border-slate-800/80">
+          <!-- Group 1: Lookback Window (Chronological + Aligned Custom) -->
+          <div class="space-y-1.5 min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Lookback Window</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center bg-slate-800 p-1 rounded-xl border border-slate-800 gap-0.5">
+                <button type="button" id="filter-time-14D" onclick="setAnalyticsTimeFilter('14D')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">14D</button>
+                <button type="button" id="filter-time-3M" onclick="setAnalyticsTimeFilter('3M')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">3M</button>
+                <button type="button" id="filter-time-6M" onclick="setAnalyticsTimeFilter('6M')" class="h-7 px-2.5 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-500/40 shadow-sm transition whitespace-nowrap">6M</button>
+                <button type="button" id="filter-time-12M" onclick="setAnalyticsTimeFilter('12M')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">12M</button>
+                <button type="button" id="filter-time-ALL" onclick="setAnalyticsTimeFilter('ALL')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">All</button>
+              </div>
 
-              <!-- Custom Months Stepper Pill -->
-              <div id="custom-months-pill" class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-0.5 transition">
-                <span class="text-[10px] font-bold text-slate-400">Custom:</span>
+              <!-- Matching-Height Custom Months Stepper Pill -->
+              <div id="custom-months-pill" class="inline-flex items-center gap-1.5 h-9 bg-slate-800 border border-slate-800 rounded-xl px-2.5 transition">
+                <span class="text-[11px] font-bold text-slate-400">Custom</span>
                 <input type="number" id="custom-lookback-months" min="1" max="36" value="6"
                   oninput="onCustomMonthsInput(this.value)"
-                  class="w-11 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] font-extrabold text-amber-300 text-center focus:outline-none focus:border-amber-500">
-                <span class="text-[10px] font-semibold text-slate-400">mo</span>
+                  class="w-11 h-6 bg-slate-900 border border-slate-700 rounded-md text-xs font-extrabold text-amber-300 text-center focus:outline-none focus:border-amber-500">
+                <span class="text-[11px] font-semibold text-slate-400">mo</span>
               </div>
             </div>
+          </div>
 
-            <span class="text-slate-700 hidden sm:inline">|</span>
-
-            <!-- Type Filter Row -->
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold text-slate-400 min-w-[56px] sm:min-w-0 sm:mr-0.5">Type:</span>
-              <button type="button" id="filter-cat-ALL" onclick="setAnalyticsCategoryFilter('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40 transition whitespace-nowrap">All</button>
-              <button type="button" id="filter-cat-Practice" onclick="setAnalyticsCategoryFilter('Practice')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap">🎯 Practice</button>
-              <button type="button" id="filter-cat-League" onclick="setAnalyticsCategoryFilter('League')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap">🏆 League</button>
+          <!-- Group 2: Session Type -->
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Session Type</div>
+            <div class="inline-flex items-center bg-slate-800 p-1 rounded-xl border border-slate-800 gap-0.5">
+              <button type="button" id="filter-cat-ALL" onclick="setAnalyticsCategoryFilter('ALL')" class="h-7 px-2.5 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-500/40 shadow-sm transition whitespace-nowrap">All</button>
+              <button type="button" id="filter-cat-Practice" onclick="setAnalyticsCategoryFilter('Practice')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">🎯 Practice</button>
+              <button type="button" id="filter-cat-League" onclick="setAnalyticsCategoryFilter('League')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">🏆 League</button>
             </div>
           </div>
-          <div id="analytics-active-archer-badge" class="text-xs font-bold text-slate-300 flex items-center gap-2 shrink-0"></div>
         </div>
+
+        <!-- Dedicated Active Summary Footer Strip -->
+        <div id="analytics-active-archer-badge" class="mt-3 pt-2.5 border-t border-slate-800/80 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2"></div>
       </section>
 
       <!-- Unified Side-by-Side Comparison: Selected Lookback Baseline vs. Last 2 Weeks (14 Days) -->
@@ -1828,6 +1824,7 @@
       const subEl = document.getElementById('header-app-subtitle');
       const navLeague = document.getElementById('nav-group-league');
       const navPrivate = document.getElementById('nav-group-private');
+      const navPrivateTabs = document.getElementById('nav-private-tabs');
       const heroEyebrow = document.getElementById('hub-hero-eyebrow');
       const heroTitle = document.getElementById('hub-hero-title');
       const heroDesc = document.getElementById('hub-hero-desc');
@@ -1857,7 +1854,8 @@
         }
         if (subEl) subEl.textContent = 'Practice & Analytics';
         if (navLeague) navLeague.classList.add('hidden');
-        if (navPrivate && activePrivateHub) navPrivate.classList.remove('hidden');
+        if (navPrivate) navPrivate.classList.toggle('hidden', !activePrivateHub);
+        if (navPrivateTabs) navPrivateTabs.classList.toggle('hidden', !activePrivateHub);
         if (heroEyebrow) heroEyebrow.textContent = '';
         if (heroTitle) heroTitle.textContent = hubName;
         if (heroDesc) heroDesc.textContent = '';
@@ -1886,6 +1884,7 @@
         if (subEl) subEl.textContent = 'Sunday Night Rounds';
         if (navLeague) navLeague.classList.remove('hidden');
         if (navPrivate) navPrivate.classList.add('hidden');
+        if (navPrivateTabs) navPrivateTabs.classList.add('hidden');
         if (heroEyebrow) heroEyebrow.textContent = '';
         if (heroTitle) heroTitle.textContent = 'Archery League Night';
         if (heroDesc) heroDesc.textContent = '';
@@ -5811,7 +5810,7 @@
     let selectedAnalyticsArcher = 'long';
     let selectedAnalyticsCategory = 'ALL'; // 'ALL' | 'Practice' | 'League'
     let selectedAvgTrendMode = 'COMBINED'; // 'COMBINED' | 'SPLIT' | 'Practice' | 'League'
-    let selectedAnalyticsTime = '6M'; // '6M' | '3M' | '12M' | 'ALL' | 'CUSTOM_M'
+    let selectedAnalyticsTime = '6M'; // '14D' | '3M' | '6M' | '12M' | 'ALL' | 'CUSTOM_M'
     let customLookbackMonths = 6;
     let chartInstances = {};
 
@@ -5824,9 +5823,9 @@
         const btn = document.getElementById(btnId);
         if (!btn) return;
         if (k === mode) {
-          btn.className = 'text-xs font-extrabold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+          btn.className = 'text-xs font-extrabold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
         } else {
-          btn.className = 'text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+          btn.className = 'text-xs font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
         }
       });
     }
@@ -5898,27 +5897,26 @@
     }
 
     function syncTimeFilterUI() {
-      ['6M', '3M', '12M', 'ALL'].forEach(t => {
+      ['14D', '3M', '6M', '12M', 'ALL'].forEach(t => {
         const btn = document.getElementById(`filter-time-${t}`);
         if (!btn) return;
         if (t === selectedAnalyticsTime) {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40 transition whitespace-nowrap';
+          btn.className = 'h-7 px-2.5 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-500/40 shadow-sm transition whitespace-nowrap';
         } else {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap';
+          btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap';
         }
       });
       const customPill = document.getElementById('custom-months-pill');
       if (customPill) {
         if (selectedAnalyticsTime === 'CUSTOM_M') {
-          customPill.className = 'inline-flex items-center gap-1 bg-slate-800 border border-amber-500/50 rounded-lg px-2 py-0.5 transition';
+          customPill.className = 'inline-flex items-center gap-1.5 h-9 bg-amber-950 border border-amber-500/50 rounded-xl px-2.5 transition';
         } else {
-          customPill.className = 'inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-0.5 transition';
+          customPill.className = 'inline-flex items-center gap-1.5 h-9 bg-slate-800 border border-slate-800 rounded-xl px-2.5 transition';
         }
       }
     }
 
     function setAnalyticsTimeFilter(timeRange) {
-      if (timeRange === '14D') return;
       selectedAnalyticsTime = timeRange;
       analyticsJournalPage = 1;
       const customInput = document.getElementById('custom-lookback-months');
@@ -5982,9 +5980,9 @@
         const btn = document.getElementById(`filter-cat-${c}`);
         if (!btn) return;
         if (c === cat) {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40 transition whitespace-nowrap';
+          btn.className = 'h-7 px-2.5 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-500/40 shadow-sm transition whitespace-nowrap';
         } else {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition whitespace-nowrap';
+          btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap';
         }
       });
       if (cat === 'Practice' || cat === 'League') {
@@ -6142,55 +6140,73 @@
       };
 
       const primary = computeFilteredArcherStats(rawTarget);
-      const baselineMode = selectedAnalyticsTime;
-      const statsBaseline = primary;
-      const stats14D = computeFilteredArcherStats(rawTarget, '14D');
+      const is14DSelected = selectedAnalyticsTime === '14D';
+      const compareMode = is14DSelected ? '6M' : '14D';
+      const statsPrimary = primary;
+      const statsCompare = computeFilteredArcherStats(rawTarget, compareMode);
 
       const activeTimeLabel = getActiveTimeWindowLabel(selectedAnalyticsTime);
-      const baselineLabel = getActiveTimeWindowLabel(baselineMode);
-      const baselineShort = getActiveShortPrefix(baselineMode);
+      const activeShort = getActiveShortPrefix(selectedAnalyticsTime);
+      const compareShort = getActiveShortPrefix(compareMode);
+      const activeCatLabel = selectedAnalyticsCategory === 'ALL'
+        ? 'All Sessions'
+        : `${selectedAnalyticsCategory} Only`;
 
       const badgeEl = document.getElementById('analytics-active-archer-badge');
       if (badgeEl) {
         badgeEl.innerHTML = `
-          ${renderArcherAvatarCircle(primary.name, primary.avatar_id, 'w-6 h-6')}
-          <span>Showing <strong>${escapeHtml(primary.name)}</strong> (${activeTimeLabel}) • ${primary.sessions.length} Session${primary.sessions.length === 1 ? '' : 's'} (${primary.lifetimeArrows} Arrows)</span>
+          <div class="flex items-center gap-2 min-w-0">
+            ${renderArcherAvatarCircle(primary.name, primary.avatar_id, 'w-6 h-6')}
+            <span class="truncate">Showing <strong class="text-white">${escapeHtml(primary.name)}</strong> · ${escapeHtml(activeTimeLabel)} · ${escapeHtml(activeCatLabel)}</span>
+          </div>
+          <span class="font-mono text-[11px] font-bold text-slate-400 shrink-0">${primary.sessions.length} Session${primary.sessions.length === 1 ? '' : 's'} · ${primary.lifetimeArrows} Arrows</span>
         `;
       }
 
       const compEl = document.getElementById('analytics-6m-vs-14d-comparison');
       if (compEl) {
-        const delta14vsBase = Number(((stats14D.lifetimeAvg || 0) - (statsBaseline.lifetimeAvg || 0)).toFixed(2));
-        const deltaSign = delta14vsBase >= 0 ? '+' : '';
-        const deltaBadge = stats14D.sessions.length > 0
-          ? `<span class="text-[10px] font-bold ${delta14vsBase >= 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'} border px-2 py-0.5 rounded-full">vs ${baselineShort}: ${deltaSign}${delta14vsBase}/shot</span>`
-          : `<span class="text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded-full">No 14d sessions</span>`;
+        const deltaVal = is14DSelected
+          ? Number(((statsPrimary.lifetimeAvg || 0) - (statsCompare.lifetimeAvg || 0)).toFixed(2))
+          : Number(((statsCompare.lifetimeAvg || 0) - (statsPrimary.lifetimeAvg || 0)).toFixed(2));
+        const deltaSign = deltaVal >= 0 ? '+' : '';
+        const hasDeltaData = is14DSelected
+          ? (statsPrimary.sessions.length > 0 && statsCompare.sessions.length > 0)
+          : (statsCompare.sessions.length > 0);
+        const deltaPrefix = is14DSelected ? '14d vs 6M' : `vs ${activeShort}`;
+        const emptyBadgeText = is14DSelected ? 'No 6M sessions' : 'No 14d sessions';
+        const deltaBadge = hasDeltaData
+          ? `<span class="text-[10px] font-bold ${deltaVal >= 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'} border px-2 py-0.5 rounded-full">${deltaPrefix}: ${deltaSign}${deltaVal}/shot</span>`
+          : `<span class="text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded-full">${emptyBadgeText}</span>`;
+
+        const compareHeading = is14DSelected
+          ? '📊 Past 6 Months Reference'
+          : '⚡ Last 2 Weeks (14 Days) Compare';
 
         compEl.innerHTML = `
           <div class="rounded-2xl bg-slate-900/95 border border-amber-500/50 p-4 shadow-lg space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">📆 ${escapeHtml(baselineLabel)} Baseline</span>
-              <span class="text-[11px] font-mono text-slate-400">${statsBaseline.sessions.length} Sessions • ${statsBaseline.lifetimeArrows} Arrows</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">📆 ${escapeHtml(activeTimeLabel)} (Active)</span>
+              <span class="text-[11px] font-mono text-slate-400">${statsPrimary.sessions.length} Sessions • ${statsPrimary.lifetimeArrows} Arrows</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                <div class="text-[9px] uppercase font-bold text-slate-400">${baselineShort} Shot Avg</div>
-                <div class="text-lg font-black text-amber-400">${statsBaseline.lifetimeAvg.toFixed(2)}</div>
-                <div class="text-[10px] text-slate-400">${Math.round(statsBaseline.lifetimeAvg * 30)}/300 pace</div>
+                <div class="text-[9px] uppercase font-bold text-slate-400">${activeShort} Shot Avg</div>
+                <div class="text-lg font-black text-amber-400">${statsPrimary.lifetimeAvg.toFixed(2)}</div>
+                <div class="text-[10px] text-slate-400">${Math.round(statsPrimary.lifetimeAvg * 30)}/300 pace</div>
               </div>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                 <div class="text-[9px] uppercase font-bold text-slate-400">Best Avg</div>
-                <div class="text-lg font-black text-emerald-400">${statsBaseline.bestArrowAvg.toFixed(2)}</div>
-                <div class="text-[10px] text-slate-400 truncate" title="${escapeHtml(statsBaseline.bestSessionDate)}">${statsBaseline.bestNormalized300}/300</div>
+                <div class="text-lg font-black text-emerald-400">${statsPrimary.bestArrowAvg.toFixed(2)}</div>
+                <div class="text-[10px] text-slate-400 truncate" title="${escapeHtml(statsPrimary.bestSessionDate)}">${statsPrimary.bestNormalized300}/300</div>
               </div>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                 <div class="text-[9px] uppercase font-bold text-slate-400">Gold Zone</div>
-                <div class="text-lg font-black text-yellow-300">${statsBaseline.goldPct}%</div>
-                <div class="text-[10px] text-slate-400">${statsBaseline.lifetimeTens}×10+ (${statsBaseline.lifetimeXs}X)</div>
+                <div class="text-lg font-black text-yellow-300">${statsPrimary.goldPct}%</div>
+                <div class="text-[10px] text-slate-400">${statsPrimary.lifetimeTens}×10+ (${statsPrimary.lifetimeXs}X)</div>
               </div>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                 <div class="text-[9px] uppercase font-bold text-slate-400">Group Spread</div>
-                <div class="text-lg font-black text-rose-400">±${statsBaseline.avgStdDev}</div>
+                <div class="text-lg font-black text-rose-400">±${statsPrimary.avgStdDev}</div>
                 <div class="text-[10px] text-slate-400">Avg StdDev</div>
               </div>
             </div>
@@ -6198,31 +6214,31 @@
 
           <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 shadow-lg space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">⚡ Last 2 Weeks (14 Days) Compare</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">${compareHeading}</span>
               <div class="flex items-center gap-1.5">
                 ${deltaBadge}
-                <span class="text-[11px] font-mono text-slate-400">${stats14D.sessions.length} Sessions • ${stats14D.lifetimeArrows} Arrows</span>
+                <span class="text-[11px] font-mono text-slate-400">${statsCompare.sessions.length} Sessions • ${statsCompare.lifetimeArrows} Arrows</span>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                <div class="text-[9px] uppercase font-bold text-slate-400">14d Shot Avg</div>
-                <div class="text-lg font-black text-sky-400">${stats14D.lifetimeAvg.toFixed(2)}</div>
-                <div class="text-[10px] text-slate-400">${Math.round(stats14D.lifetimeAvg * 30)}/300 pace</div>
+                <div class="text-[9px] uppercase font-bold text-slate-400">${compareShort} Shot Avg</div>
+                <div class="text-lg font-black text-sky-400">${statsCompare.lifetimeAvg.toFixed(2)}</div>
+                <div class="text-[10px] text-slate-400">${Math.round(statsCompare.lifetimeAvg * 30)}/300 pace</div>
               </div>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                <div class="text-[9px] uppercase font-bold text-slate-400">14d Best Avg</div>
-                <div class="text-lg font-black text-emerald-400">${stats14D.bestArrowAvg.toFixed(2)}</div>
-                <div class="text-[10px] text-slate-400">${stats14D.bestNormalized300}/300</div>
+                <div class="text-[9px] uppercase font-bold text-slate-400">${compareShort} Best Avg</div>
+                <div class="text-lg font-black text-emerald-400">${statsCompare.bestArrowAvg.toFixed(2)}</div>
+                <div class="text-[10px] text-slate-400">${statsCompare.bestNormalized300}/300</div>
               </div>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                <div class="text-[9px] uppercase font-bold text-slate-400">14d Gold Zone</div>
-                <div class="text-lg font-black text-yellow-300">${stats14D.goldPct}%</div>
-                <div class="text-[10px] text-slate-400">${stats14D.lifetimeTens}×10+ (${stats14D.lifetimeXs}X)</div>
+                <div class="text-[9px] uppercase font-bold text-slate-400">${compareShort} Gold Zone</div>
+                <div class="text-lg font-black text-yellow-300">${statsCompare.goldPct}%</div>
+                <div class="text-[10px] text-slate-400">${statsCompare.lifetimeTens}×10+ (${statsCompare.lifetimeXs}X)</div>
               </div>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                 <div class="text-[9px] uppercase font-bold text-slate-400">Group Spread</div>
-                <div class="text-lg font-black text-rose-400">±${stats14D.avgStdDev}</div>
+                <div class="text-lg font-black text-rose-400">±${statsCompare.avgStdDev}</div>
                 <div class="text-[10px] text-slate-400">Avg StdDev</div>
               </div>
             </div>

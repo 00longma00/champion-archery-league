@@ -636,6 +636,71 @@ export function buildArcherAnalytics({ events = [], participants = [], endsByPar
   return { archers: archersAnalytics, total_events: sortedEvents.length };
 }
 
+export function normalizeSessionCategory(session) {
+  return String(session?.session_category || "").trim().toLowerCase() === "league"
+    ? "League"
+    : "Practice";
+}
+
+function weightedArrowAvg(sessions) {
+  let score = 0;
+  let arrows = 0;
+  for (const s of sessions) {
+    score += Number(s?.total_score) || 0;
+    arrows += Number(s?.arrows_shot) || 0;
+  }
+  return arrows > 0 ? Number((score / arrows).toFixed(2)) : null;
+}
+
+function computeRolling3Avg(sessions) {
+  return sessions.map((sess, idx) => {
+    const winSlice = sessions.slice(Math.max(0, idx - 2), idx + 1);
+    const wArr = winSlice.reduce((sum, x) => sum + (Number(x?.arrows_shot) || 0), 0);
+    const wScr = winSlice.reduce((sum, x) => sum + (Number(x?.total_score) || 0), 0);
+    return wArr > 0 ? Number((wScr / wArr).toFixed(2)) : sess.avg_per_arrow;
+  });
+}
+
+/**
+ * Builds the Per-Shot Average Trend chart series for the Private Hub graph.
+ * Supports four modes:
+ *  - 'COMBINED': all sessions on a single line with 3-session moving average
+ *  - 'SPLIT':    League and Practice plotted as two separate series on the shared timeline
+ *  - 'Practice': Practice sessions only with their own 3-session moving average
+ *  - 'League':   League sessions only with their own 3-session moving average
+ */
+export function buildAvgTrendSeries(sessions, mode = "COMBINED") {
+  const list = Array.isArray(sessions) ? sessions : [];
+  const validModes = new Set(["COMBINED", "SPLIT", "Practice", "League"]);
+  const normalizedMode = validModes.has(mode) ? mode : "COMBINED";
+
+  const leagueSessions = list.filter(s => normalizeSessionCategory(s) === "League");
+  const practiceSessions = list.filter(s => normalizeSessionCategory(s) === "Practice");
+
+  let activeSessions = list;
+  if (normalizedMode === "Practice") activeSessions = practiceSessions;
+  else if (normalizedMode === "League") activeSessions = leagueSessions;
+
+  return {
+    mode: normalizedMode,
+    sessions: activeSessions,
+    labels: activeSessions.map(s => String(s?.date || "").slice(5)),
+    avgs: activeSessions.map(s => s.avg_per_arrow),
+    rolling: computeRolling3Avg(activeSessions),
+    leagueAvgs: activeSessions.map(s => (normalizeSessionCategory(s) === "League" ? s.avg_per_arrow : null)),
+    practiceAvgs: activeSessions.map(s => (normalizeSessionCategory(s) === "Practice" ? s.avg_per_arrow : null)),
+    summary: {
+      totalCount: activeSessions.length,
+      totalAvg: weightedArrowAvg(activeSessions),
+      leagueCount: leagueSessions.length,
+      leagueAvg: weightedArrowAvg(leagueSessions),
+      practiceCount: practiceSessions.length,
+      practiceAvg: weightedArrowAvg(practiceSessions)
+    }
+  };
+}
+
+
 // ---------------------------------------------------------------------------
 // Paging: merge several newest-first streams into one, a page at a time.
 //
