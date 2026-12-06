@@ -308,38 +308,45 @@ test('chunk splits ids for Firestore `in` queries (30 max)', () => {
   assert.deepEqual(chunk([]), []);
 });
 
-test('normalizeSessionCategory classifies league case-insensitively and defaults to Practice', () => {
+test('normalizeSessionCategory classifies league and competition case-insensitively and defaults to Practice', () => {
   assert.equal(normalizeSessionCategory({ session_category: 'League' }), 'League');
   assert.equal(normalizeSessionCategory({ session_category: '  league ' }), 'League');
+  assert.equal(normalizeSessionCategory({ session_category: 'Competition' }), 'Competition');
+  assert.equal(normalizeSessionCategory({ session_category: '  competition ' }), 'Competition');
+  assert.equal(normalizeSessionCategory({ session_category: 'Tournament' }), 'Competition');
   assert.equal(normalizeSessionCategory({ session_category: 'Practice' }), 'Practice');
   assert.equal(normalizeSessionCategory({}), 'Practice');
   assert.equal(normalizeSessionCategory(null), 'Practice');
 });
 
-test('buildAvgTrendSeries supports COMBINED, SPLIT, Practice, and League modes', () => {
+test('buildAvgTrendSeries supports COMBINED, SPLIT, Practice, League, and Competition modes', () => {
   const sessions = [
     { date: '2026-04-01', session_category: 'Practice', avg_per_arrow: 8.0, total_score: 240, arrows_shot: 30 },
     { date: '2026-04-05', session_category: 'League', avg_per_arrow: 8.5, total_score: 255, arrows_shot: 30 },
     { date: '2026-04-08', session_category: 'Practice', avg_per_arrow: 8.2, total_score: 246, arrows_shot: 30 },
+    { date: '2026-04-10', session_category: 'Competition', avg_per_arrow: 7.5, total_score: 225, arrows_shot: 30 },
     { date: '2026-04-12', session_category: 'League', avg_per_arrow: 8.7, total_score: 261, arrows_shot: 30 }
   ];
 
   const combined = buildAvgTrendSeries(sessions, 'COMBINED');
   assert.equal(combined.mode, 'COMBINED');
-  assert.deepEqual(combined.labels, ['04-01', '04-05', '04-08', '04-12']);
-  assert.deepEqual(combined.avgs, [8.0, 8.5, 8.2, 8.7]);
-  assert.equal(combined.summary.totalCount, 4);
-  assert.equal(combined.summary.totalAvg, 8.35);
+  assert.deepEqual(combined.labels, ['04-01', '04-05', '04-08', '04-10', '04-12']);
+  assert.deepEqual(combined.avgs, [8.0, 8.5, 8.2, 7.5, 8.7]);
+  assert.equal(combined.summary.totalCount, 5);
+  assert.equal(combined.summary.totalAvg, 8.18);
 
   const split = buildAvgTrendSeries(sessions, 'SPLIT');
   assert.equal(split.mode, 'SPLIT');
-  assert.deepEqual(split.labels, ['04-01', '04-05', '04-08', '04-12']);
-  assert.deepEqual(split.leagueAvgs, [null, 8.5, null, 8.7]);
-  assert.deepEqual(split.practiceAvgs, [8.0, null, 8.2, null]);
+  assert.deepEqual(split.labels, ['04-01', '04-05', '04-08', '04-10', '04-12']);
+  assert.deepEqual(split.leagueAvgs, [null, 8.5, null, null, 8.7]);
+  assert.deepEqual(split.practiceAvgs, [8.0, null, 8.2, null, null]);
+  assert.deepEqual(split.competitionAvgs, [null, null, null, 7.5, null]);
   assert.equal(split.summary.leagueCount, 2);
   assert.equal(split.summary.leagueAvg, 8.6);
   assert.equal(split.summary.practiceCount, 2);
   assert.equal(split.summary.practiceAvg, 8.1);
+  assert.equal(split.summary.competitionCount, 1);
+  assert.equal(split.summary.competitionAvg, 7.5);
 
   const practiceOnly = buildAvgTrendSeries(sessions, 'Practice');
   assert.equal(practiceOnly.mode, 'Practice');
@@ -353,11 +360,18 @@ test('buildAvgTrendSeries supports COMBINED, SPLIT, Practice, and League modes',
   assert.deepEqual(leagueOnly.avgs, [8.5, 8.7]);
   assert.deepEqual(leagueOnly.rolling, [8.5, 8.6]);
 
+  const compOnly = buildAvgTrendSeries(sessions, 'Competition');
+  assert.equal(compOnly.mode, 'Competition');
+  assert.deepEqual(compOnly.labels, ['04-10']);
+  assert.deepEqual(compOnly.avgs, [7.5]);
+  assert.deepEqual(compOnly.rolling, [7.5]);
+
   // Unknown mode falls back safely to COMBINED; empty list returns null averages.
   const fallback = buildAvgTrendSeries([], 'UNKNOWN');
   assert.equal(fallback.mode, 'COMBINED');
   assert.equal(fallback.summary.totalCount, 0);
   assert.equal(fallback.summary.leagueAvg, null);
   assert.equal(fallback.summary.practiceAvg, null);
+  assert.equal(fallback.summary.competitionAvg, null);
 });
 
