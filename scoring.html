@@ -1624,12 +1624,11 @@
       getBackupStatus,
       getFeatureRequests,
       getFeatureRequestCount,
-      getFeatureRequestDailyStatus,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261206e';
+    } from './firebase-adapter.js?v=20261206f';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
-    import { initFeatureRequests } from './feature-requests.js?v=20261206c';
+    import { initFeatureRequests } from './feature-requests.js?v=20261206d';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -6908,7 +6907,6 @@
         page: 'scoring',
         fetchRequests: getFeatureRequests,
         fetchIdeaCount: getFeatureRequestCount,
-        fetchDailyStatus: getFeatureRequestDailyStatus,
         submitRequest: submitFeatureRequest,
         voteRequest: voteFeatureRequest,
         getDefaultAuthor: () => {

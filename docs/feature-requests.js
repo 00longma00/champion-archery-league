@@ -4,12 +4,7 @@
 export const FEATURE_CATEGORIES = ['Idea', 'Scoring', 'RSVP', 'Private Hub', 'Bug'];
 export const FEATURE_MAX_CHARS = 300;
 export const FEATURE_AUTHOR_MAX_CHARS = 60;
-export const FEATURE_DAILY_LIMIT = 15;
 export const FEATURE_VOTES_STORAGE_KEY = 'cal_feature_votes_v1';
-
-export function getUtcTodayStr(nowMs = Date.now()) {
-  return new Date(nowMs).toISOString().slice(0, 10);
-}
 
 export function formatIdeaCountLabel(count) {
   const n = Math.max(0, Math.floor(Number(count) || 0));
@@ -154,7 +149,6 @@ function ensureModal() {
 
         <p id="frm-error" class="hidden text-xs font-semibold text-rose-600"></p>
         <p id="frm-success" class="hidden text-xs font-semibold text-emerald-700"></p>
-        <p id="frm-quota" class="hidden text-[11px] font-medium text-slate-500"></p>
       </form>
 
       <div class="border-t border-slate-200 pt-3 space-y-2.5">
@@ -195,7 +189,6 @@ export function initFeatureRequests({
   page = 'rsvp',
   fetchRequests,
   fetchIdeaCount,
-  fetchDailyStatus,
   submitRequest,
   voteRequest,
   getDefaultAuthor
@@ -204,7 +197,6 @@ export function initFeatureRequests({
   if (!triggerBtn) return;
 
   let items = [];
-  let dailyStatus = null;
   let selectedCategory = 'Idea';
   let activeFilter = 'All';
   let isLoading = false;
@@ -350,52 +342,11 @@ export function initFeatureRequests({
     }
   }
 
-  function renderDailyQuota(modal) {
-    const quotaEl = modal.querySelector('#frm-quota');
-    const submitBtn = modal.querySelector('#frm-submit');
-    const msgInput = modal.querySelector('#frm-message');
-    if (!quotaEl || !submitBtn) return;
-
-    if (!dailyStatus) {
-      quotaEl.classList.add('hidden');
-      if (!isSubmitting) submitBtn.disabled = false;
-      if (msgInput) msgInput.disabled = false;
-      return;
-    }
-
-    const remaining = Math.max(0, Number(dailyStatus.remaining ?? 0));
-    const limit = Number(dailyStatus.limit || FEATURE_DAILY_LIMIT);
-
-    if (remaining <= 0) {
-      quotaEl.textContent = `Daily submission limit reached (${limit}/day). You can still upvote existing ideas, or submit again tomorrow!`;
-      quotaEl.className = 'text-[11px] font-semibold text-amber-700';
-      submitBtn.disabled = true;
-      submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      if (msgInput) msgInput.disabled = true;
-    } else if (remaining <= 5) {
-      quotaEl.textContent = `${remaining} of ${limit} new submissions remaining today.`;
-      quotaEl.className = 'text-[11px] font-medium text-slate-500';
-      if (!isSubmitting) submitBtn.disabled = false;
-      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      if (msgInput) msgInput.disabled = false;
-    } else {
-      quotaEl.classList.add('hidden');
-      if (!isSubmitting) submitBtn.disabled = false;
-      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      if (msgInput) msgInput.disabled = false;
-    }
-  }
-
   async function refreshList(modal) {
     isLoading = true;
     renderList(modal);
     try {
-      const [loadedItems, status] = await Promise.all([
-        fetchRequests(),
-        typeof fetchDailyStatus === 'function' ? fetchDailyStatus().catch(() => null) : Promise.resolve(null)
-      ]);
-      items = loadedItems;
-      if (status) dailyStatus = status;
+      items = await fetchRequests();
       updateBannerState(items.length);
     } catch (err) {
       console.warn('Could not load feature requests:', err);
@@ -403,7 +354,6 @@ export function initFeatureRequests({
     } finally {
       isLoading = false;
       renderList(modal);
-      renderDailyQuota(modal);
     }
   }
 
@@ -502,15 +452,6 @@ export function initFeatureRequests({
         votedIds.add(created.id);
         saveVotedIds(votedIds);
         items = [created, ...items.filter(i => i.id !== created.id)];
-        if (created.dailyStatus) {
-          dailyStatus = created.dailyStatus;
-        } else if (dailyStatus) {
-          dailyStatus = {
-            ...dailyStatus,
-            count: Number(dailyStatus.count || 0) + 1,
-            remaining: Math.max(0, Number(dailyStatus.remaining || 0) - 1)
-          };
-        }
         msgInput.value = '';
         charCount.textContent = `0 / ${FEATURE_MAX_CHARS}`;
         activeFilter = 'All';
@@ -523,7 +464,6 @@ export function initFeatureRequests({
         isSubmitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit';
-        renderDailyQuota(modal);
       }
     });
   }

@@ -238,29 +238,6 @@ service cloud.firestore {
 
     // ---------- feature requests & idea board ----------
 
-    function utcDay(ts) {
-      let m = ts.month() < 10 ? '0' + string(ts.month()) : string(ts.month());
-      let d = ts.day() < 10 ? '0' + string(ts.day()) : string(ts.day());
-      return string(ts.year()) + '-' + m + '-' + d;
-    }
-
-    function featureDailyPath(day) {
-      return /databases/$(database)/documents/feature_request_daily/$(day);
-    }
-
-    match /feature_request_daily/{day} {
-      allow read: if true;
-      allow create: if day == utcDay(request.time)
-        && request.resource.data.date == day
-        && request.resource.data.count == 1;
-      allow update: if day == utcDay(request.time)
-        && request.resource.data.date == resource.data.date
-        && request.resource.data.count is int
-        && request.resource.data.count == resource.data.count + 1
-        && request.resource.data.count <= 15;
-      allow delete: if false;
-    }
-
     match /feature_requests/{id} {
       allow read: if true;
       allow create: if request.resource.data.message is string
@@ -269,15 +246,7 @@ service cloud.firestore {
         && request.resource.data.category in ['Idea', 'Scoring', 'RSVP', 'Private Hub', 'Bug']
         && request.resource.data.status == 'open'
         && request.resource.data.votes == 1
-        && request.resource.data.date == utcDay(request.time)
-        && request.resource.data.created_at is string
-        && existsAfter(featureDailyPath(request.resource.data.date))
-        && getAfter(featureDailyPath(request.resource.data.date)).data.count <= 15
-        && ((!exists(featureDailyPath(request.resource.data.date))
-             && getAfter(featureDailyPath(request.resource.data.date)).data.count == 1)
-          || (exists(featureDailyPath(request.resource.data.date))
-             && getAfter(featureDailyPath(request.resource.data.date)).data.count
-                  == get(featureDailyPath(request.resource.data.date)).data.count + 1));
+        && request.resource.data.created_at is string;
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
         && request.resource.data.votes is int
         && request.resource.data.votes >= 0
@@ -295,7 +264,7 @@ service cloud.firestore {
         ['scoring_events', 'end_scores', 'event_participants', 'scoring_groups',
          'private_hubs', 'private_hub_keys', 'private_events', 'private_end_scores',
          'private_participants', 'private_groups', 'private_league_notes',
-         'feature_requests', 'feature_request_daily']);
+         'feature_requests']);
     }
   }
 }
