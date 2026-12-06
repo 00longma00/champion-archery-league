@@ -183,6 +183,17 @@ export async function getAppState() {
   };
 }
 
+// 1b. Get automated backup heartbeat (written nightly by the private backup repo)
+export async function getBackupStatus() {
+  try {
+    const snap = await getDoc(doc(db, "app_state", "backup_status"));
+    return snap.exists() ? snap.data() : null;
+  } catch (e) {
+    console.warn("Error reading app_state/backup_status:", e);
+    return null;
+  }
+}
+
 // 2. Submit / Update RSVP
 export async function submitRsvp({ name, status, avatarId, bowCategory }) {
   const currentSunday = getUpcomingSundayStr();

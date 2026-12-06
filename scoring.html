@@ -210,6 +210,7 @@
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             <span id="header-app-title">League Scoring</span>
             <span id="header-app-badge" class="text-[10px] bg-amber-500/15 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/30 uppercase">Live</span>
+            <button id="backup-status-btn" type="button" class="hidden" aria-label="Backup status"></button>
             <span data-theme-header-pill class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
           </h1>
           <p id="header-app-subtitle" class="text-[11px] text-slate-400">Bale Assignment • Keypad Scoring • Leaderboard</p>
@@ -1606,8 +1607,10 @@
       getPrivateAnalyticsData,
       checkPrivateHubDevice,
       forgetPrivateHubDevice,
-      subscribeToEvent
-    } from './firebase-adapter.js?v=20261130';
+      subscribeToEvent,
+      getBackupStatus
+    } from './firebase-adapter.js?v=20261206';
+    import { initBackupStatus } from './backup-status.js?v=20261206';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -6881,6 +6884,7 @@
 
     function bootScoringPage() {
       applySiteTheme();
+      initBackupStatus({ fetchBackupStatus: getBackupStatus });
       loadEventsHub();
     }
 

@@ -210,6 +210,7 @@
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             <span id="header-app-title">League Scoring</span>
             <span id="header-app-badge" class="text-[10px] bg-amber-500/15 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/30 uppercase">Live</span>
+            <button id="backup-status-btn" type="button" class="hidden" aria-label="Backup status"></button>
             <span data-theme-header-pill class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
           </h1>
           <p id="header-app-subtitle" class="text-[11px] text-slate-400">Bale Assignment • Keypad Scoring • Leaderboard</p>
@@ -749,6 +750,14 @@
               <input type="time" id="edit-ev-time" value="18:00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
             </div>
           </div>
+          <div id="edit-ev-category-wrap" class="hidden text-xs">
+            <label class="block text-slate-400 font-semibold mb-1">Session Type</label>
+            <select id="edit-ev-category" class="w-full sm:w-64 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold">
+              <option value="Practice">🎯 Practice</option>
+              <option value="Competition">🏅 Competition</option>
+              <option value="League">🏆 League</option>
+            </select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
               <label class="block text-slate-400 font-semibold mb-1">Scoring Format</label>
@@ -853,10 +862,11 @@
           <!-- Group 2: Session Type -->
           <div class="space-y-1.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Session Type</div>
-            <div class="inline-flex items-center bg-slate-800 p-1 rounded-xl border border-slate-800 gap-0.5">
+            <div class="inline-flex flex-wrap items-center bg-slate-800 p-1 rounded-xl border border-slate-800 gap-0.5">
               <button type="button" id="filter-cat-ALL" onclick="setAnalyticsCategoryFilter('ALL')" class="h-7 px-2.5 rounded-lg text-xs font-extrabold bg-slate-900 text-amber-300 border border-amber-500/40 shadow-sm transition whitespace-nowrap">All</button>
               <button type="button" id="filter-cat-Practice" onclick="setAnalyticsCategoryFilter('Practice')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">🎯 Practice</button>
               <button type="button" id="filter-cat-League" onclick="setAnalyticsCategoryFilter('League')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">🏆 League</button>
+              <button type="button" id="filter-cat-Competition" onclick="setAnalyticsCategoryFilter('Competition')" class="h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap">🏅 Competition</button>
             </div>
           </div>
         </div>
@@ -880,11 +890,12 @@
             </h3>
             <span id="chart1-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Avg / Arrow</span>
           </div>
-          <div id="chart1-mode-filter" class="grid grid-cols-4 sm:inline-flex sm:items-center gap-1 w-full sm:w-auto bg-slate-950 p-1 rounded-xl border border-slate-800 sm:shrink-0" role="group" aria-label="Filter Per-Shot Average Trend by session type">
+          <div id="chart1-mode-filter" class="grid grid-cols-5 sm:inline-flex sm:items-center gap-1 w-full sm:w-auto bg-slate-950 p-1 rounded-xl border border-slate-800 sm:shrink-0" role="group" aria-label="Filter Per-Shot Average Trend by session type">
             <button type="button" id="chart1-mode-COMBINED" onclick="setAvgTrendMode('COMBINED')" class="flex items-center justify-center whitespace-nowrap px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40 transition">Combined</button>
             <button type="button" id="chart1-mode-SPLIT" onclick="setAvgTrendMode('SPLIT')" class="flex items-center justify-center whitespace-nowrap px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-slate-950 text-slate-400 border border-transparent hover:text-white transition">Split</button>
             <button type="button" id="chart1-mode-Practice" onclick="setAvgTrendMode('Practice')" class="flex items-center justify-center whitespace-nowrap px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-slate-950 text-slate-400 border border-transparent hover:text-white transition">🎯 Practice</button>
             <button type="button" id="chart1-mode-League" onclick="setAvgTrendMode('League')" class="flex items-center justify-center whitespace-nowrap px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-slate-950 text-slate-400 border border-transparent hover:text-white transition">🏆 League</button>
+            <button type="button" id="chart1-mode-Competition" onclick="setAvgTrendMode('Competition')" class="flex items-center justify-center whitespace-nowrap px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-slate-950 text-slate-400 border border-transparent hover:text-white transition">🏅 Comp</button>
           </div>
         </div>
         <div class="h-64 w-full relative">
@@ -962,22 +973,36 @@
         </button>
       </div>
 
-      <!-- Format Quick Presets (Shown in Private Hub Mode) -->
-      <div id="create-private-presets" class="hidden">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick Practice Presets</label>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="applyCreatePreset('USAA_300')" class="bg-slate-950 hover:bg-slate-800 border border-amber-500/40 rounded-xl p-2 text-left transition">
-            <div class="text-xs font-extrabold text-amber-300">WA 18m (10×3)</div>
-            <div class="text-[10px] text-slate-400">10 Ends × 3 Arr (300)</div>
-          </button>
-          <button type="button" onclick="applyCreatePreset('WA_5X6')" class="bg-slate-950 hover:bg-slate-800 border border-purple-500/40 rounded-xl p-2 text-left transition">
-            <div class="text-xs font-extrabold text-purple-300">Practice (5×6)</div>
-            <div class="text-[10px] text-slate-400">5 Ends × 6 Arr (300)</div>
-          </button>
-          <button type="button" onclick="applyCreatePreset('WA_600')" class="bg-slate-950 hover:bg-slate-800 border border-emerald-500/40 rounded-xl p-2 text-left transition">
-            <div class="text-xs font-extrabold text-emerald-300">WA 18m (60 Arr)</div>
-            <div class="text-[10px] text-slate-400">20 Ends × 3 Arr (600)</div>
-          </button>
+      <!-- Format Quick Presets & Session Type (Shown in Private Hub Mode) -->
+      <div id="create-private-presets" class="hidden space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Session Type</label>
+          <input type="hidden" id="new-ev-category" value="Practice">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="new-ev-cat-Practice" onclick="setNewEventCategory('Practice')" class="bg-sky-500/15 border border-sky-400/60 text-sky-200 rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+              <span>🎯 Practice</span>
+            </button>
+            <button type="button" id="new-ev-cat-Competition" onclick="setNewEventCategory('Competition')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>🏅 Competition</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick Format Presets</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="applyCreatePreset('USAA_300')" class="bg-slate-950 hover:bg-slate-800 border border-amber-500/40 rounded-xl p-2 text-left transition">
+              <div class="text-xs font-extrabold text-amber-300">WA 18m (10×3)</div>
+              <div class="text-[10px] text-slate-400">10 Ends × 3 Arr (300)</div>
+            </button>
+            <button type="button" onclick="applyCreatePreset('WA_5X6')" class="bg-slate-950 hover:bg-slate-800 border border-purple-500/40 rounded-xl p-2 text-left transition">
+              <div class="text-xs font-extrabold text-purple-300">Practice (5×6)</div>
+              <div class="text-[10px] text-slate-400">5 Ends × 6 Arr (300)</div>
+            </button>
+            <button type="button" onclick="applyCreatePreset('WA_600')" class="bg-slate-950 hover:bg-slate-800 border border-emerald-500/40 rounded-xl p-2 text-left transition">
+              <div class="text-xs font-extrabold text-emerald-300">WA 18m (60 Arr)</div>
+              <div class="text-[10px] text-slate-400">20 Ends × 3 Arr (600)</div>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1582,8 +1607,10 @@
       getPrivateAnalyticsData,
       checkPrivateHubDevice,
       forgetPrivateHubDevice,
-      subscribeToEvent
-    } from './firebase-adapter.js?v=20261130';
+      subscribeToEvent,
+      getBackupStatus
+    } from './firebase-adapter.js?v=20261206';
+    import { initBackupStatus } from './backup-status.js?v=20261206';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -2647,7 +2674,12 @@
                 ${ev.is_league_synced ? `<span class="text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full"><i class="fa-solid fa-link mr-1"></i>League</span>` : ''}
                 <span class="text-[11px] text-slate-400">${fmt.shortLabel} • ${ev.ends_per_round}×${ev.arrows_per_end}</span>
                 ${appMode === 'private'
-                  ? `<span class="text-[11px] text-sky-400 font-semibold">• ${escapeHtml(ev.session_category || 'Practice')}</span>`
+                  ? (() => {
+                      const cat = normalizeSessionCategory(ev);
+                      if (cat === 'Competition') return `<span class="text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full">🏅 Competition</span>`;
+                      if (cat === 'League') return `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">🏆 League</span>`;
+                      return `<span class="text-[11px] text-sky-400 font-semibold">• Practice</span>`;
+                    })()
                   : `<span class="text-[11px] text-emerald-400 font-semibold">• ${ev.participant_count} Archers</span>`}
               </div>
               ${summariesHtml}
@@ -2870,9 +2902,11 @@
       const nameInput = document.getElementById('new-ev-name');
       if (nameInput) {
         nameInput.value = appMode === 'private' ? `Practice ${todayIso}` : 'Sunday Night League';
+        nameInput.placeholder = appMode === 'private' ? `Practice ${todayIso}` : 'Sunday Night League';
       }
 
       if (appMode === 'private') {
+        setNewEventCategory('Practice', { preserveName: true });
         const maxBalesInput = document.getElementById('new-ev-max-bales');
         if (maxBalesInput) maxBalesInput.value = 1;
         const balesPerGroupEl = document.getElementById('new-ev-bales-per-group');
@@ -2911,6 +2945,50 @@
       document.getElementById('create-event-modal').classList.remove('hidden');
     }
 
+    function setNewEventCategory(cat, { preserveName = false } = {}) {
+      const normalized = cat === 'Competition' ? 'Competition' : 'Practice';
+      const hiddenInput = document.getElementById('new-ev-category');
+      if (hiddenInput) hiddenInput.value = normalized;
+
+      const practiceBtn = document.getElementById('new-ev-cat-Practice');
+      const compBtn = document.getElementById('new-ev-cat-Competition');
+      if (practiceBtn) {
+        practiceBtn.className = normalized === 'Practice'
+          ? 'bg-sky-500/15 border border-sky-400/60 text-sky-200 rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition'
+          : 'bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+      }
+      if (compBtn) {
+        compBtn.className = normalized === 'Competition'
+          ? 'bg-rose-500/15 border border-rose-400/60 text-rose-200 rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition'
+          : 'bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+      }
+
+      const nameInput = document.getElementById('new-ev-name');
+      const dateVal = (document.getElementById('new-ev-date') && document.getElementById('new-ev-date').value) || '';
+      if (nameInput && !preserveName) {
+        const cur = nameInput.value.trim();
+        if (normalized === 'Competition') {
+          nameInput.placeholder = 'e.g. 2026 Vegas Shoot — Day 1';
+          if (!cur || /^Practice(\s+\d{4}-\d{2}-\d{2})?$/i.test(cur)) {
+            nameInput.value = '';
+            nameInput.focus();
+          }
+        } else {
+          nameInput.placeholder = dateVal ? `Practice ${dateVal}` : 'Practice';
+          if (!cur || /^Competition(\s+\d{4}-\d{2}-\d{2})?$/i.test(cur)) {
+            nameInput.value = dateVal ? `Practice ${dateVal}` : 'Practice';
+          }
+        }
+      }
+
+      const submitBtn = document.getElementById('btn-create-event-submit');
+      if (submitBtn && appMode === 'private') {
+        submitBtn.innerHTML = normalized === 'Competition'
+          ? `<i class="fa-solid fa-medal mr-1.5"></i><span>Start Competition Session</span>`
+          : `<i class="fa-solid fa-play mr-1.5"></i><span>Start Practice Session</span>`;
+      }
+    }
+
     function togglePrivateArcherSelection(idx) {
       if (!createEventParticipantsDraft[idx]) return;
       createEventParticipantsDraft[idx].is_selected = !createEventParticipantsDraft[idx].is_selected;
@@ -2919,8 +2997,9 @@
 
     function onNewEventDateChange(newDateVal) {
       if (appMode !== 'private' || !newDateVal) return;
+      const cat = (document.getElementById('new-ev-category') && document.getElementById('new-ev-category').value) || 'Practice';
       const nameInput = document.getElementById('new-ev-name');
-      if (nameInput && /^Practice(\s+\d{4}-\d{2}-\d{2})?$/i.test(nameInput.value.trim())) {
+      if (cat === 'Practice' && nameInput && /^Practice(\s+\d{4}-\d{2}-\d{2})?$/i.test(nameInput.value.trim())) {
         nameInput.value = `Practice ${newDateVal}`;
       }
     }
@@ -3648,8 +3727,12 @@
           };
         });
 
+        const newEvCat = (document.getElementById('new-ev-category') && document.getElementById('new-ev-category').value === 'Competition')
+          ? 'Competition'
+          : 'Practice';
         const payload = {
-          name: document.getElementById('new-ev-name').value.trim() || `Practice ${targetDateVal}`,
+          name: document.getElementById('new-ev-name').value.trim() || `${newEvCat} ${targetDateVal}`,
+          session_category: newEvCat,
           date: targetDateVal,
           start_time: (document.getElementById('new-ev-time') && document.getElementById('new-ev-time').value) || '18:00',
           max_bales: 1,
@@ -5144,6 +5227,13 @@
       document.getElementById('edit-ev-date').value = ev.date;
       const editTimeEl = document.getElementById('edit-ev-time');
       if (editTimeEl) editTimeEl.value = ev.start_time || '18:00';
+      const editCatWrap = document.getElementById('edit-ev-category-wrap');
+      const editCatEl = document.getElementById('edit-ev-category');
+      if (editCatWrap && editCatEl) {
+        const isEditablePrivate = appMode === 'private' && !String(ev.id || '').startsWith('league:');
+        editCatWrap.classList.toggle('hidden', !isEditablePrivate);
+        editCatEl.value = normalizeSessionCategory(ev);
+      }
       document.getElementById('edit-ev-scoring-type').value = ev.scoring_type;
       document.getElementById('edit-ev-bales').value = ev.max_bales;
       document.getElementById('edit-ev-ends').value = ev.ends_per_round;
@@ -5628,6 +5718,12 @@
         arrows_per_end: parseInt(document.getElementById('edit-ev-arrows').value, 10) || 3,
         swap_top_bottom: document.getElementById('edit-ev-swap').checked
       };
+      if (appMode === 'private') {
+        const editCatEl = document.getElementById('edit-ev-category');
+        if (editCatEl && editCatEl.value) {
+          payload.session_category = normalizeSessionCategory({ session_category: editCatEl.value });
+        }
+      }
 
       const btn = document.getElementById('btn-save-event-format');
       if (btn) {
@@ -5940,7 +6036,7 @@
     }
 
     function syncAvgTrendModeUI() {
-      ['COMBINED', 'SPLIT', 'Practice', 'League'].forEach(m => {
+      ['COMBINED', 'SPLIT', 'Practice', 'League', 'Competition'].forEach(m => {
         const btn = document.getElementById(`chart1-mode-${m}`);
         if (!btn) return;
         if (m === selectedAvgTrendMode) {
@@ -5976,7 +6072,7 @@
     function setAnalyticsCategoryFilter(cat) {
       selectedAnalyticsCategory = cat;
       analyticsJournalPage = 1;
-      ['ALL', 'Practice', 'League'].forEach(c => {
+      ['ALL', 'Practice', 'League', 'Competition'].forEach(c => {
         const btn = document.getElementById(`filter-cat-${c}`);
         if (!btn) return;
         if (c === cat) {
@@ -5985,9 +6081,9 @@
           btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap';
         }
       });
-      if (cat === 'Practice' || cat === 'League') {
+      if (cat === 'Practice' || cat === 'League' || cat === 'Competition') {
         selectedAvgTrendMode = cat;
-      } else if (selectedAvgTrendMode === 'Practice' || selectedAvgTrendMode === 'League') {
+      } else if (selectedAvgTrendMode === 'Practice' || selectedAvgTrendMode === 'League' || selectedAvgTrendMode === 'Competition') {
         selectedAvgTrendMode = 'COMBINED';
       }
       syncAvgTrendModeUI();
@@ -6295,13 +6391,20 @@
           );
         }
 
-        journalEl.innerHTML = pagedSessions.map(s => `
+        journalEl.innerHTML = pagedSessions.map(s => {
+          const cat = normalizeSessionCategory(s);
+          const catBadge = cat === 'Competition'
+            ? `<span class="text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full">🏅 Competition</span>`
+            : cat === 'League'
+              ? `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">🏆 League</span>`
+              : `<span class="text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">🎯 Practice</span>`;
+          return `
           <div onclick="openEventWorkspace('${s.event_id}')" class="cursor-pointer rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 p-3.5 transition flex items-start sm:items-center justify-between gap-3">
             <div class="space-y-1 min-w-0 flex-1">
               <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(s.event_name)}</div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[11px] font-mono font-bold bg-slate-800 text-amber-300 px-2 py-0.5 rounded border border-slate-700">${escapeHtml(s.date)}</span>
-                <span class="text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">${escapeHtml(s.session_category)}</span>
+                ${catBadge}
                 <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">${s.golds_10s}×10+ (${s.x_count}X)</span>
               </div>
               <div class="text-[11px] text-slate-400">
@@ -6320,7 +6423,8 @@
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
     }
 
@@ -6330,7 +6434,7 @@
       if (!ctx) return;
 
       const series = buildAvgTrendSeries(target.sessions || [], selectedAvgTrendMode);
-      const { mode, sessions, labels, avgs, rolling, leagueAvgs, practiceAvgs, summary } = series;
+      const { mode, sessions, labels, avgs, rolling, leagueAvgs, practiceAvgs, competitionAvgs, summary } = series;
       const goalLine = sessions.map(() => 8.0);
 
       const badgeEl = document.getElementById('chart1-badge');
@@ -6338,13 +6442,18 @@
         if (mode === 'SPLIT') {
           const lTxt = summary.leagueAvg != null ? summary.leagueAvg.toFixed(2) : '—';
           const pTxt = summary.practiceAvg != null ? summary.practiceAvg.toFixed(2) : '—';
-          badgeEl.textContent = `🏆 ${lTxt} (${summary.leagueCount}) vs 🎯 ${pTxt} (${summary.practiceCount})`;
+          const cTxt = summary.competitionAvg != null ? summary.competitionAvg.toFixed(2) : '—';
+          const compPart = summary.competitionCount > 0 ? ` vs 🏅 ${cTxt} (${summary.competitionCount})` : '';
+          badgeEl.textContent = `🏆 ${lTxt} (${summary.leagueCount}) vs 🎯 ${pTxt} (${summary.practiceCount})${compPart}`;
         } else if (mode === 'League') {
           const lTxt = summary.leagueAvg != null ? summary.leagueAvg.toFixed(2) : '—';
           badgeEl.textContent = `🏆 League • ${lTxt} (${summary.leagueCount})`;
         } else if (mode === 'Practice') {
           const pTxt = summary.practiceAvg != null ? summary.practiceAvg.toFixed(2) : '—';
           badgeEl.textContent = `🎯 Practice • ${pTxt} (${summary.practiceCount})`;
+        } else if (mode === 'Competition') {
+          const cTxt = summary.competitionAvg != null ? summary.competitionAvg.toFixed(2) : '—';
+          badgeEl.textContent = `🏅 Competition • ${cTxt} (${summary.competitionCount})`;
         } else {
           const tTxt = summary.totalAvg != null ? summary.totalAvg.toFixed(2) : '—';
           badgeEl.textContent = summary.totalCount > 0 ? `Avg ${tTxt} (${summary.totalCount})` : 'Avg / Arrow';
@@ -6354,7 +6463,7 @@
       const emptyEl = document.getElementById('chart-avg-trend-empty');
       if (emptyEl) {
         if (sessions.length === 0) {
-          const modeLabel = mode === 'League' ? 'League' : mode === 'Practice' ? 'Practice' : '';
+          const modeLabel = mode === 'League' ? 'League' : mode === 'Practice' ? 'Practice' : mode === 'Competition' ? 'Competition' : '';
           emptyEl.textContent = `No ${modeLabel ? `${modeLabel} ` : ''}sessions in this window.`;
           emptyEl.classList.remove('hidden');
         } else {
@@ -6397,6 +6506,23 @@
             fill: false
           },
           {
+            label: '🏅 Competition Avg',
+            data: competitionAvgs,
+            borderColor: '#f43f5e',
+            backgroundColor: 'rgba(244, 63, 94, 0.18)',
+            borderWidth: 2.25,
+            borderDash: [4, 3],
+            pointStyle: 'rectRot',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#f43f5e',
+            pointBorderColor: '#0f172a',
+            pointBorderWidth: 1,
+            spanGaps: true,
+            tension: 0.2,
+            fill: false
+          },
+          {
             label: '8.00 Goal Line (240/300)',
             data: goalLine,
             borderColor: '#10b981',
@@ -6409,14 +6535,28 @@
       } else {
         const isPractice = mode === 'Practice';
         const isLeague = mode === 'League';
-        const primaryColor = isPractice ? '#38bdf8' : isLeague ? '#f59e0b' : '#d97706';
-        const primaryBg = isPractice ? 'rgba(56, 189, 248, 0.10)' : 'rgba(245, 158, 11, 0.08)';
-        const rollingColor = isPractice ? '#818cf8' : '#0284c7';
+        const isCompetition = mode === 'Competition';
+        const primaryColor = isPractice ? '#38bdf8' : isLeague ? '#f59e0b' : isCompetition ? '#f43f5e' : '#d97706';
+        const primaryBg = isPractice ? 'rgba(56, 189, 248, 0.10)' : isLeague ? 'rgba(245, 158, 11, 0.08)' : isCompetition ? 'rgba(244, 63, 94, 0.14)' : 'rgba(245, 158, 11, 0.08)';
+        const rollingColor = isPractice ? '#818cf8' : isCompetition ? '#fb7185' : '#0284c7';
         const seriesLabel = isPractice
           ? `${target.name} Practice Avg`
           : isLeague
             ? `${target.name} League Avg`
-            : `${target.name} Per-Shot Avg`;
+            : isCompetition
+              ? `${target.name} Competition Avg`
+              : `${target.name} Per-Shot Avg`;
+
+        const baseRadius = sessions.length <= 20 ? 3 : 1.5;
+        const pointColors = mode === 'COMBINED'
+          ? sessions.map(s => normalizeSessionCategory(s) === 'Competition' ? '#f43f5e' : primaryColor)
+          : primaryColor;
+        const pointRadii = mode === 'COMBINED'
+          ? sessions.map(s => normalizeSessionCategory(s) === 'Competition' ? 5.5 : baseRadius)
+          : (isCompetition ? 5 : baseRadius);
+        const pointStyles = mode === 'COMBINED'
+          ? sessions.map(s => normalizeSessionCategory(s) === 'Competition' ? 'rectRot' : 'circle')
+          : (isCompetition ? 'rectRot' : 'circle');
 
         datasets = [
           {
@@ -6425,9 +6565,10 @@
             borderColor: primaryColor,
             backgroundColor: primaryBg,
             borderWidth: 2,
-            pointRadius: sessions.length <= 20 ? 3 : 1.5,
-            pointHoverRadius: 5,
-            pointBackgroundColor: primaryColor,
+            pointRadius: pointRadii,
+            pointHoverRadius: 6,
+            pointBackgroundColor: pointColors,
+            pointStyle: pointStyles,
             tension: 0.25,
             fill: false
           },
@@ -6470,12 +6611,12 @@
                   const s = sessions[context.dataIndex];
                   if (!s || context.raw == null) return '';
                   if (mode === 'SPLIT') {
-                    if (context.datasetIndex > 1) return '';
+                    if (context.datasetIndex > 2) return '';
                   } else if (context.datasetIndex !== 0) {
                     return '';
                   }
                   const cat = normalizeSessionCategory(s);
-                  return `${cat} • Score: ${s.total_score}/${s.max_possible} (${s.normalized_300}/300 pace) • ${s.golds_10s} Tens`;
+                  return `${cat} • ${s.event_name || ''} • Score: ${s.total_score}/${s.max_possible} (${s.normalized_300}/300 pace) • ${s.golds_10s} Tens`;
                 }
               }
             }
@@ -6672,6 +6813,7 @@
       exportAllPrivateSessionsCSV,
       showEventsHub,
       openCreateEventModal,
+      setNewEventCategory,
       togglePrivateArcherSelection,
       onNewEventDateChange,
       closeCreateEventModal,
@@ -6742,6 +6884,7 @@
 
     function bootScoringPage() {
       applySiteTheme();
+      initBackupStatus({ fetchBackupStatus: getBackupStatus });
       loadEventsHub();
     }
 

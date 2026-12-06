@@ -176,6 +176,7 @@
         <div>
           <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             <span>Archery League</span>
+            <button id="backup-status-btn" type="button" class="hidden" aria-label="Backup status"></button>
             <span data-theme-header-pill class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full"></span>
           </h1>
           <p class="text-xs text-slate-400">Sunday Night RSVP</p>
@@ -486,7 +487,8 @@
   </div>
 
   <script type="module">
-  import { getAppState, submitRsvp, updateAdminStatus } from './firebase-adapter.js?v=20261130';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus } from './firebase-adapter.js?v=20261206';
+  import { initBackupStatus } from './backup-status.js?v=20261206';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -1149,6 +1151,7 @@
 
     function init() {
       applySiteTheme();
+      initBackupStatus({ fetchBackupStatus: getBackupStatus });
       try {
         const savedName = archerDirectory.display(localStorage.getItem('archery_league_name') || '');
         if (savedName) {
