@@ -20,7 +20,7 @@ import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
-import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js";
+import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory, FEATURE_DAILY_LIMIT, getUtcTodayStr } from "./feature-requests.js";
 import {
   chunk,
   parseArrows,
@@ -1756,8 +1756,25 @@ export async function submitSiteFeedback({ message, page = "unknown" }) {
 }
 
 // ============================================================================
-// FEATURE REQUESTS & LEAGUE IDEA BOARD (FIRESTORE-BACKED WITH VOTING)
+// FEATURE REQUESTS & LEAGUE IDEA BOARD (FIRESTORE-BACKED WITH VOTING + 15/DAY CAP)
 // ============================================================================
+export async function getFeatureRequestCount() {
+  const snap = await getCountFromServer(collection(db, "feature_requests"));
+  return Math.max(0, Number(snap.data()?.count || 0));
+}
+
+export async function getFeatureRequestDailyStatus() {
+  const today = getUtcTodayStr();
+  const snap = await getDoc(doc(db, "feature_request_daily", today));
+  const count = snap.exists() ? Math.max(0, Number(snap.data()?.count || 0)) : 0;
+  return {
+    date: today,
+    count,
+    limit: FEATURE_DAILY_LIMIT,
+    remaining: Math.max(0, FEATURE_DAILY_LIMIT - count)
+  };
+}
+
 export async function getFeatureRequests() {
   const q = query(collection(db, "feature_requests"), limit(100));
   const snap = await getDocs(q);
@@ -1766,6 +1783,7 @@ export async function getFeatureRequests() {
     const data = d.data() || {};
     items.push({
       id: data.id || d.id,
+      date: String(data.date || ""),
       category: normalizeFeatureCategory(data.category),
       message: String(data.message || ""),
       author: String(data.author || ""),
@@ -1781,9 +1799,19 @@ export async function getFeatureRequests() {
 export async function submitFeatureRequest({ message, category = "Idea", author = "", page = "rsvp" }) {
   const clean = validateFeatureRequestInput({ message, category, author });
   const now = new Date().toISOString();
+  const today = getUtcTodayStr();
+  const dailyRef = doc(db, "feature_request_daily", today);
+  const dailySnap = await getDoc(dailyRef);
+  const currentCount = dailySnap.exists() ? Math.max(0, Number(dailySnap.data()?.count || 0)) : 0;
+
+  if (currentCount >= FEATURE_DAILY_LIMIT) {
+    throw new Error(`Daily feature request limit reached (${FEATURE_DAILY_LIMIT} per day). You can still upvote existing ideas, or submit again tomorrow!`);
+  }
+
   const id = `fr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const record = {
     id,
+    date: today,
     category: clean.category,
     message: clean.message,
     author: clean.author,
@@ -1792,8 +1820,34 @@ export async function submitFeatureRequest({ message, category = "Idea", author 
     page: String(page || "rsvp").slice(0, 40),
     created_at: now
   };
-  await setDoc(doc(db, "feature_requests", id), record);
-  return record;
+
+  // Atomic batch: both the request and today's counter are validated together by firestore.rules.
+  const batch = writeBatch(db);
+  batch.set(doc(db, "feature_requests", id), record);
+  if (dailySnap.exists()) {
+    batch.update(dailyRef, {
+      count: increment(1),
+      updated_at: now
+    });
+  } else {
+    batch.set(dailyRef, {
+      date: today,
+      count: 1,
+      updated_at: now
+    });
+  }
+  await batch.commit();
+
+  const newCount = currentCount + 1;
+  return {
+    ...record,
+    dailyStatus: {
+      date: today,
+      count: newCount,
+      limit: FEATURE_DAILY_LIMIT,
+      remaining: Math.max(0, FEATURE_DAILY_LIMIT - newCount)
+    }
+  };
 }
 
 export async function voteFeatureRequest(id, delta = 1) {

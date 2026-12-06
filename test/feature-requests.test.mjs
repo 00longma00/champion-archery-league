@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {
   FEATURE_MAX_CHARS,
   FEATURE_AUTHOR_MAX_CHARS,
+  FEATURE_DAILY_LIMIT,
+  getUtcTodayStr,
+  formatIdeaCountLabel,
   normalizeFeatureCategory,
   validateFeatureRequestInput,
   sortFeatureRequests,
@@ -65,4 +68,13 @@ test('formatShortRelativeTime handles recent and older timestamps', () => {
   assert.equal(formatShortRelativeTime('2026-12-06T09:00:00Z', now), '3h ago');
   assert.equal(formatShortRelativeTime('2026-12-04T12:00:00Z', now), '2d ago');
   assert.equal(formatShortRelativeTime('', now), '');
+});
+
+test('getUtcTodayStr, formatIdeaCountLabel, and FEATURE_DAILY_LIMIT behave as expected', () => {
+  assert.equal(getUtcTodayStr(Date.parse('2026-12-06T23:59:59Z')), '2026-12-06');
+  assert.equal(getUtcTodayStr(Date.parse('2026-12-07T00:00:00Z')), '2026-12-07');
+  assert.equal(formatIdeaCountLabel(1), '1 idea');
+  assert.equal(formatIdeaCountLabel(3), '3 ideas');
+  assert.equal(formatIdeaCountLabel(0), '0 ideas');
+  assert.equal(FEATURE_DAILY_LIMIT, 15);
 });

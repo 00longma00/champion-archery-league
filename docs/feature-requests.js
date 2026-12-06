@@ -4,7 +4,17 @@
 export const FEATURE_CATEGORIES = ['Idea', 'Scoring', 'RSVP', 'Private Hub', 'Bug'];
 export const FEATURE_MAX_CHARS = 300;
 export const FEATURE_AUTHOR_MAX_CHARS = 60;
+export const FEATURE_DAILY_LIMIT = 15;
 export const FEATURE_VOTES_STORAGE_KEY = 'cal_feature_votes_v1';
+
+export function getUtcTodayStr(nowMs = Date.now()) {
+  return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+export function formatIdeaCountLabel(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  return `${n} ${n === 1 ? 'idea' : 'ideas'}`;
+}
 
 export function normalizeFeatureCategory(category) {
   const clean = String(category || '').trim();
@@ -144,6 +154,7 @@ function ensureModal() {
 
         <p id="frm-error" class="hidden text-xs font-semibold text-rose-600"></p>
         <p id="frm-success" class="hidden text-xs font-semibold text-emerald-700"></p>
+        <p id="frm-quota" class="hidden text-[11px] font-medium text-slate-500"></p>
       </form>
 
       <div class="border-t border-slate-200 pt-3 space-y-2.5">
@@ -180,8 +191,11 @@ function ensureModal() {
 
 export function initFeatureRequests({
   buttonId = 'feature-request-btn',
+  bannerTextId = 'feature-request-banner-text',
   page = 'rsvp',
   fetchRequests,
+  fetchIdeaCount,
+  fetchDailyStatus,
   submitRequest,
   voteRequest,
   getDefaultAuthor
@@ -190,12 +204,42 @@ export function initFeatureRequests({
   if (!triggerBtn) return;
 
   let items = [];
+  let dailyStatus = null;
   let selectedCategory = 'Idea';
   let activeFilter = 'All';
   let isLoading = false;
   let isSubmitting = false;
   const votingInFlight = new Set();
   const votedIds = loadVotedIds();
+
+  function updateBannerState(count) {
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    const bannerText = document.getElementById(bannerTextId);
+    if (n > 0) {
+      if (bannerText) {
+        bannerText.innerHTML = `
+          <i class="fa-solid fa-lightbulb text-amber-400"></i>
+          <span class="font-bold text-white">League Idea Board</span>
+          <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 tabular-nums">${escapeHtml(formatIdeaCountLabel(n))}</span>
+        `;
+      }
+      triggerBtn.innerHTML = `
+        <span>👍</span>
+        <span>Vote or Suggest</span>
+      `;
+    } else {
+      if (bannerText) {
+        bannerText.innerHTML = `
+          <i class="fa-solid fa-lightbulb text-amber-400"></i>
+          <span>Have an idea to make the league app better?</span>
+        `;
+      }
+      triggerBtn.innerHTML = `
+        <i class="fa-solid fa-comment-dots text-amber-400"></i>
+        <span>Request a Feature</span>
+      `;
+    }
+  }
 
   function renderCategoryChips(modal) {
     const container = modal.querySelector('#frm-categories');
@@ -306,17 +350,60 @@ export function initFeatureRequests({
     }
   }
 
+  function renderDailyQuota(modal) {
+    const quotaEl = modal.querySelector('#frm-quota');
+    const submitBtn = modal.querySelector('#frm-submit');
+    const msgInput = modal.querySelector('#frm-message');
+    if (!quotaEl || !submitBtn) return;
+
+    if (!dailyStatus) {
+      quotaEl.classList.add('hidden');
+      if (!isSubmitting) submitBtn.disabled = false;
+      if (msgInput) msgInput.disabled = false;
+      return;
+    }
+
+    const remaining = Math.max(0, Number(dailyStatus.remaining ?? 0));
+    const limit = Number(dailyStatus.limit || FEATURE_DAILY_LIMIT);
+
+    if (remaining <= 0) {
+      quotaEl.textContent = `Daily submission limit reached (${limit}/day). You can still upvote existing ideas, or submit again tomorrow!`;
+      quotaEl.className = 'text-[11px] font-semibold text-amber-700';
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      if (msgInput) msgInput.disabled = true;
+    } else if (remaining <= 5) {
+      quotaEl.textContent = `${remaining} of ${limit} new submissions remaining today.`;
+      quotaEl.className = 'text-[11px] font-medium text-slate-500';
+      if (!isSubmitting) submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      if (msgInput) msgInput.disabled = false;
+    } else {
+      quotaEl.classList.add('hidden');
+      if (!isSubmitting) submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      if (msgInput) msgInput.disabled = false;
+    }
+  }
+
   async function refreshList(modal) {
     isLoading = true;
     renderList(modal);
     try {
-      items = await fetchRequests();
+      const [loadedItems, status] = await Promise.all([
+        fetchRequests(),
+        typeof fetchDailyStatus === 'function' ? fetchDailyStatus().catch(() => null) : Promise.resolve(null)
+      ]);
+      items = loadedItems;
+      if (status) dailyStatus = status;
+      updateBannerState(items.length);
     } catch (err) {
       console.warn('Could not load feature requests:', err);
       showMessage(modal, { error: 'Could not load ideas right now. Please try again.' });
     } finally {
       isLoading = false;
       renderList(modal);
+      renderDailyQuota(modal);
     }
   }
 
@@ -415,10 +502,20 @@ export function initFeatureRequests({
         votedIds.add(created.id);
         saveVotedIds(votedIds);
         items = [created, ...items.filter(i => i.id !== created.id)];
+        if (created.dailyStatus) {
+          dailyStatus = created.dailyStatus;
+        } else if (dailyStatus) {
+          dailyStatus = {
+            ...dailyStatus,
+            count: Number(dailyStatus.count || 0) + 1,
+            remaining: Math.max(0, Number(dailyStatus.remaining || 0) - 1)
+          };
+        }
         msgInput.value = '';
         charCount.textContent = `0 / ${FEATURE_MAX_CHARS}`;
         activeFilter = 'All';
         renderList(modal);
+        updateBannerState(items.length);
         showMessage(modal, { success: '✓ Added to the Idea Board! Thanks for the suggestion.' });
       } catch (err) {
         showMessage(modal, { error: err?.message || 'Could not submit request. Please try again.' });
@@ -426,6 +523,7 @@ export function initFeatureRequests({
         isSubmitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit';
+        renderDailyQuota(modal);
       }
     });
   }
@@ -445,4 +543,10 @@ export function initFeatureRequests({
     modal.classList.remove('hidden');
     refreshList(modal);
   });
+
+  if (typeof fetchIdeaCount === 'function') {
+    Promise.resolve(fetchIdeaCount())
+      .then(count => updateBannerState(count))
+      .catch(() => {});
+  }
 }

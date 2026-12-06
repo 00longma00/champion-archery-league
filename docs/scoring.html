@@ -436,7 +436,7 @@
 
       <!-- Slim Feature Request & Idea Board Banner -->
       <section class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-        <div class="flex items-center gap-2 text-xs text-slate-300">
+        <div id="feature-request-banner-text" class="flex items-center gap-2 text-xs text-slate-300">
           <i class="fa-solid fa-lightbulb text-amber-400"></i>
           <span>Have an idea to make the league app better?</span>
         </div>
@@ -1623,11 +1623,13 @@
       subscribeToEvent,
       getBackupStatus,
       getFeatureRequests,
+      getFeatureRequestCount,
+      getFeatureRequestDailyStatus,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261206c';
+    } from './firebase-adapter.js?v=20261206e';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
-    import { initFeatureRequests } from './feature-requests.js?v=20261206';
+    import { initFeatureRequests } from './feature-requests.js?v=20261206c';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -6905,6 +6907,8 @@
       initFeatureRequests({
         page: 'scoring',
         fetchRequests: getFeatureRequests,
+        fetchIdeaCount: getFeatureRequestCount,
+        fetchDailyStatus: getFeatureRequestDailyStatus,
         submitRequest: submitFeatureRequest,
         voteRequest: voteFeatureRequest,
         getDefaultAuthor: () => {
