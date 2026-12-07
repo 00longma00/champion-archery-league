@@ -544,7 +544,7 @@ let liveEvent = null;
 export function subscribeToEvent(eventId, { hubId = null, linkedArchers = [] } = {}, onData = () => {}, onError = () => {}) {
   const plan = eventPlan(eventId, { hubId, linkedArchers });
   const raw = { event: undefined, participants: undefined, scores: undefined, groups: undefined, notes: plan.refs.notes ? undefined : [] };
-  const live = { key: plan.key, raw, rosterBadges: null, build: () => plan.build(raw, live.rosterBadges || new Map()) };
+  const live = { key: plan.key, raw, rosterBadges: null, build: () => plan.build(raw, live.rosterBadges || new Map()), emit: null };
   let stopped = false;
   let scheduled = false;
   const ready = () => live.rosterBadges && Object.values(raw).every(v => v !== undefined);
@@ -556,6 +556,7 @@ export function subscribeToEvent(eventId, { hubId = null, linkedArchers = [] } =
       if (!stopped && ready()) onData(live.build());
     });
   };
+  live.emit = emit;
   const fail = err => { if (!stopped) onError(err); };
 
   loadRosterDocs().catch(() => []).then(docs => { live.rosterBadges = rosterAvatarsByArcher(docs); emit(); });
@@ -585,36 +586,81 @@ export function subscribeToEvent(eventId, { hubId = null, linkedArchers = [] } =
   };
 }
 
+let scoreWriteSeq = 0;
+const latestScoreWriteSeq = new Map();
+
 // Save one end in a single round trip: the end score and the archer's updated
 // summary go in one batch. The lock is enforced by firestore.rules, so there is
-// no read first. Returns the refreshed event page when it is being kept live.
-async function saveEndScore({ scoresColl, partsColl, scoreId, score, participantId, partFields, liveKeys, deniedMessage }) {
+// no read first. When onOptimistic is provided and the event is live, the local
+// state updates synchronously before batch.commit() finishes, and rolls back if
+// Firestore rejects the write.
+async function saveEndScore({ scoresColl, partsColl, scoreId, score, participantId, partFields, liveKeys, deniedMessage, onOptimistic }) {
   const live = liveEvent && liveKeys.includes(liveEvent.key) && Array.isArray(liveEvent.raw.scores) ? liveEvent : null;
   let summary = deleteField(); // unknown here: drop it so lists rebuild it from the end scores
+  let prevScore = null;
+  let hadPrevScore = false;
+  const seq = ++scoreWriteSeq;
+  latestScoreWriteSeq.set(scoreId, seq);
+
+  const isSameEnd = s =>
+    s.id === scoreId ||
+    (s.participant_id === participantId &&
+      Number(s.round_number) === Number(score.round_number) &&
+      Number(s.end_number) === Number(score.end_number));
+
   if (live) {
+    const existingIdx = live.raw.scores.findIndex(isSameEnd);
+    if (existingIdx >= 0) {
+      hadPrevScore = true;
+      prevScore = live.raw.scores[existingIdx];
+    }
     const own = upsertScore(live.raw.scores.filter(s => s.participant_id === participantId), score);
     summary = buildScoreSummary(own);
+
+    if (typeof onOptimistic === "function") {
+      live.raw.scores = upsertScore(live.raw.scores, score);
+      if (Array.isArray(live.raw.participants)) {
+        live.raw.participants = live.raw.participants.map(p => p.id === participantId ? { ...p, score_summary: summary } : p);
+      }
+      const optRes = live.build();
+      if (optRes.success) onOptimistic({ success: true, data: optRes.data });
+    }
   }
+
   const batch = writeBatch(db);
   batch.set(doc(db, scoresColl, scoreId), score, { merge: true });
   batch.set(doc(db, partsColl, participantId), { ...partFields, score_summary: summary }, { merge: true });
   try {
     await batch.commit();
   } catch (err) {
+    if (live && typeof onOptimistic === "function" && latestScoreWriteSeq.get(scoreId) === seq) {
+      if (hadPrevScore && prevScore) {
+        live.raw.scores = upsertScore(live.raw.scores, prevScore);
+      } else {
+        live.raw.scores = live.raw.scores.filter(s => !isSameEnd(s));
+      }
+      if (Array.isArray(live.raw.participants)) {
+        const rolledBackSummary = buildScoreSummary(live.raw.scores.filter(s => s.participant_id === participantId));
+        live.raw.participants = live.raw.participants.map(p => p.id === participantId ? { ...p, score_summary: rolledBackSummary } : p);
+      }
+      if (typeof live.emit === "function") live.emit();
+    }
     if (err && err.code === "permission-denied") throw new Error(deniedMessage);
     throw err;
   }
   if (!live) return { success: true };
-  live.raw.scores = upsertScore(live.raw.scores, score);
-  if (Array.isArray(live.raw.participants)) {
-    live.raw.participants = live.raw.participants.map(p => p.id === participantId ? { ...p, score_summary: summary } : p);
+  if (latestScoreWriteSeq.get(scoreId) === seq) {
+    live.raw.scores = upsertScore(live.raw.scores, score);
+    if (Array.isArray(live.raw.participants)) {
+      live.raw.participants = live.raw.participants.map(p => p.id === participantId ? { ...p, score_summary: summary } : p);
+    }
   }
   const res = live.build();
   return res.success ? { success: true, data: res.data } : { success: true };
 }
 
 // 6. Scoring: Submit End Score
-export async function submitEndScore({ eventId, participantId, roundNumber, endNumber, arrows, endTotal, xCount, tenCount, scoredBy }) {
+export async function submitEndScore({ eventId, participantId, roundNumber, endNumber, arrows, endTotal, xCount, tenCount, scoredBy, onOptimistic }) {
   const id = `es_${eventId}_${participantId}_${roundNumber}_${endNumber}`;
   const score = {
     id,
@@ -638,7 +684,8 @@ export async function submitEndScore({ eventId, participantId, roundNumber, endN
     participantId,
     partFields: { event_id: eventId },
     liveKeys: [eventId, `league:${eventId}`],
-    deniedMessage: "Scoring is locked! Scores cannot be changed more than 8 hours after the scheduled event start time."
+    deniedMessage: "Scoring is locked! Scores cannot be changed more than 8 hours after the scheduled event start time.",
+    onOptimistic
   });
 }
 
@@ -1481,7 +1528,7 @@ export async function createPrivateScoringEvent(hubId = "long_weijia", { event, 
   return { success: true, eventId };
 }
 
-export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, participantId, roundNumber, endNumber, arrows, endTotal, xCount, tenCount, scoredBy }) {
+export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, participantId, roundNumber, endNumber, arrows, endTotal, xCount, tenCount, scoredBy, onOptimistic }) {
   const cleanEventId = String(eventId || "").replace(/^league:/, "");
   if (String(eventId || "").startsWith("league:")) {
     return await submitEndScore({
@@ -1493,7 +1540,8 @@ export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, pa
       endTotal,
       xCount,
       tenCount,
-      scoredBy
+      scoredBy,
+      onOptimistic
     });
   }
 
@@ -1521,7 +1569,8 @@ export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, pa
     participantId,
     partFields: { hub_id: hubId, event_id: cleanEventId },
     liveKeys: [cleanEventId],
-    deniedMessage: "This device is not signed in to the Private Hub. Unlock the hub again, then save."
+    deniedMessage: "This device is not signed in to the Private Hub. Unlock the hub again, then save.",
+    onOptimistic
   });
 }
 

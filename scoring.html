@@ -606,6 +606,14 @@
             <span id="auto-advance-toast-text">End Complete! Advancing to Next End...</span>
           </div>
         </div>
+
+        <!-- Non-Blocking Background Score Sync Pill -->
+        <div id="score-sync-pill" class="hidden fixed top-3 right-3 z-[60] pointer-events-none transition-opacity duration-200">
+          <div id="score-sync-pill-inner" class="bg-slate-900/95 text-amber-300 border border-amber-500/40 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-sm">
+            <i id="score-sync-pill-icon" class="fa-solid fa-rotate fa-spin"></i>
+            <span id="score-sync-pill-text">Syncing…</span>
+          </div>
+        </div>
       </div>
 
       <!-- ================================================================ -->
@@ -1626,7 +1634,7 @@
       getFeatureRequestCount,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261206f';
+    } from './firebase-adapter.js?v=20261206g';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261206d';
     import { archerDirectory } from './archer-names.js';
@@ -4588,6 +4596,65 @@
       }, 2800);
     }
 
+    let pendingScoreSaves = 0;
+    let scoreSyncHideTimer = null;
+
+    function updateScoreSyncPill(state = 'auto', customMsg = '') {
+      const pill = document.getElementById('score-sync-pill');
+      const inner = document.getElementById('score-sync-pill-inner');
+      const icon = document.getElementById('score-sync-pill-icon');
+      const text = document.getElementById('score-sync-pill-text');
+      if (!pill || !inner || !icon || !text) return;
+
+      clearTimeout(scoreSyncHideTimer);
+
+      if (state === 'error') {
+        pill.classList.remove('hidden');
+        inner.className = 'bg-rose-950/95 text-rose-200 border border-rose-500/60 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-sm';
+        icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+        text.textContent = customMsg || 'Save failed — reverted';
+        scoreSyncHideTimer = setTimeout(() => {
+          if (pendingScoreSaves === 0) pill.classList.add('hidden');
+        }, 4000);
+        return;
+      }
+
+      if (pendingScoreSaves > 0) {
+        pill.classList.remove('hidden');
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        if (offline) {
+          inner.className = 'bg-slate-900/95 text-amber-300 border border-amber-400/60 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-sm';
+          icon.className = 'fa-solid fa-wifi text-amber-400';
+          text.textContent = `Offline · ${pendingScoreSaves} queued`;
+        } else {
+          inner.className = 'bg-slate-900/95 text-amber-300 border border-amber-500/40 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-sm';
+          icon.className = 'fa-solid fa-rotate fa-spin text-amber-400';
+          text.textContent = pendingScoreSaves > 1 ? `Syncing (${pendingScoreSaves})…` : 'Syncing…';
+        }
+        return;
+      }
+
+      if (state === 'saved') {
+        pill.classList.remove('hidden');
+        inner.className = 'bg-emerald-950/95 text-emerald-300 border border-emerald-500/50 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-sm';
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+        text.textContent = 'Saved';
+        scoreSyncHideTimer = setTimeout(() => {
+          if (pendingScoreSaves === 0) pill.classList.add('hidden');
+        }, 1600);
+        return;
+      }
+
+      pill.classList.add('hidden');
+    }
+
+    window.addEventListener('online', () => {
+      if (pendingScoreSaves > 0) updateScoreSyncPill('auto');
+    });
+    window.addEventListener('offline', () => {
+      if (pendingScoreSaves > 0) updateScoreSyncPill('auto');
+    });
+
     // After a save: the adapter returns the updated page when the event is live;
     // otherwise (fallbackRes) it was downloaded again.
     function applySavedScore(saveRes, fallbackRes) {
@@ -4596,6 +4663,63 @@
         activeEventData = fresh;
         pendingLiveEventData = null;
       }
+    }
+
+    function advanceAfterScoreSave(ev, activeGroup, currentArcherId, advanceToNextArcher) {
+      if (activeGroup) {
+        const groupArchers = (activeEventData.participants || []).filter(p =>
+          p.group_id === activeGroup.id || (activeGroup.bales || []).includes(Number(p.bale_number))
+        );
+
+        // Check if EVERY archer in this scoring group has now completed all arrows for activeEnd
+        const allGroupArchersCompleteForEnd = groupArchers.length > 0 && groupArchers.every(p => {
+          const sc = (p.scores || []).find(s => s.round_number === activeRound && s.end_number === activeEnd);
+          return sc && sc.arrows && sc.arrows.length >= ev.arrows_per_end;
+        });
+
+        if (allGroupArchersCompleteForEnd) {
+          closeKeypad();
+          // Automatically advance to the next end (or next round) if not at the final end!
+          if (activeEnd < ev.ends_per_round) {
+            const nextEndNum = activeEnd + 1;
+            const isMidpointNext = ev.swap_top_bottom && nextEndNum === ev.midpoint_end;
+            showAutoAdvanceToast(
+              isMidpointNext
+                ? `End ${activeEnd} Complete! ↕ Advancing to End ${nextEndNum} (SWAP TARGETS!)`
+                : `End ${activeEnd} Complete! Auto-advancing to End ${nextEndNum}...`
+            );
+            jumpToEnd(activeRound, nextEndNum);
+            return;
+          } else if (activeRound < ev.rounds) {
+            const nextRoundNum = activeRound + 1;
+            showAutoAdvanceToast(`Round ${activeRound} Complete! Advancing to Round ${nextRoundNum}, End 1...`);
+            jumpToEnd(nextRoundNum, 1);
+            return;
+          } else {
+            showAutoAdvanceToast(`🎉 All ${ev.ends_per_round} Ends Scored for ${activeGroup.name}!`);
+            return;
+          }
+        }
+
+        // If not all archers are done yet and user tapped "Next ↓" (or if there's an unscored archer), jump to next archer
+        if (advanceToNextArcher) {
+          const idx = groupArchers.findIndex(p => p.id === currentArcherId);
+          // Prefer next archer in order, or wrap to first unscored archer in the group
+          if (idx >= 0 && idx + 1 < groupArchers.length) {
+            openKeypadForArcher(groupArchers[idx + 1].id);
+            return;
+          }
+          const firstUnscored = groupArchers.find(p => {
+            const sc = (p.scores || []).find(s => s.round_number === activeRound && s.end_number === activeEnd);
+            return !sc || !sc.arrows || sc.arrows.length < ev.arrows_per_end;
+          });
+          if (firstUnscored && firstUnscored.id !== currentArcherId) {
+            openKeypadForArcher(firstUnscored.id);
+            return;
+          }
+        }
+      }
+      closeKeypad();
     }
 
     async function saveKeypadAndNext(advanceToNextArcher = false) {
@@ -4622,6 +4746,53 @@
       const xCount = arrowsToSave.filter(a => String(a).toUpperCase() === 'X').length;
       const tenCount = arrowsToSave.filter(a => (fmt.values[String(a).toUpperCase()] || 0) === maxVal).length;
 
+      const isPrivateMode = appMode === 'private' && activePrivateHub;
+      const hubSnapshot = isPrivateMode ? activePrivateHub : null;
+
+      let optimisticApplied = false;
+      const onOptimistic = optRes => {
+        optimisticApplied = true;
+        applySavedScore(optRes, null);
+        advanceAfterScoreSave(ev, activeGroup, currentArcherId, advanceToNextArcher);
+      };
+
+      const payload = {
+        eventId: ev.id,
+        participantId: p.id,
+        roundNumber: activeRound,
+        endNumber: activeEnd,
+        arrows: arrowsToSave,
+        endTotal,
+        xCount,
+        tenCount,
+        scoredBy: scoredBy || p.name,
+        onOptimistic
+      };
+
+      pendingScoreSaves += 1;
+      updateScoreSyncPill('auto');
+
+      const commitPromise = isPrivateMode
+        ? submitPrivateEndScore(hubSnapshot.id, payload)
+        : submitEndScore(payload);
+
+      // Fast path: live event updated synchronously via onOptimistic — let Firestore
+      // commit in the background without blocking the keypad.
+      if (optimisticApplied) {
+        commitPromise.then(() => {
+          pendingScoreSaves = Math.max(0, pendingScoreSaves - 1);
+          updateScoreSyncPill(pendingScoreSaves === 0 ? 'saved' : 'auto');
+        }).catch(err => {
+          pendingScoreSaves = Math.max(0, pendingScoreSaves - 1);
+          const msg = err && err.message ? String(err.message) : '';
+          const isAuthOrLock = msg.startsWith('Scoring is locked') || msg.startsWith('This device is not signed in');
+          updateScoreSyncPill('error', isAuthOrLock ? 'Save rejected' : 'Network error — reverted');
+          alert(isAuthOrLock ? msg : 'Network error saving score. Your last entry was reverted — please try again.');
+        });
+        return;
+      }
+
+      // Fallback path (when no live listener is attached): wait for commit before advancing.
       const saveBtn = document.getElementById('btn-keypad-save');
       const nextBtn = document.getElementById('btn-keypad-next');
       if (advanceToNextArcher) {
@@ -4639,91 +4810,22 @@
       }
 
       try {
-        if (appMode === 'private' && activePrivateHub) {
-          const saveRes = await submitPrivateEndScore(activePrivateHub.id, {
-            eventId: ev.id,
-            participantId: p.id,
-            roundNumber: activeRound,
-            endNumber: activeEnd,
-            arrows: arrowsToSave,
-            endTotal,
-            xCount,
-            tenCount,
-            scoredBy: scoredBy || p.name
-          });
-          applySavedScore(saveRes, saveRes && saveRes.data ? null : await getPrivateEventData(ev.id, activePrivateHub.id, activePrivateHub.linked_archers || ['Long', 'Weijia']));
-        } else {
-          const saveRes = await submitEndScore({
-            eventId: ev.id,
-            participantId: p.id,
-            roundNumber: activeRound,
-            endNumber: activeEnd,
-            arrows: arrowsToSave,
-            endTotal,
-            xCount,
-            tenCount,
-            scoredBy: scoredBy || p.name
-          });
-          applySavedScore(saveRes, saveRes && saveRes.data ? null : await getEventData(ev.id));
-        }
-
-        if (activeGroup) {
-          const groupArchers = (activeEventData.participants || []).filter(p =>
-            p.group_id === activeGroup.id || (activeGroup.bales || []).includes(Number(p.bale_number))
-          );
-
-          // Check if EVERY archer in this scoring group has now completed all arrows for activeEnd
-          const allGroupArchersCompleteForEnd = groupArchers.length > 0 && groupArchers.every(p => {
-            const sc = (p.scores || []).find(s => s.round_number === activeRound && s.end_number === activeEnd);
-            return sc && sc.arrows && sc.arrows.length >= ev.arrows_per_end;
-          });
-
-          if (allGroupArchersCompleteForEnd) {
-            closeKeypad();
-            // Automatically advance to the next end (or next round) if not at the final end!
-            if (activeEnd < ev.ends_per_round) {
-              const nextEndNum = activeEnd + 1;
-              const isMidpointNext = ev.swap_top_bottom && nextEndNum === ev.midpoint_end;
-              showAutoAdvanceToast(
-                isMidpointNext
-                  ? `End ${activeEnd} Complete! ↕ Advancing to End ${nextEndNum} (SWAP TARGETS!)`
-                  : `End ${activeEnd} Complete! Auto-advancing to End ${nextEndNum}...`
-              );
-              await jumpToEnd(activeRound, nextEndNum);
-              return;
-            } else if (activeRound < ev.rounds) {
-              const nextRoundNum = activeRound + 1;
-              showAutoAdvanceToast(`Round ${activeRound} Complete! Advancing to Round ${nextRoundNum}, End 1...`);
-              await jumpToEnd(nextRoundNum, 1);
-              return;
-            } else {
-              showAutoAdvanceToast(`🎉 All ${ev.ends_per_round} Ends Scored for ${activeGroup.name}!`);
-              return;
-            }
-          }
-
-          // If not all archers are done yet and user tapped "Next ↓" (or if there's an unscored archer), jump to next archer
-          if (advanceToNextArcher) {
-            const idx = groupArchers.findIndex(p => p.id === currentArcherId);
-            // Prefer next archer in order, or wrap to first unscored archer in the group
-            if (idx >= 0 && idx + 1 < groupArchers.length) {
-              openKeypadForArcher(groupArchers[idx + 1].id);
-              return;
-            }
-            const firstUnscored = groupArchers.find(p => {
-              const sc = (p.scores || []).find(s => s.round_number === activeRound && s.end_number === activeEnd);
-              return !sc || !sc.arrows || sc.arrows.length < ev.arrows_per_end;
-            });
-            if (firstUnscored && firstUnscored.id !== currentArcherId) {
-              openKeypadForArcher(firstUnscored.id);
-              return;
-            }
-          }
-        }
-        closeKeypad();
+        const saveRes = await commitPromise;
+        const fallbackRes = saveRes && saveRes.data
+          ? null
+          : (isPrivateMode
+            ? await getPrivateEventData(ev.id, hubSnapshot.id, hubSnapshot.linked_archers || ['Long', 'Weijia'])
+            : await getEventData(ev.id));
+        applySavedScore(saveRes, fallbackRes);
+        pendingScoreSaves = Math.max(0, pendingScoreSaves - 1);
+        updateScoreSyncPill(pendingScoreSaves === 0 ? 'saved' : 'auto');
+        advanceAfterScoreSave(ev, activeGroup, currentArcherId, advanceToNextArcher);
       } catch (err) {
+        pendingScoreSaves = Math.max(0, pendingScoreSaves - 1);
         const msg = err && err.message ? String(err.message) : '';
-        alert(msg.startsWith('Scoring is locked') || msg.startsWith('This device is not signed in') ? msg : 'Network error saving score.');
+        const isAuthOrLock = msg.startsWith('Scoring is locked') || msg.startsWith('This device is not signed in');
+        updateScoreSyncPill('error', isAuthOrLock ? 'Save rejected' : 'Network error');
+        alert(isAuthOrLock ? msg : 'Network error saving score.');
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
