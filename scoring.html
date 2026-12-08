@@ -919,6 +919,15 @@
             <button type="button" id="chart1-mode-Competition" onclick="setAvgTrendMode('Competition')" class="flex items-center justify-center whitespace-nowrap px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-slate-950 text-slate-400 border border-transparent hover:text-white transition">🏅 Comp</button>
           </div>
         </div>
+        <!-- External Readout Bar (never covers the graph) -->
+        <div id="chart-avg-trend-readout" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 min-h-[38px]">
+          <div id="chart-avg-trend-readout-text" class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            Hover or tap any session point to inspect details.
+          </div>
+          <button type="button" id="chart-avg-trend-readout-clear" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition shrink-0">
+            ✕ Unpin
+          </button>
+        </div>
         <div class="h-64 w-full relative">
           <canvas id="chart-avg-trend"></canvas>
           <div id="chart-avg-trend-empty" class="hidden absolute inset-0 flex items-center justify-center text-xs font-semibold text-slate-400 pointer-events-none"></div>
@@ -933,6 +942,14 @@
             <i class="fa-solid fa-compress text-rose-400"></i>
             <span>Grouping Spread (Std Dev) &amp; Gold %</span>
           </h3>
+          <div id="chart-consistency-readout" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
+            <div id="chart-consistency-readout-text" class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              Hover or tap any session point to inspect details.
+            </div>
+            <button type="button" id="chart-consistency-readout-clear" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition shrink-0">
+              ✕ Unpin
+            </button>
+          </div>
           <div class="h-60 w-full relative">
             <canvas id="chart-consistency"></canvas>
           </div>
@@ -6962,30 +6979,111 @@
         ];
       }
 
+      const makeProgressCrosshairPlugin = (getActiveIndex) => ({
+        id: 'progressCrosshair',
+        afterDatasetsDraw(chart) {
+          const idx = getActiveIndex();
+          if (idx === null || idx === undefined) return;
+          const meta = chart.getDatasetMeta(0);
+          const pt = meta && meta.data && meta.data[idx];
+          if (!pt || Number.isNaN(pt.x)) return;
+          const { ctx: c, chartArea } = chart;
+          if (!chartArea) return;
+          c.save();
+          c.beginPath();
+          c.setLineDash([3, 3]);
+          c.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          c.lineWidth = 1.25;
+          c.moveTo(pt.x, chartArea.top);
+          c.lineTo(pt.x, chartArea.bottom);
+          c.stroke();
+          c.restore();
+        }
+      });
+
+      const avgReadoutText = document.getElementById('chart-avg-trend-readout-text');
+      const avgReadoutClear = document.getElementById('chart-avg-trend-readout-clear');
+      let avgPinnedIdx = null;
+      let avgHoverIdx = null;
+
+      const updateAvgReadout = (idx) => {
+        if (!avgReadoutText) return;
+        const s = idx !== null && idx !== undefined ? sessions[idx] : null;
+        if (!s) {
+          avgReadoutText.innerHTML = sessions.length
+            ? '<span class="text-slate-400">Hover or tap any session point to inspect details.</span>'
+            : '<span class="text-slate-500">No sessions in this window.</span>';
+          if (avgReadoutClear) avgReadoutClear.classList.add('hidden');
+          return;
+        }
+        const cat = normalizeSessionCategory(s);
+        const catEmoji = cat === 'League' ? '🏆' : cat === 'Competition' ? '🏅' : '🎯';
+        const catClass = cat === 'League' ? 'text-amber-300' : cat === 'Competition' ? 'text-rose-400' : 'text-sky-400';
+        const avgVal = avgs[idx] != null ? Number(avgs[idx]).toFixed(2) : (s.avg_per_arrow != null ? Number(s.avg_per_arrow).toFixed(2) : '—');
+        const rollVal = mode !== 'SPLIT' && rolling[idx] != null ? Number(rolling[idx]).toFixed(2) : null;
+        const dateLabel = s.date ? s.date.slice(5) : (labels[idx] || '');
+        const evName = s.event_name ? `<span class="text-slate-200 font-semibold">${escapeHtml(s.event_name)}</span>` : '';
+        avgReadoutText.innerHTML = `
+          <span class="font-mono font-bold text-white">${escapeHtml(dateLabel)}</span>
+          <span class="font-bold ${catClass}">${catEmoji} ${escapeHtml(cat)}</span>
+          ${evName}
+          <span class="font-mono font-black text-amber-300">Avg ${avgVal}</span>
+          ${rollVal ? `<span class="font-mono text-sky-400">3-Sess ${rollVal}</span>` : ''}
+          <span class="font-mono text-slate-400">${s.total_score}/${s.max_possible} (${s.normalized_300}/300) • ${s.golds_10s} Tens</span>
+        `;
+        if (avgReadoutClear) avgReadoutClear.classList.toggle('hidden', avgPinnedIdx === null);
+      };
+
+      updateAvgReadout(null);
+      if (avgReadoutClear) {
+        avgReadoutClear.onclick = () => {
+          avgPinnedIdx = null;
+          avgHoverIdx = null;
+          updateAvgReadout(null);
+          if (chartInstances['avgTrend']) chartInstances['avgTrend'].draw();
+        };
+      }
+
       chartInstances['avgTrend'] = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
           datasets
         },
+        plugins: [makeProgressCrosshairPlugin(() => (avgHoverIdx !== null ? avgHoverIdx : avgPinnedIdx))],
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
+          onClick: (evt, _els, chart) => {
+            const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
+            if (!pts || pts.length === 0) {
+              avgPinnedIdx = null;
+              avgHoverIdx = null;
+              updateAvgReadout(null);
+              chart.draw();
+              return;
+            }
+            const clickedIdx = pts[0].index;
+            avgPinnedIdx = avgPinnedIdx === clickedIdx ? null : clickedIdx;
+            avgHoverIdx = null;
+            updateAvgReadout(avgPinnedIdx);
+            chart.draw();
+          },
           plugins: {
+            legend: mode === 'SPLIT' ? {} : { onClick: () => {} },
             tooltip: {
-              callbacks: {
-                afterLabel: function(context) {
-                  const s = sessions[context.dataIndex];
-                  if (!s || context.raw == null) return '';
-                  if (mode === 'SPLIT') {
-                    if (context.datasetIndex > 2) return '';
-                  } else if (context.datasetIndex !== 0) {
-                    return '';
-                  }
-                  const cat = normalizeSessionCategory(s);
-                  return `${cat} • ${s.event_name || ''} • Score: ${s.total_score}/${s.max_possible} (${s.normalized_300}/300 pace) • ${s.golds_10s} Tens`;
+              enabled: false,
+              external: (context) => {
+                const { tooltip } = context;
+                if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints || tooltip.dataPoints.length === 0) {
+                  avgHoverIdx = null;
+                  updateAvgReadout(avgPinnedIdx);
+                  return;
                 }
+                const idx = tooltip.dataPoints[0].dataIndex;
+                avgHoverIdx = idx;
+                updateAvgReadout(idx);
               }
             }
           },
@@ -7056,42 +7154,133 @@
       const ctx = document.getElementById('chart-consistency');
       if (!ctx) return;
 
-      const labels = primary.sessions.map(s => s.date.slice(5));
+      const sessions = primary.sessions || [];
+      const labels = sessions.map(s => s.date.slice(5));
+      const consReadoutText = document.getElementById('chart-consistency-readout-text');
+      const consReadoutClear = document.getElementById('chart-consistency-readout-clear');
+      let consPinnedIdx = null;
+      let consHoverIdx = null;
+
+      const updateConsReadout = (idx) => {
+        if (!consReadoutText) return;
+        const s = idx !== null && idx !== undefined ? sessions[idx] : null;
+        if (!s) {
+          consReadoutText.innerHTML = sessions.length
+            ? '<span class="text-slate-400">Hover or tap any session point to inspect details.</span>'
+            : '<span class="text-slate-500">No sessions in this window.</span>';
+          if (consReadoutClear) consReadoutClear.classList.add('hidden');
+          return;
+        }
+        const goldTxt = s.gold_pct != null ? `${Number(s.gold_pct).toFixed(1)}%` : '—';
+        const sdTxt = s.arrow_std_dev != null ? `±${Number(s.arrow_std_dev).toFixed(2)}` : '—';
+        consReadoutText.innerHTML = `
+          <span class="font-mono font-bold text-white">${escapeHtml(s.date.slice(5))}</span>
+          ${s.event_name ? `<span class="text-slate-300 font-semibold">${escapeHtml(s.event_name)}</span>` : ''}
+          <span class="font-mono font-bold text-amber-300">Gold ${goldTxt}</span>
+          <span class="font-mono font-bold text-rose-400">StdDev ${sdTxt}</span>
+        `;
+        if (consReadoutClear) consReadoutClear.classList.toggle('hidden', consPinnedIdx === null);
+      };
+
+      updateConsReadout(null);
+      if (consReadoutClear) {
+        consReadoutClear.onclick = () => {
+          consPinnedIdx = null;
+          consHoverIdx = null;
+          updateConsReadout(null);
+          if (chartInstances['consistency']) chartInstances['consistency'].draw();
+        };
+      }
+
+      const consCrosshairPlugin = {
+        id: 'consistencyCrosshair',
+        afterDatasetsDraw(chart) {
+          const idx = consHoverIdx !== null ? consHoverIdx : consPinnedIdx;
+          if (idx === null || idx === undefined) return;
+          const meta = chart.getDatasetMeta(0);
+          const pt = meta && meta.data && meta.data[idx];
+          if (!pt || Number.isNaN(pt.x)) return;
+          const { ctx: c, chartArea } = chart;
+          if (!chartArea) return;
+          c.save();
+          c.beginPath();
+          c.setLineDash([3, 3]);
+          c.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          c.lineWidth = 1.25;
+          c.moveTo(pt.x, chartArea.top);
+          c.lineTo(pt.x, chartArea.bottom);
+          c.stroke();
+          c.restore();
+        }
+      };
+
       chartInstances['consistency'] = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
           datasets: [
             {
-              label: 'Gold Rate % (9s + 10s + Xs)',
-              data: primary.sessions.map(s => s.gold_pct),
+              label: 'Gold Rate % (9+10+X)',
+              data: sessions.map(s => s.gold_pct),
               borderColor: '#eab308',
               backgroundColor: 'rgba(234, 179, 8, 0.12)',
               borderWidth: 2,
-              pointRadius: 1.5,
-              pointHoverRadius: 4,
+              pointRadius: 2,
+              pointHoverRadius: 5,
               yAxisID: 'yPct',
               tension: 0.25,
               fill: false
             },
             {
-              label: 'Arrow Spread StdDev (Lower = Tighter)',
-              data: primary.sessions.map(s => s.arrow_std_dev),
+              label: 'Arrow Spread StdDev',
+              data: sessions.map(s => s.arrow_std_dev),
               borderColor: '#e11d48',
               backgroundColor: 'rgba(225, 29, 72, 0.08)',
               borderWidth: 2,
-              pointRadius: 1.5,
-              pointHoverRadius: 4,
+              pointRadius: 2,
+              pointHoverRadius: 5,
               yAxisID: 'yStd',
               tension: 0.25,
               fill: false
             }
           ]
         },
+        plugins: [consCrosshairPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
+          onClick: (evt, _els, chart) => {
+            const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
+            if (!pts || pts.length === 0) {
+              consPinnedIdx = null;
+              consHoverIdx = null;
+              updateConsReadout(null);
+              chart.draw();
+              return;
+            }
+            const clickedIdx = pts[0].index;
+            consPinnedIdx = consPinnedIdx === clickedIdx ? null : clickedIdx;
+            consHoverIdx = null;
+            updateConsReadout(consPinnedIdx);
+            chart.draw();
+          },
+          plugins: {
+            tooltip: {
+              enabled: false,
+              external: (context) => {
+                const { tooltip } = context;
+                if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints || tooltip.dataPoints.length === 0) {
+                  consHoverIdx = null;
+                  updateConsReadout(consPinnedIdx);
+                  return;
+                }
+                const idx = tooltip.dataPoints[0].dataIndex;
+                consHoverIdx = idx;
+                updateConsReadout(idx);
+              }
+            }
+          },
           scales: {
             yPct: {
               type: 'linear',
