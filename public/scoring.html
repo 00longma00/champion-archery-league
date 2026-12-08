@@ -403,6 +403,10 @@
               <i class="fa-solid fa-file-csv"></i>
               <span class="hidden sm:inline">Export CSV</span>
             </button>
+            <button id="btn-hero-import-score" onclick="openImportScorecardModal()" class="hidden bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 font-extrabold text-xs px-3 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition" title="Import Competition or Practice Scorecard via AI">
+              <i class="fa-solid fa-file-import"></i>
+              <span class="hidden sm:inline">Import Score</span>
+            </button>
             <button onclick="openCreateEventModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 flex items-center justify-center gap-1.5 shrink-0 transition">
               <i class="fa-solid fa-plus"></i>
               <span id="btn-hero-create-label">New Event</span>
@@ -1265,6 +1269,215 @@
   </div>
 
   <!-- ==================================================================== -->
+  <!-- MODAL: IMPORT SCORECARD (AI PROMPT + VERIFY & BATCH SAVE)            -->
+  <!-- ==================================================================== -->
+  <div id="import-scorecard-modal" onclick="if(event.target.id==='import-scorecard-modal') closeImportScorecardModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-4 sm:p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-import text-rose-400"></i>
+            <span>Import Scorecard via AI</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Copy the prompt, attach your screenshot in any AI app, paste the reply, verify &amp; save.</p>
+        </div>
+        <button type="button" onclick="closeImportScorecardModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- STEP 1: COPY PROMPT & PASTE AI REPLY -->
+      <div id="import-step-1" class="space-y-3.5">
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Copy AI Prompt</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Paste this + your scorecard screenshot(s) into Gemini, ChatGPT, or Claude.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleImportPromptPreview()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                <span id="import-prompt-toggle-label">Show Prompt</span>
+              </button>
+              <button type="button" id="btn-copy-import-prompt" onclick="copyImportAiPrompt()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-500 hover:bg-rose-400 text-white shadow-lg shadow-rose-500/20 flex items-center gap-1.5 transition">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy AI Prompt</span>
+              </button>
+            </div>
+          </div>
+          <pre id="import-prompt-preview" class="hidden text-[11px] font-mono bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-slate-300 overflow-x-auto whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
+        </div>
+
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Paste AI Reply</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Accepts JSON, markdown-wrapped replies, or plain lines like <code class="font-mono text-slate-300">End 1: X, 10, 9</code>.</p>
+            </div>
+            <button type="button" onclick="pasteImportFromClipboard()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 transition">
+              <i class="fa-regular fa-paste"></i>
+              <span>Paste Clipboard</span>
+            </button>
+          </div>
+          <textarea id="import-raw-input" rows="8" placeholder="Paste the JSON or text reply from your AI app here..."
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-400"></textarea>
+          <div id="import-parse-error" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 font-semibold"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="closeImportScorecardModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Cancel
+          </button>
+          <button type="button" onclick="parseImportedScorecardStep()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 flex items-center gap-1.5 transition">
+            <span>Parse &amp; Verify</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: VERIFY, EDIT & SAVE -->
+      <div id="import-step-2" class="hidden space-y-3.5">
+        <!-- Verification Summary Banner -->
+        <div id="import-verify-banner" class="rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div id="import-verify-title" class="text-xs font-extrabold"></div>
+            <div id="import-verify-sub" class="text-[11px] text-slate-300 mt-0.5"></div>
+          </div>
+          <div class="flex items-center gap-3.5 text-right shrink-0">
+            <div>
+              <div class="text-[10px] uppercase text-slate-400 font-bold">Total</div>
+              <div id="import-stat-total" class="text-base font-black text-white tabular-nums">0</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase text-slate-400 font-bold">Avg</div>
+              <div id="import-stat-avg" class="text-base font-black text-white tabular-nums">0.00</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase text-slate-400 font-bold">X / 10+X</div>
+              <div id="import-stat-tens" class="text-base font-black text-amber-300 tabular-nums">0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Metadata -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Session Details</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="import-cat-Competition" onclick="setImportCategory('Competition')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition">
+                🏅 Competition
+              </button>
+              <button type="button" id="import-cat-Practice" onclick="setImportCategory('Practice')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">
+                🎯 Practice
+              </button>
+            </div>
+          </div>
+
+          <div id="import-missing-hint" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">
+            Fields outlined in amber weren't shown on the screenshot — fill them in or keep the defaults.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2">
+              <label class="block text-slate-300 font-semibold mb-1">Event / Competition Name</label>
+              <input id="import-meta-name" type="text" placeholder="e.g. State Indoor Championship"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Date</label>
+              <input id="import-meta-date" type="date"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Archer</label>
+              <input id="import-meta-archer" type="text" list="import-archer-suggestions" placeholder="Archer name"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+              <datalist id="import-archer-suggestions"></datalist>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Bow Category</label>
+              <select id="import-meta-bow"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-semibold focus:outline-none focus:border-amber-500">
+                <option value="BAREBOW">Barebow</option>
+                <option value="OLYMPIC_RECURVE">Olympic Recurve</option>
+                <option value="TRADITIONAL">Traditional</option>
+                <option value="COMPOUND">Compound</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Scoring Format</label>
+              <select id="import-meta-scoring" onchange="onImportScoringTypeChange()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-semibold focus:outline-none focus:border-amber-500">
+                <option value="USAA_10">🎯 USAA 10-Ring</option>
+                <option value="NFAA_BLUEFACE">🔵 NFAA Blueface</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Distance</label>
+              <input id="import-meta-distance" type="text" placeholder="e.g. 18m, 50m, 70m"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-slate-300 font-semibold mb-1">Target Face</label>
+              <input id="import-meta-face" type="text" placeholder="e.g. 40cm 3-spot, Multi-color face"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Editable Scorecard Grid -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Scorecard Grid</span>
+              <span class="text-[11px] text-slate-500 ml-1.5">Tap any arrow to edit</span>
+            </div>
+            <button type="button" onclick="addImportBlankEnd()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              + Add End
+            </button>
+          </div>
+
+          <div class="overflow-x-auto max-h-64 overflow-y-auto pr-1">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 text-left text-[11px]">
+                  <th class="py-1.5 pr-2 font-semibold whitespace-nowrap">End</th>
+                  <th class="py-1.5 px-2 font-semibold">Arrows</th>
+                  <th class="py-1.5 px-2 font-semibold text-right whitespace-nowrap">Calc</th>
+                  <th class="py-1.5 px-2 font-semibold text-right whitespace-nowrap">Printed</th>
+                  <th class="py-1.5 pl-2 font-semibold text-right whitespace-nowrap">Check</th>
+                </tr>
+              </thead>
+              <tbody id="import-ends-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+
+          <!-- Inline Quick Keypad for Editing a Single Arrow -->
+          <div id="import-arrow-keypad" class="hidden rounded-xl border border-amber-500/50 bg-slate-900 p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="import-keypad-title" class="text-[11px] font-bold text-amber-300"></span>
+              <button type="button" onclick="closeImportArrowKeypad()" class="text-[11px] font-bold text-slate-400 hover:text-white">Done</button>
+            </div>
+            <div id="import-keypad-buttons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="showImportStep(1)" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <button type="button" id="btn-import-save-session" onclick="saveImportedScorecardSession()" class="px-5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-slate-950 shadow-lg shadow-rose-500/20 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Save Imported Session</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
   <!-- MODAL: ADD ARCHER MENU (WITH DISCIPLINE & PREVIOUS ARCHERS AUTOFILL) -->
   <!-- ==================================================================== -->
   <div id="add-archer-modal" onclick="if(event.target.id==='add-archer-modal') closeAddArcherMenu()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
@@ -1675,6 +1888,7 @@
       submitPrivateEndScore,
       updatePrivateScoringEvent,
       deletePrivateScoringEvent,
+      importPrivateScorecardSession,
       savePrivateBaleAssignments,
       updatePrivateParticipantNote,
       getPrivateAnalyticsData,
@@ -1686,7 +1900,7 @@
       getFeatureRequestCount,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261206g';
+    } from './firebase-adapter.js?v=20261207a';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261206d';
     import { archerDirectory } from './archer-names.js';
@@ -1705,6 +1919,13 @@
       SINGLE_BALE_CAPACITY
     } from './bale-capacity.js';
     import { buildAvgTrendSeries, normalizeSessionCategory } from './scoring-data.js';
+    import {
+      SCORECARD_AI_PROMPT,
+      parseScorecardImportText,
+      evaluateImportedScorecard,
+      normalizeImportedArrow,
+      validArrowsForScoringType
+    } from './scorecard-import.js?v=20261207a';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -1934,6 +2155,7 @@
       const heroTitle = document.getElementById('hub-hero-title');
       const heroDesc = document.getElementById('hub-hero-desc');
       const btnHeroExport = document.getElementById('btn-hero-export-all');
+      const btnHeroImport = document.getElementById('btn-hero-import-score');
       const btnHeroCreateLabel = document.getElementById('btn-hero-create-label');
       const listHeading = document.getElementById('hub-events-list-heading');
       const createHeading = document.getElementById('create-modal-heading');
@@ -1965,6 +2187,7 @@
         if (heroTitle) heroTitle.textContent = hubName;
         if (heroDesc) heroDesc.textContent = '';
         if (btnHeroExport) btnHeroExport.classList.remove('hidden');
+        if (btnHeroImport) btnHeroImport.classList.remove('hidden');
         if (btnHeroCreateLabel) btnHeroCreateLabel.textContent = 'New Session';
         if (listHeading) listHeading.textContent = 'Sessions';
         if (createHeading) createHeading.textContent = 'New Practice Session';
@@ -1994,6 +2217,7 @@
         if (heroTitle) heroTitle.textContent = 'Archery League Night';
         if (heroDesc) heroDesc.textContent = '';
         if (btnHeroExport) btnHeroExport.classList.add('hidden');
+        if (btnHeroImport) btnHeroImport.classList.add('hidden');
         if (btnHeroCreateLabel) btnHeroCreateLabel.textContent = 'New Event';
         if (listHeading) listHeading.textContent = 'League Events';
         if (createHeading) createHeading.textContent = 'Create League Scoring Event';
@@ -7340,8 +7564,392 @@
       }
     }
 
+    // ========================================================================
+    // IMPORT SCORECARD MODAL (AI PROMPT + VERIFY GRID + BATCH SAVE)
+    // ========================================================================
+    let importDraftState = null;
+    let importActiveArrowEdit = null; // { endIdx, arrowIdx }
+
+    function openImportScorecardModal() {
+      const promptEl = document.getElementById('import-prompt-preview');
+      if (promptEl) {
+        promptEl.textContent = SCORECARD_AI_PROMPT;
+        promptEl.classList.add('hidden');
+      }
+      const toggleLbl = document.getElementById('import-prompt-toggle-label');
+      if (toggleLbl) toggleLbl.textContent = 'Show Prompt';
+
+      const inputEl = document.getElementById('import-raw-input');
+      if (inputEl) inputEl.value = '';
+      const errEl = document.getElementById('import-parse-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+
+      // Populate datalist of hub's linked archers
+      const datalist = document.getElementById('import-archer-suggestions');
+      if (datalist) {
+        const linked = (activePrivateHub && Array.isArray(activePrivateHub.linked_archers) && activePrivateHub.linked_archers.length > 0)
+          ? activePrivateHub.linked_archers
+          : ['Long', 'Weijia'];
+        datalist.innerHTML = linked.map(n => `<option value="${escapeHtml(archerDirectory.display(n) || n)}"></option>`).join('');
+      }
+
+      importDraftState = null;
+      importActiveArrowEdit = null;
+      closeImportArrowKeypad(false);
+      showImportStep(1);
+      document.getElementById('import-scorecard-modal').classList.remove('hidden');
+    }
+
+    function closeImportScorecardModal() {
+      document.getElementById('import-scorecard-modal').classList.add('hidden');
+      importActiveArrowEdit = null;
+      closeImportArrowKeypad(false);
+    }
+
+    function showImportStep(step) {
+      const s1 = document.getElementById('import-step-1');
+      const s2 = document.getElementById('import-step-2');
+      if (s1) s1.classList.toggle('hidden', step !== 1);
+      if (s2) s2.classList.toggle('hidden', step !== 2);
+    }
+
+    function toggleImportPromptPreview() {
+      const el = document.getElementById('import-prompt-preview');
+      const lbl = document.getElementById('import-prompt-toggle-label');
+      if (!el) return;
+      const hidden = el.classList.toggle('hidden');
+      if (lbl) lbl.textContent = hidden ? 'Show Prompt' : 'Hide Prompt';
+    }
+
+    async function copyImportAiPrompt() {
+      const btn = document.getElementById('btn-copy-import-prompt');
+      try {
+        await navigator.clipboard.writeText(SCORECARD_AI_PROMPT);
+        if (btn) {
+          btn.innerHTML = `<i class="fa-solid fa-check"></i><span>Copied!</span>`;
+          setTimeout(() => {
+            btn.innerHTML = `<i class="fa-regular fa-copy"></i><span>Copy AI Prompt</span>`;
+          }, 1800);
+        }
+      } catch {
+        const el = document.getElementById('import-prompt-preview');
+        if (el) el.classList.remove('hidden');
+        const lbl = document.getElementById('import-prompt-toggle-label');
+        if (lbl) lbl.textContent = 'Hide Prompt';
+      }
+    }
+
+    async function pasteImportFromClipboard() {
+      const inputEl = document.getElementById('import-raw-input');
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && inputEl) inputEl.value = text;
+      } catch {
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function setImportCategory(cat) {
+      const normalized = cat === 'Practice' ? 'Practice' : 'Competition';
+      if (importDraftState) importDraftState.session_category = normalized;
+      const compBtn = document.getElementById('import-cat-Competition');
+      const pracBtn = document.getElementById('import-cat-Practice');
+      if (compBtn) {
+        compBtn.className = normalized === 'Competition'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-500/15 border border-rose-400/60 text-rose-200 transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 transition';
+      }
+      if (pracBtn) {
+        pracBtn.className = normalized === 'Practice'
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-500/15 border border-sky-400/60 text-sky-200 transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 transition';
+      }
+    }
+
+    function parseImportedScorecardStep() {
+      const errEl = document.getElementById('import-parse-error');
+      if (errEl) errEl.classList.add('hidden');
+
+      const raw = (document.getElementById('import-raw-input') && document.getElementById('import-raw-input').value) || '';
+      const result = parseScorecardImportText(raw);
+      if (!result.ok) {
+        if (errEl) {
+          errEl.textContent = result.error;
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const d = result.draft;
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const linked = (activePrivateHub && Array.isArray(activePrivateHub.linked_archers) && activePrivateHub.linked_archers.length > 0)
+        ? activePrivateHub.linked_archers
+        : ['Long', 'Weijia'];
+
+      const resolvedArcher = archerDirectory.display(d.archer || linked[0] || 'Archer') || (d.archer || linked[0] || 'Archer');
+      const resolvedBow = d.bow_category || getBowCategoryForArcher(resolvedArcher) || 'BAREBOW';
+      const dateVal = d.date || todayIso;
+
+      importDraftState = {
+        session_category: 'Competition',
+        name: d.name || `Competition ${dateVal}`,
+        date: dateVal,
+        archer: resolvedArcher,
+        bow_category: resolvedBow,
+        distance: d.distance || '18m',
+        target_face: d.target_face || 'Multi-color face',
+        scoring_type: d.scoring_type || 'USAA_10',
+        printed_grand_total: d.printed_grand_total,
+        missingFields: new Set(d.missingFields || []),
+        ends: d.ends
+      };
+
+      const fieldMap = {
+        name: ['import-meta-name', importDraftState.name],
+        date: ['import-meta-date', importDraftState.date],
+        archer: ['import-meta-archer', importDraftState.archer],
+        bow_category: ['import-meta-bow', importDraftState.bow_category],
+        scoring_type: ['import-meta-scoring', importDraftState.scoring_type],
+        distance: ['import-meta-distance', importDraftState.distance],
+        target_face: ['import-meta-face', importDraftState.target_face]
+      };
+
+      Object.entries(fieldMap).forEach(([key, [elId, val]]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.value = val;
+        if (importDraftState.missingFields.has(key)) {
+          el.classList.add('border-amber-500/70', 'ring-1', 'ring-amber-500/30');
+        } else {
+          el.classList.remove('border-amber-500/70', 'ring-1', 'ring-amber-500/30');
+        }
+      });
+
+      const hintEl = document.getElementById('import-missing-hint');
+      if (hintEl) hintEl.classList.toggle('hidden', importDraftState.missingFields.size === 0);
+
+      setImportCategory('Competition');
+      importActiveArrowEdit = null;
+      closeImportArrowKeypad(false);
+      renderImportVerifyGrid();
+      showImportStep(2);
+    }
+
+    function onImportScoringTypeChange() {
+      if (!importDraftState) return;
+      const sel = document.getElementById('import-meta-scoring');
+      const nextType = (sel && sel.value === 'NFAA_BLUEFACE') ? 'NFAA_BLUEFACE' : 'USAA_10';
+      importDraftState.scoring_type = nextType;
+      importDraftState.ends.forEach(end => {
+        end.arrows = end.arrows.map(a => normalizeImportedArrow(a, nextType));
+      });
+      closeImportArrowKeypad(false);
+      renderImportVerifyGrid();
+    }
+
+    function renderImportVerifyGrid() {
+      if (!importDraftState) return;
+      const scoringType = importDraftState.scoring_type || 'USAA_10';
+      const evalRes = evaluateImportedScorecard(importDraftState.ends, scoringType, importDraftState.printed_grand_total);
+
+      const tbody = document.getElementById('import-ends-tbody');
+      if (tbody) {
+        tbody.innerHTML = evalRes.rows.map((row, endIdx) => {
+          const rowCls = row.matches_printed === false ? 'bg-amber-500/10' : '';
+          const arrowsHtml = row.arrows.map((a, arrowIdx) => {
+            const isEditing = importActiveArrowEdit && importActiveArrowEdit.endIdx === endIdx && importActiveArrowEdit.arrowIdx === arrowIdx;
+            const ringCls = isEditing ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-slate-950' : '';
+            return `<button type="button" onclick="openImportArrowKeypad(${endIdx}, ${arrowIdx})" class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-extrabold text-xs transition ${getArrowBadgeStyle(a, scoringType)} ${ringCls}">${escapeHtml(a)}</button>`;
+          }).join('');
+
+          let statusHtml = `<span class="text-slate-500">—</span>`;
+          if (row.matches_printed === true) {
+            statusHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Match</span>`;
+          } else if (row.matches_printed === false) {
+            const sign = row.diff > 0 ? `+${row.diff}` : `${row.diff}`;
+            statusHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Off ${sign}</span>`;
+          }
+
+          return `
+            <tr class="${rowCls}">
+              <td class="py-2 pr-2 font-bold text-slate-300 whitespace-nowrap tabular-nums">R${row.round} • E${row.end}</td>
+              <td class="py-2 px-2"><div class="flex flex-wrap gap-1.5">${arrowsHtml}</div></td>
+              <td class="py-2 px-2 text-right font-extrabold text-white tabular-nums">${row.calc_total}</td>
+              <td class="py-2 px-2 text-right text-slate-400 tabular-nums">${row.printed_total !== null ? row.printed_total : '—'}</td>
+              <td class="py-2 pl-2 text-right whitespace-nowrap">${statusHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const totalEl = document.getElementById('import-stat-total');
+      const avgEl = document.getElementById('import-stat-avg');
+      const tensEl = document.getElementById('import-stat-tens');
+      if (totalEl) totalEl.textContent = evalRes.grand_total;
+      if (avgEl) avgEl.textContent = evalRes.avg_per_arrow.toFixed(2);
+      if (tensEl) tensEl.textContent = `${evalRes.x_count} / ${evalRes.ten_count}`;
+
+      const banner = document.getElementById('import-verify-banner');
+      const title = document.getElementById('import-verify-title');
+      const sub = document.getElementById('import-verify-sub');
+      const hasIssue = evalRes.mismatched_ends > 0 || evalRes.grand_total_matches === false;
+      if (banner && title && sub) {
+        if (hasIssue) {
+          banner.className = 'rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 flex flex-wrap items-center justify-between gap-3';
+          title.className = 'text-xs font-extrabold text-amber-300';
+          title.textContent = evalRes.mismatched_ends > 0
+            ? `${evalRes.mismatched_ends} end${evalRes.mismatched_ends > 1 ? 's' : ''} did not match the printed total`
+            : `Grand total (${evalRes.grand_total}) differs from printed (${importDraftState.printed_grand_total})`;
+          sub.textContent = 'Tap any arrow badge in a highlighted row to fix an OCR slip.';
+        } else {
+          banner.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 flex flex-wrap items-center justify-between gap-3';
+          title.className = 'text-xs font-extrabold text-emerald-300';
+          title.textContent = evalRes.checked_ends > 0
+            ? `All ${evalRes.checked_ends}/${evalRes.rows.length} ends verified — math matches!`
+            : `Parsed ${evalRes.rows.length} ends (${evalRes.total_arrows} arrows)`;
+          sub.textContent = importDraftState.printed_grand_total !== null
+            ? `Grand total ${evalRes.grand_total} matches printed total (${importDraftState.printed_grand_total}).`
+            : 'Review session details below and save when ready.';
+        }
+      }
+    }
+
+    function openImportArrowKeypad(endIdx, arrowIdx) {
+      if (!importDraftState || !importDraftState.ends[endIdx]) return;
+      importActiveArrowEdit = { endIdx, arrowIdx };
+      const end = importDraftState.ends[endIdx];
+      const scoringType = importDraftState.scoring_type || 'USAA_10';
+      const titleEl = document.getElementById('import-keypad-title');
+      if (titleEl) {
+        titleEl.textContent = `Editing R${end.round} • End ${end.end}, Arrow ${arrowIdx + 1} (currently ${end.arrows[arrowIdx]})`;
+      }
+      const btnWrap = document.getElementById('import-keypad-buttons');
+      if (btnWrap) {
+        btnWrap.innerHTML = validArrowsForScoringType(scoringType).map(val =>
+          `<button type="button" onclick="applyImportArrowEdit('${val}')" class="w-9 h-9 rounded-xl font-extrabold text-xs transition ${getArrowBadgeStyle(val, scoringType)}">${val}</button>`
+        ).join('');
+      }
+      const kp = document.getElementById('import-arrow-keypad');
+      if (kp) kp.classList.remove('hidden');
+      renderImportVerifyGrid();
+    }
+
+    function applyImportArrowEdit(val) {
+      if (!importDraftState || !importActiveArrowEdit) return;
+      const { endIdx, arrowIdx } = importActiveArrowEdit;
+      if (importDraftState.ends[endIdx]) {
+        importDraftState.ends[endIdx].arrows[arrowIdx] = val;
+      }
+      closeImportArrowKeypad(true);
+    }
+
+    function closeImportArrowKeypad(rerender = true) {
+      importActiveArrowEdit = null;
+      const kp = document.getElementById('import-arrow-keypad');
+      if (kp) kp.classList.add('hidden');
+      if (rerender && importDraftState) renderImportVerifyGrid();
+    }
+
+    function addImportBlankEnd() {
+      if (!importDraftState) return;
+      const last = importDraftState.ends[importDraftState.ends.length - 1];
+      const count = last ? last.arrows.length : 3;
+      const defaultArrow = importDraftState.scoring_type === 'NFAA_BLUEFACE' ? '5' : '9';
+      importDraftState.ends.push({
+        round: last ? last.round : 1,
+        end: last ? last.end + 1 : 1,
+        arrows: Array(count).fill(defaultArrow),
+        printed_total: null
+      });
+      renderImportVerifyGrid();
+    }
+
+    async function saveImportedScorecardSession() {
+      if (!importDraftState || !Array.isArray(importDraftState.ends) || importDraftState.ends.length === 0) return;
+
+      const hubId = (activePrivateHub && activePrivateHub.id) ? activePrivateHub.id : 'long_weijia';
+      const scoringType = (document.getElementById('import-meta-scoring') && document.getElementById('import-meta-scoring').value) || importDraftState.scoring_type || 'USAA_10';
+      const evalRes = evaluateImportedScorecard(importDraftState.ends, scoringType, importDraftState.printed_grand_total);
+      const archerNameRaw = (document.getElementById('import-meta-archer') && document.getElementById('import-meta-archer').value.trim()) || importDraftState.archer || 'Archer';
+      const archerName = archerDirectory.display(archerNameRaw) || archerNameRaw;
+      const bowCategory = (document.getElementById('import-meta-bow') && document.getElementById('import-meta-bow').value) || 'BAREBOW';
+      const resolvedAv = getAvatarForArcher(archerName);
+      const dateVal = (document.getElementById('import-meta-date') && document.getElementById('import-meta-date').value) || importDraftState.date || new Date().toISOString().slice(0, 10);
+      const nameVal = (document.getElementById('import-meta-name') && document.getElementById('import-meta-name').value.trim()) || `${importDraftState.session_category} ${dateVal}`;
+      const distanceVal = (document.getElementById('import-meta-distance') && document.getElementById('import-meta-distance').value.trim()) || '18m';
+      const faceVal = (document.getElementById('import-meta-face') && document.getElementById('import-meta-face').value.trim()) || 'Multi-color face';
+
+      const saveBtn = document.getElementById('btn-import-save-session');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Saving...</span>`;
+      }
+
+      try {
+        const res = await importPrivateScorecardSession(hubId, {
+          event: {
+            name: nameVal,
+            date: dateVal,
+            session_category: importDraftState.session_category || 'Competition',
+            distance: distanceVal,
+            target_face: faceVal,
+            rounds: evalRes.rounds,
+            ends_per_round: evalRes.ends_per_round,
+            arrows_per_end: evalRes.arrows_per_end,
+            scoring_type: scoringType,
+            status: 'COMPLETED'
+          },
+          participant: {
+            name: archerName,
+            bow_category: bowCategory,
+            avatar_id: (resolvedAv && resolvedAv.id) || null
+          },
+          ends: evalRes.rows.map(r => ({
+            round_number: r.round,
+            end_number: r.end,
+            arrows: r.arrows,
+            end_total: r.calc_total,
+            x_count: r.x_count,
+            ten_count: r.ten_count
+          }))
+        });
+
+        closeImportScorecardModal();
+        try {
+          await loadEventsHub();
+        } catch (e) {}
+        await openEventWorkspace(res.eventId, 'leaderboard', true);
+      } catch (err) {
+        console.error('Error importing scorecard session:', err);
+        alert('Failed to import scorecard: ' + (err && err.message ? err.message : err));
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>Save Imported Session</span>`;
+        }
+      }
+    }
+
     // Expose all interactive functions to window because this script is type="module"
     Object.assign(window, {
+      openImportScorecardModal,
+      closeImportScorecardModal,
+      showImportStep,
+      toggleImportPromptPreview,
+      copyImportAiPrompt,
+      pasteImportFromClipboard,
+      setImportCategory,
+      parseImportedScorecardStep,
+      onImportScoringTypeChange,
+      openImportArrowKeypad,
+      applyImportArrowEdit,
+      closeImportArrowKeypad,
+      addImportBlankEnd,
+      saveImportedScorecardSession,
       setHubPage,
       setHubPageSize,
       setAnalyticsJournalPage,

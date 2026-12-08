@@ -1528,6 +1528,114 @@ export async function createPrivateScoringEvent(hubId = "long_weijia", { event, 
   return { success: true, eventId };
 }
 
+export async function importPrivateScorecardSession(hubId = "long_weijia", { event, participant, ends }) {
+  const now = new Date().toISOString();
+  const eventId = (event && event.id) || `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const endList = Array.isArray(ends) ? ends.filter(e => Array.isArray(e.arrows) && e.arrows.length > 0) : [];
+  if (endList.length === 0) {
+    throw new Error("At least one end with arrows is required to import a scorecard.");
+  }
+
+  const maxRound = Math.max(1, Number(event && event.rounds) || Math.max(...endList.map(e => Number(e.round_number ?? e.round) || 1)));
+  const endsPerRound = Math.max(1, Number(event && event.ends_per_round) || Math.ceil(endList.length / maxRound));
+  const arrowsPerEnd = Math.max(1, Number(event && event.arrows_per_end) || Math.max(...endList.map(e => e.arrows.length)));
+
+  const eventData = {
+    id: eventId,
+    hub_id: hubId,
+    name: (event && event.name) || "Competition Session",
+    date: (event && event.date) || now.slice(0, 10),
+    start_time: (event && event.start_time) || "18:00",
+    session_category: (event && event.session_category) || "Competition",
+    distance: (event && event.distance) || "18m",
+    target_face: (event && event.target_face) || "Multi-color face",
+    notes: (event && event.notes) || "",
+    max_bales: 1,
+    bales_per_group: 1,
+    bale_capacities: normalizeBaleCapacities(event && event.bale_capacities),
+    rounds: maxRound,
+    ends_per_round: endsPerRound,
+    arrows_per_end: arrowsPerEnd,
+    scoring_type: (event && event.scoring_type) || "USAA_10",
+    swap_top_bottom: 0,
+    status: (event && event.status) || "COMPLETED",
+    created_at: now,
+    updated_at: now
+  };
+
+  // Create the parent event doc first so firestore.rules canCreateInSession() sees it via get().
+  await setDoc(doc(db, "private_events", eventId), eventData);
+
+  const gId = `grp_${eventId}_1`;
+  const pId = (participant && participant.id) || `p_${eventId}_0`;
+  const scoreDocs = endList.map((e, idx) => {
+    const roundNumber = Math.max(1, Number(e.round_number ?? e.round) || 1);
+    const endNumber = Math.max(1, Number(e.end_number ?? e.end) || (idx + 1));
+    const arrows = Array.isArray(e.arrows) ? e.arrows : [];
+    const scoreId = `scr_${eventId}_${pId}_r${roundNumber}_e${endNumber}`;
+    return {
+      id: scoreId,
+      hub_id: hubId,
+      event_id: eventId,
+      participant_id: pId,
+      round_number: roundNumber,
+      end_number: endNumber,
+      arrows,
+      arrows_json: JSON.stringify(arrows),
+      end_total: Number(e.end_total ?? e.calc_total) || 0,
+      x_count: Number(e.x_count) || 0,
+      ten_count: Number(e.ten_count) || 0,
+      scored_by: "AI Import",
+      updated_at: now
+    };
+  });
+
+  const groupDoc = {
+    id: gId,
+    hub_id: hubId,
+    event_id: eventId,
+    name: "Scoring Group 1 (Bale 1)",
+    bales: [1],
+    bales_json: JSON.stringify([1]),
+    nominated_scorer: "",
+    current_round: maxRound,
+    current_end: endsPerRound,
+    created_at: now
+  };
+
+  const participantDoc = {
+    id: pId,
+    hub_id: hubId,
+    event_id: eventId,
+    name: archerDirectory.display((participant && participant.name) || "Archer") || "Archer",
+    bow_category: (participant && participant.bow_category) || "BAREBOW",
+    avatar_id: (participant && participant.avatar_id) || null,
+    archer_notes: (participant && participant.archer_notes) || "",
+    bale_number: 1,
+    position: "A",
+    shooting_line: "AB",
+    lane: "Left",
+    initial_target: "Top",
+    group_id: gId,
+    sort_order: 0,
+    score_summary: buildScoreSummary(scoreDocs, now)
+  };
+
+  const writes = [
+    { coll: "private_groups", id: gId, data: groupDoc },
+    { coll: "private_participants", id: pId, data: participantDoc },
+    ...scoreDocs.map(s => ({ coll: "private_end_scores", id: s.id, data: s }))
+  ];
+
+  for (const part of chunk(writes, 400)) {
+    const batch = writeBatch(db);
+    part.forEach(w => batch.set(doc(db, w.coll, w.id), w.data));
+    await batch.commit();
+  }
+
+  return { success: true, eventId, participantId: pId };
+}
+
 export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, participantId, roundNumber, endNumber, arrows, endTotal, xCount, tenCount, scoredBy, onOptimistic }) {
   const cleanEventId = String(eventId || "").replace(/^league:/, "");
   if (String(eventId || "").startsWith("league:")) {
