@@ -1420,9 +1420,9 @@
   <!-- ==================================================================== -->
   <!-- MODAL: ARCHER SCORECARD (PER-END BREAKDOWN TABLE)                    -->
   <!-- ==================================================================== -->
-  <div id="scorecard-modal" onclick="if(event.target.id==='scorecard-modal') closeArcherScorecard()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-4 sm:p-5 space-y-4 shadow-2xl my-auto max-h-[90vh] flex flex-col">
-      <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-2 shrink-0">
+  <div id="scorecard-modal" onclick="if(event.target.id==='scorecard-modal') closeArcherScorecard()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-start justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-4 sm:p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <div id="sc-modal-cat-icon" class="w-10 h-10 rounded-xl bg-slate-950 border border-slate-700 p-1 flex items-center justify-center shrink-0"></div>
           <div class="min-w-0">
@@ -1439,7 +1439,7 @@
       </div>
 
       <!-- Summary Stat Pills -->
-      <div class="grid grid-cols-4 gap-2 text-center shrink-0">
+      <div class="grid grid-cols-4 gap-2 text-center">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
           <div class="text-[9px] uppercase font-bold text-slate-400">Score</div>
           <div id="sc-modal-total" class="text-base font-black text-emerald-400">0</div>
@@ -1460,7 +1460,7 @@
       </div>
 
       <!-- Per-End Total Score Consistency Graph -->
-      <div id="sc-modal-chart-card" class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2 shrink-0">
+      <div id="sc-modal-chart-card" class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div class="flex items-center gap-1.5">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-200">Per-End Score Trend</span>
@@ -1494,10 +1494,10 @@
         </div>
       </div>
 
-      <!-- Scrollable End-by-End Breakdown Table -->
-      <div class="overflow-y-auto flex-1 min-h-[160px] rounded-xl border border-slate-800 bg-slate-950/90">
+      <!-- End-by-End Breakdown Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90">
         <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-slate-900/95 text-[10px] uppercase tracking-wider text-slate-400 sticky top-0 border-b border-slate-800">
+          <thead class="bg-slate-900/95 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
             <tr>
               <th class="py-2.5 px-3 font-bold">End</th>
               <th class="py-2.5 px-3 font-bold">Arrows (Hi→Lo)</th>
