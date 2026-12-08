@@ -1,0 +1,178 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  MAX_TARGET_ARROWS,
+  TARGET_PATTERN_AI_PROMPT,
+  parseTargetPatternText,
+  serializeTargetPattern,
+  deserializeTargetPattern,
+  ringToRadius,
+  radiusToRingPos,
+  xyToClock,
+  formatClock,
+  computeTargetStats,
+  clockToZoneIdx,
+  getDiagnosticZone,
+  buildTargetSvgMarkup
+} from "../target-pattern.js";
+import {
+  leagueNotesMap,
+  leagueTargetPatternsMap,
+  buildArcherAnalytics
+} from "../scoring-data.js";
+
+const SAMPLE_AI_REPLY = `\`\`\`json
+{
+  "face_type": "USAA_SINGLE",
+  "estimated_total_arrows": 6,
+  "arrows": [
+    { "spot": "single", "ring": "10", "pos": "outer", "clock": 3.0 },
+    { "spot": "single", "ring": "9", "pos": "mid", "clock": 3.5 },
+    { "spot": "single", "ring": "9", "pos": "outer", "clock": 4.2 },
+    { "spot": "single", "ring": "8", "pos": "inner", "clock": 4.5 },
+    { "spot": "single", "ring": "8", "pos": "mid", "clock": 5.0 },
+    { "spot": "single", "ring": "9", "pos": "inner", "clock": 3.8 }
+  ],
+  "clusters": [],
+  "pattern_shape": "tight_cluster",
+  "summary": "Grouped right to low-right around 4 o'clock.",
+  "coaching_note": "Check back-tension expansion and sight windage."
+}
+\`\`\``;
+
+test("TARGET_PATTERN_AI_PROMPT instructs AI to return arrows and insights", () => {
+  assert.match(TARGET_PATTERN_AI_PROMPT, /face_type/);
+  assert.match(TARGET_PATTERN_AI_PROMPT, /summary/);
+  assert.match(TARGET_PATTERN_AI_PROMPT, /coaching_note/);
+});
+
+test("parseTargetPatternText parses markdown-fenced JSON with AI insights", () => {
+  const res = parseTargetPatternText(SAMPLE_AI_REPLY);
+  assert.equal(res.ok, true);
+  assert.equal(res.pattern.face_type, "USAA_SINGLE");
+  assert.equal(res.pattern.arrows.length, 6);
+  assert.equal(res.pattern.pattern_shape, "tight_cluster");
+  assert.equal(res.pattern.summary, "Grouped right to low-right around 4 o'clock.");
+  assert.equal(res.pattern.coaching_note, "Check back-tension expansion and sight windage.");
+});
+
+test("parseTargetPatternText rejects empty or malformed input cleanly", () => {
+  assert.equal(parseTargetPatternText("").ok, false);
+  assert.equal(parseTargetPatternText("not json at all").ok, false);
+  assert.equal(parseTargetPatternText('{"face_type":"USAA_SINGLE","arrows":[]}').ok, false);
+});
+
+test("parseTargetPatternText enforces MAX_TARGET_ARROWS cap", () => {
+  const many = Array.from({ length: 150 }, () => ({ spot: "single", ring: "9", pos: "mid", clock: 3.0 }));
+  const res = parseTargetPatternText(JSON.stringify({ face_type: "USAA_SINGLE", arrows: many }));
+  assert.equal(res.ok, true);
+  assert.equal(res.pattern.arrows.length, MAX_TARGET_ARROWS);
+});
+
+test("serializeTargetPattern and deserializeTargetPattern roundtrip compactly", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  const compact = serializeTargetPattern(parsed);
+  assert.ok(Array.isArray(compact.arrows[0]));
+  assert.deepEqual(compact.arrows[0], ["10", "o", 3]);
+
+  const expanded = deserializeTargetPattern(compact);
+  assert.equal(expanded.arrows.length, 6);
+  assert.equal(expanded.arrows[0].ring, "10");
+  assert.equal(expanded.arrows[0].pos, "outer");
+  assert.equal(expanded.arrows[0].clock, 3);
+  assert.equal(expanded.summary, parsed.summary);
+  assert.equal(expanded.coaching_note, parsed.coaching_note);
+});
+
+test("serializeTargetPattern preserves non-single spot for 3-spot faces", () => {
+  const res = parseTargetPatternText(JSON.stringify({
+    face_type: "USAA_3SPOT_VERTICAL",
+    arrows: [
+      { spot: "top", ring: "10", pos: "inner", clock: 12 },
+      { spot: "bottom", ring: "9", pos: "outer", clock: 6 }
+    ]
+  }));
+  const compact = serializeTargetPattern(res.pattern);
+  assert.deepEqual(compact.arrows[0], ["10", "i", 12, "top"]);
+  const expanded = deserializeTargetPattern(compact);
+  assert.equal(expanded.arrows[0].spot, "top");
+  assert.equal(expanded.arrows[1].spot, "bottom");
+});
+
+test("polar geometry helpers convert rings and clocks consistently", () => {
+  assert.ok(ringToRadius("X", "mid") < 0.5);
+  assert.ok(ringToRadius("9", "inner") > 1.0 && ringToRadius("9", "inner") < 1.5);
+  assert.equal(radiusToRingPos(0.25).ring, "X");
+  assert.equal(radiusToRingPos(1.5).ring, "9");
+  assert.equal(radiusToRingPos(2.5, "NFAA_BLUE_SINGLE").ring, "3");
+  assert.equal(xyToClock(0, -2), 12);
+  assert.equal(xyToClock(2, 0), 3);
+  assert.equal(xyToClock(0, 2), 6);
+  assert.equal(xyToClock(-2, 0), 9);
+  assert.equal(formatClock(3.5), "3:30");
+  assert.equal(formatClock(12), "12:00");
+});
+
+test("computeTargetStats calculates group center, tightness, and diagnosis", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  const st = computeTargetStats(parsed);
+  assert.equal(st.count, 6);
+  assert.ok(st.meanX > 0.8, "rightward bias should have positive meanX");
+  assert.ok(st.meanY > 0.2, "low-right bias should have positive meanY");
+  assert.ok(st.offset > 1.0);
+  assert.ok(st.radius < 1.0);
+  assert.equal(st.diagnosis, "Aim / Tuning Shift");
+});
+
+test("diagnostic wheel mirrors Left and Right causes for Left-Handed archers", () => {
+  assert.equal(clockToZoneIdx(12), 0); // HIGH
+  assert.equal(clockToZoneIdx(3), 2);  // RIGHT
+  assert.equal(clockToZoneIdx(6), 4);  // LOW
+  assert.equal(clockToZoneIdx(9), 6);  // LEFT
+
+  const rhRight = getDiagnosticZone(2, "RH");
+  const lhLeft = getDiagnosticZone(6, "LH");
+  assert.equal(rhRight.label, "RIGHT");
+  assert.equal(lhLeft.label, "LEFT");
+  // RH RIGHT causes mirror to LH LEFT causes
+  assert.deepEqual(rhRight.form, lhLeft.form);
+});
+
+test("buildTargetSvgMarkup renders valid SVG for USAA and NFAA faces", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  const svg = buildTargetSvgMarkup(parsed, { size: 200, pins: true, heat: true, center: true, clock: true });
+  assert.ok(svg.startsWith("<svg "));
+  assert.ok(svg.includes("</svg>"));
+  assert.ok(svg.includes("#facc15"));
+
+  const nfaa = parseTargetPatternText(JSON.stringify({
+    face_type: "NFAA_BLUE_SINGLE",
+    arrows: [{ spot: "single", ring: "5", pos: "mid", clock: 12 }]
+  })).pattern;
+  const nfaaSvg = buildTargetSvgMarkup(nfaa, { size: 120 });
+  assert.ok(nfaaSvg.includes("#1d4ed8"));
+});
+
+import { archerDirectory } from "../archer-names.js";
+
+test("leagueTargetPatternsMap and buildArcherAnalytics carry target_pattern without changing leagueNotesMap", () => {
+  const compact = serializeTargetPattern(parseTargetPatternText(SAMPLE_AI_REPLY).pattern);
+  const notes = [
+    { league_event_id: "ev1", archer_key: "long", archer_notes: "Steady bow arm", target_pattern: compact, updated_at: "2026-12-07T10:00:00Z" }
+  ];
+  const k = `ev1_${archerDirectory.key("long")}`;
+  const nMap = leagueNotesMap(notes);
+  const tMap = leagueTargetPatternsMap(notes);
+  assert.equal(nMap[k], "Steady bow arm");
+  assert.deepEqual(tMap[k], compact);
+
+  const analytics = buildArcherAnalytics({
+    events: [{ id: "ev1", name: "Practice 1", date: "2026-12-07", scoring_type: "USAA_10", ends_per_round: 1, arrows_per_end: 3 }],
+    participants: [{ id: "p1", event_id: "ev1", name: "Long", archer_notes: "Good", target_pattern: compact }],
+    endsByParticipant: { p1: [{ round_number: 1, end_number: 1, arrows: ["10", "9", "9"] }] }
+  });
+  const archerData = Object.values(analytics.archers)[0];
+  const sess = archerData.sessions[0];
+  assert.equal(sess.participant_id, "p1");
+  assert.deepEqual(sess.target_pattern, compact);
+});

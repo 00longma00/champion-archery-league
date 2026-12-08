@@ -971,6 +971,168 @@
         </section>
       </div>
 
+      <!-- Target Spread, Reconstruction Overlay & Shot Diagnostic Wheel -->
+      <section id="analytics-target-pattern-section" class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-crosshairs text-emerald-400"></i>
+              <span>Target Spread &amp; Shot Diagnostics</span>
+              <span id="analytics-target-count-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 targets</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Visual target reconstructions, group center drift, and AI coaching insights across your sessions.</p>
+          </div>
+          <div class="inline-flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="target-tab-overlay" onclick="setAnalyticsTargetTab('overlay')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-emerald-500/40 transition">
+              🎯 Pattern Overlay
+            </button>
+            <button type="button" id="target-tab-diagnostic" onclick="setAnalyticsTargetTab('diagnostic')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition">
+              🧭 Diagnostic Wheel
+            </button>
+          </div>
+        </div>
+
+        <!-- Plain-English Quick Guide -->
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 px-3 py-2 text-[11px] text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+          <span><strong class="text-slate-200">Group Center:</strong> average landing spot of your arrows.</span>
+          <span><strong class="text-slate-200">Group Tightness:</strong> typical distance from your group center (smaller = tighter).</span>
+          <span><strong class="text-slate-200">Off-Center:</strong> distance from bullseye (X) to your group center.</span>
+        </div>
+
+        <!-- SUBVIEW A: Multi-Session Overlay & Insights -->
+        <div id="analytics-target-overlay-panel" class="space-y-4">
+          <div id="analytics-target-empty" class="hidden rounded-xl bg-slate-950 border border-dashed border-slate-700 p-5 text-center space-y-2">
+            <div class="text-sm font-bold text-slate-200">No target patterns saved in this window yet</div>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              Click <strong class="text-emerald-300">+ Target</strong> on any session in Session History below (or open a session scorecard) to paste an AI target analysis and unlock visual spread &amp; drift tracking.
+            </p>
+          </div>
+
+          <div id="analytics-target-content" class="hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,310px)_1fr] gap-4 items-start">
+              <!-- Multi-session SVG overlay -->
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="font-bold text-slate-200">Multi-Session Overlay</span>
+                  <div class="flex items-center gap-2.5 text-slate-400">
+                    <label class="flex items-center gap-1 cursor-pointer select-none">
+                      <input id="ana-target-chk-arrows" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
+                      <span>Arrows</span>
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer select-none">
+                      <input id="ana-target-chk-trail" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
+                      <span>Center path</span>
+                    </label>
+                  </div>
+                </div>
+                <div id="analytics-target-svg-wrap" class="flex justify-center"></div>
+                <div id="analytics-target-legend" class="flex flex-wrap gap-2 text-[11px] text-slate-300 pt-2 border-t border-slate-800/80"></div>
+              </div>
+
+              <!-- Insight KPIs + Scatter Bars -->
+              <div class="space-y-3.5 min-w-0">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="text-[11px] text-slate-400">Overall Group Center</div>
+                    <div id="ana-target-center" class="text-sm font-black text-white mt-0.5 tabular-nums">—</div>
+                    <div id="ana-target-center-sub" class="text-[11px] text-slate-400 mt-0.5">—</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="text-[11px] text-slate-400">Group Tightness</div>
+                    <div id="ana-target-tightness" class="text-sm font-black text-emerald-400 mt-0.5 tabular-nums">—</div>
+                    <div id="ana-target-tightness-sub" class="text-[11px] text-slate-400 mt-0.5">—</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="text-[11px] text-slate-400">Biggest Opportunity</div>
+                    <div id="ana-target-diag" class="text-sm font-black text-amber-300 mt-0.5">—</div>
+                    <div id="ana-target-diag-sub" class="text-[11px] text-slate-400 mt-0.5">—</div>
+                  </div>
+                </div>
+
+                <!-- Left-Right vs High-Low Scatter -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-white">Left–Right vs. High–Low Scatter</div>
+                      <div class="text-[11px] text-slate-400">Shows whether arrows wander more side-to-side or up-and-down (in ring widths)</div>
+                    </div>
+                    <span id="ana-target-hv-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200">—</span>
+                  </div>
+                  <div class="space-y-2">
+                    <div>
+                      <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-300 font-semibold">Left–Right scatter</span>
+                        <span id="ana-target-sx" class="font-mono text-sky-300 tabular-nums">—</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                        <div id="ana-target-sx-bar" class="h-full rounded-full bg-sky-400 transition-all" style="width:0%"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-300 font-semibold">High–Low scatter</span>
+                        <span id="ana-target-sy" class="font-mono text-amber-300 tabular-nums">—</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                        <div id="ana-target-sy-bar" class="h-full rounded-full bg-amber-400 transition-all" style="width:0%"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p id="ana-target-hv-note" class="text-[11px] text-slate-400"></p>
+                </div>
+
+                <!-- Saved AI Insights Feed -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                  <div class="font-bold text-xs text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+                    <span>Saved AI Insights</span>
+                  </div>
+                  <div id="ana-target-insights-feed" class="space-y-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW B: Interactive 8-Zone Shot Diagnostic Wheel -->
+        <div id="analytics-target-diagnostic-panel" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400">Click any wedge to see classic form &amp; tuning causes. Your current Group Center is marked with the green <strong class="text-emerald-400">+</strong>.</span>
+            <div class="inline-flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+              <button type="button" id="ana-diag-hand-RH" onclick="setAnalyticsDiagHand('RH')" class="px-2.5 py-1 rounded text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40">Right-Handed</button>
+              <button type="button" id="ana-diag-hand-LH" onclick="setAnalyticsDiagHand('LH')" class="px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white border border-transparent">Left-Handed</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,340px)_1fr] gap-4 items-start">
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 flex flex-col items-center space-y-2">
+              <div id="analytics-diagnostic-svg-wrap" class="w-full flex justify-center"></div>
+              <div class="text-[11px] text-slate-500 text-center">Based on standard Olympic recurve &amp; barebow impact-pattern coaching guides (mirrors for Left-Handed).</div>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div>
+                  <div id="ana-diag-zone-title" class="text-sm font-black text-white">—</div>
+                  <div id="ana-diag-zone-clock" class="text-[11px] text-slate-400">—</div>
+                </div>
+                <span id="ana-diag-match-badge" class="hidden text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Matches your current group</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="font-bold text-slate-200">Common Form Causes</div>
+                <ul id="ana-diag-form-list" class="list-disc pl-5 space-y-1 text-slate-300"></ul>
+              </div>
+              <div class="space-y-1.5">
+                <div class="font-bold text-slate-200">Equipment &amp; Tuning Checks</div>
+                <ul id="ana-diag-equip-list" class="list-disc pl-5 space-y-1 text-slate-300"></ul>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="font-bold text-emerald-300 mb-1">Quick Fixes to Try</div>
+                <p id="ana-diag-fix" class="text-slate-200 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Detailed Session-by-Session Progression Log & Notes Table -->
       <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1760,6 +1922,15 @@
         </div>
       </div>
 
+      <!-- Archer Target Pattern Box Inside Scorecard Modal (Shown in Private Hub Mode) -->
+      <div id="sc-modal-target-box" class="hidden rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-3 shrink-0">
+        <div id="sc-modal-target-preview" class="flex items-center gap-3 min-w-0 flex-1"></div>
+        <button type="button" id="btn-open-sc-target" onclick="openScorecardTargetModal()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
+          <i class="fa-solid fa-crosshairs"></i>
+          <span id="btn-open-sc-target-label">Add Target</span>
+        </button>
+      </div>
+
       <button type="button" onclick="closeArcherScorecard()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl text-xs border border-slate-700 transition shrink-0">
         Close Scorecard
       </button>
@@ -1796,6 +1967,121 @@
         <button type="button" id="btn-submit-archer-note" onclick="submitArcherNoteModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-2.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed">
           <span>Save Personal Note</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: AI TARGET PATTERN IMPORT, RECONSTRUCTION & DRAG-TO-NUDGE      -->
+  <!-- ==================================================================== -->
+  <div id="target-pattern-modal" onclick="if(event.target.id==='target-pattern-modal') closeTargetPatternModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl p-4 sm:p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-crosshairs text-emerald-400"></i>
+            <span id="tp-modal-heading">Target Spread &amp; Reconstruction (AI)</span>
+          </h3>
+          <p id="tp-modal-subheading" class="text-[11px] text-slate-400 mt-0.5">Copy the prompt into ChatGPT, Gemini, or Claude with your target photo, then paste the JSON reply below.</p>
+        </div>
+        <button type="button" onclick="closeTargetPatternModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <!-- Left: Step 1 Copy Prompt & Step 2 Paste JSON -->
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-200">Step 1 · Copy AI Prompt</span>
+              <button type="button" id="btn-copy-tp-prompt" onclick="copyTargetPatternPrompt()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-xs transition shrink-0">
+                Copy Prompt
+              </button>
+            </div>
+            <details class="text-[11px] text-slate-400">
+              <summary class="cursor-pointer hover:text-slate-200 select-none">Preview prompt text</summary>
+              <pre id="tp-prompt-preview" class="mt-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-300 overflow-x-auto whitespace-pre-wrap font-mono"></pre>
+            </details>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="tp-json-input" class="block text-xs font-bold text-slate-200">Step 2 · Paste AI JSON Reply</label>
+            <textarea id="tp-json-input" rows="8" oninput="handleTargetPatternJsonInput()" placeholder='Paste the JSON block returned by your AI here...'
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-[11px] font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+            <div id="tp-json-status" class="text-[11px] text-slate-400 min-h-[16px]"></div>
+          </div>
+        </div>
+
+        <!-- Right: Step 3 Live SVG Reconstruction & Drag-to-Nudge -->
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-200">Step 3 · Verify Reconstruction</div>
+                <div class="text-[10px] text-slate-400">Drag any black pin to nudge an arrow if needed</div>
+              </div>
+              <button type="button" id="tp-zoom-btn" onclick="toggleTargetPatternModalZoom()" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:border-emerald-500/50 transition">
+                Zoom: 5–10
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              <div class="shrink-0">
+                <svg id="tp-preview-svg" viewBox="0 0 300 300" class="w-[210px] h-[210px] select-none touch-none" role="img" aria-label="Target reconstruction preview"></svg>
+              </div>
+              <div class="flex-1 w-full space-y-2 text-[11px] min-w-0">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <div class="text-slate-400 text-[10px]">Group Center</div>
+                    <div id="tp-stat-center" class="font-bold text-white tabular-nums">—</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <div class="text-slate-400 text-[10px]">Group Tightness</div>
+                    <div id="tp-stat-spread" class="font-bold text-emerald-400 tabular-nums">—</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <div class="text-slate-400 text-[10px]">Off-Center</div>
+                    <div id="tp-stat-offset" class="font-bold text-amber-300 tabular-nums">—</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <div class="text-slate-400 text-[10px]">Arrows</div>
+                    <div id="tp-stat-count" class="font-bold text-white tabular-nums">0</div>
+                  </div>
+                </div>
+                <div id="tp-drag-hint" class="text-[10px] text-slate-400 leading-snug">
+                  Green <strong class="text-emerald-300">+</strong> = average hit spot · Dashed ring = typical spread.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tp-ai-insight-box" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
+            <div class="font-bold text-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+              <span>AI Pattern Insight</span>
+            </div>
+            <p id="tp-insight-summary" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            <div id="tp-insight-coaching-wrap" class="hidden pt-1 border-t border-slate-800 text-[11px]">
+              <span class="font-bold text-emerald-300">Coaching cue: </span>
+              <span id="tp-insight-coaching" class="text-slate-200"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button type="button" id="btn-remove-tp" onclick="removeTargetPatternFromSession()" class="hidden text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 transition">
+          Remove Target
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeTargetPatternModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">
+            Cancel
+          </button>
+          <button type="button" id="btn-save-tp" onclick="saveTargetPatternModal()" disabled class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Save Target Pattern
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1891,6 +2177,7 @@
       importPrivateScorecardSession,
       savePrivateBaleAssignments,
       updatePrivateParticipantNote,
+      savePrivateTargetPattern,
       getPrivateAnalyticsData,
       checkPrivateHubDevice,
       forgetPrivateHubDevice,
@@ -1900,7 +2187,7 @@
       getFeatureRequestCount,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261207a';
+    } from './firebase-adapter.js?v=20261208a';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261206d';
     import { archerDirectory } from './archer-names.js';
@@ -1918,7 +2205,7 @@
       allowedPositions,
       SINGLE_BALE_CAPACITY
     } from './bale-capacity.js';
-    import { buildAvgTrendSeries, normalizeSessionCategory } from './scoring-data.js';
+    import { buildAvgTrendSeries, normalizeSessionCategory } from './scoring-data.js?v=20261208a';
     import {
       SCORECARD_AI_PROMPT,
       parseScorecardImportText,
@@ -1926,6 +2213,22 @@
       normalizeImportedArrow,
       validArrowsForScoringType
     } from './scorecard-import.js?v=20261207a';
+    import {
+      TARGET_PATTERN_AI_PROMPT,
+      parseTargetPatternText,
+      serializeTargetPattern,
+      deserializeTargetPattern,
+      computeTargetStats,
+      buildTargetRingsMarkup,
+      buildTargetSvgMarkup,
+      clockToAngleRad,
+      xyToClock,
+      radiusToRingPos,
+      formatClock,
+      clockToZoneIdx,
+      getDiagnosticZone,
+      isNfaaFace
+    } from './target-pattern.js?v=20261208a';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -5703,6 +6006,7 @@
           noteBox.classList.add('hidden');
         }
       }
+      renderScorecardModalTargetBox(p);
       document.getElementById('scorecard-modal').classList.remove('hidden');
     }
 
@@ -6959,7 +7263,27 @@
       renderChart4RingDist(primary);
       renderChart5Consistency(primary);
 
+      renderAnalyticsTargetPatternSection(primary);
       renderAnalyticsSessionJournal(primary);
+    }
+
+    let expandedJournalTargetKey = null;
+    let journalReconZoom = true;
+    let journalReconLayers = { pins: true, heat: true, center: true };
+
+    function toggleJournalTargetExpand(sessionKey) {
+      expandedJournalTargetKey = expandedJournalTargetKey === sessionKey ? null : sessionKey;
+      renderAnalyticsSessionJournal();
+    }
+
+    function toggleJournalReconLayer(layer) {
+      journalReconLayers[layer] = !journalReconLayers[layer];
+      renderAnalyticsSessionJournal();
+    }
+
+    function toggleJournalReconZoom() {
+      journalReconZoom = !journalReconZoom;
+      renderAnalyticsSessionJournal();
     }
 
     function renderAnalyticsSessionJournal(primaryArg = null) {
@@ -7007,30 +7331,119 @@
             : cat === 'League'
               ? `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">🏆 League</span>`
               : `<span class="text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">🎯 Practice</span>`;
+
+          const pat = deserializeTargetPattern(s.target_pattern);
+          const tStats = pat ? computeTargetStats(pat) : null;
+          const sKey = `${s.event_id}::${s.participant_id || primary.name}`;
+          const isExpanded = pat && expandedJournalTargetKey === sKey;
+          const safeEvId = escapeHtml(s.event_id).replace(/'/g, "\\'");
+          const safePartId = escapeHtml(s.participant_id || '').replace(/'/g, "\\'");
+          const safeName = escapeHtml(primary.name || '').replace(/'/g, "\\'");
+          const safeEvName = escapeHtml(s.event_name || '').replace(/'/g, "\\'");
+          const safeKey = escapeHtml(sKey).replace(/'/g, "\\'");
+
+          const thumbHtml = pat
+            ? `<div onclick="event.stopPropagation(); toggleJournalTargetExpand('${safeKey}')" title="Click to toggle full target reconstruction" class="shrink-0 cursor-pointer rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">${buildTargetSvgMarkup(pat, { size: 54, zoomed: true, pins: true, center: true })}</div>`
+            : '';
+
+          const targetBadgesHtml = (pat && tStats)
+            ? `
+              <span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">Center: Ring ${tStats.centerRing} · ${formatClock(tStats.centerClock)}</span>
+              <span class="text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">Spread: ${tStats.radius.toFixed(2)}r</span>
+            `
+            : '';
+
+          const actionBtnsHtml = pat
+            ? `
+              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap" onclick="event.stopPropagation()">
+                <button type="button" onclick="toggleJournalTargetExpand('${safeKey}')" class="text-[10px] font-extrabold px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+                  ${isExpanded ? 'Hide Target' : '🎯 View Reconstruction'}
+                </button>
+                <button type="button" onclick="openTargetPatternModalForSession('${safeEvId}', '${safePartId}', '${safeName}', '${safeEvName}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+                  Edit Target
+                </button>
+              </div>
+            `
+            : `
+              <div class="mt-1.5" onclick="event.stopPropagation()">
+                <button type="button" onclick="openTargetPatternModalForSession('${safeEvId}', '${safePartId}', '${safeName}', '${safeEvName}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 transition">
+                  🎯 + Add Target
+                </button>
+              </div>
+            `;
+
+          const btnCls = (on) => on
+            ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white';
+
+          const expandedHtml = isExpanded
+            ? `
+              <div onclick="event.stopPropagation()" class="mt-3 pt-3 border-t border-slate-800 grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center">
+                <div class="flex flex-col items-center gap-2">
+                  ${buildTargetSvgMarkup(pat, {
+                    size: 216,
+                    zoomed: journalReconZoom,
+                    pins: journalReconLayers.pins,
+                    heat: journalReconLayers.heat,
+                    center: journalReconLayers.center,
+                    clock: true
+                  })}
+                  <div class="flex flex-wrap justify-center gap-1.5">
+                    <button type="button" onclick="toggleJournalReconLayer('pins')" class="${btnCls(journalReconLayers.pins)}">Pins</button>
+                    <button type="button" onclick="toggleJournalReconLayer('heat')" class="${btnCls(journalReconLayers.heat)}">Heatmap</button>
+                    <button type="button" onclick="toggleJournalReconLayer('center')" class="${btnCls(journalReconLayers.center)}">Center &amp; Spread</button>
+                    <button type="button" onclick="toggleJournalReconZoom()" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-200 border border-slate-700">${journalReconZoom ? '5–10' : '1–10'}</button>
+                  </div>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <div class="font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+                    <span>Target Reconstruction &amp; AI Insight</span>
+                  </div>
+                  ${pat.summary ? `<p class="text-slate-300 leading-relaxed">${escapeHtml(pat.summary)}</p>` : '<p class="text-slate-500 italic">No AI summary saved for this target.</p>'}
+                  ${pat.coaching_note ? `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="font-bold text-emerald-300">Coaching cue: </span><span class="text-slate-200">${escapeHtml(pat.coaching_note)}</span></div>` : ''}
+                  <div class="flex flex-wrap gap-3 text-[11px] text-slate-400 pt-1">
+                    <span>Off-center: <strong class="text-white font-mono">${tStats.offset.toFixed(2)} rings</strong></span>
+                    <span>Left–Right scatter: <strong class="text-sky-300 font-mono">${tStats.sx.toFixed(2)}r</strong></span>
+                    <span>High–Low scatter: <strong class="text-amber-300 font-mono">${tStats.sy.toFixed(2)}r</strong></span>
+                  </div>
+                </div>
+              </div>
+            `
+            : '';
+
           return `
-          <div onclick="openEventWorkspace('${s.event_id}')" class="cursor-pointer rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 p-3.5 transition flex items-start sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0 flex-1">
-              <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(s.event_name)}</div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[11px] font-mono font-bold bg-slate-800 text-amber-300 px-2 py-0.5 rounded border border-slate-700">${escapeHtml(s.date)}</span>
-                ${catBadge}
-                <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">${s.golds_10s}×10+ (${s.x_count}X)</span>
+          <div onclick="openEventWorkspace('${s.event_id}')" class="cursor-pointer rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 p-3.5 transition">
+            <div class="flex items-start sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                ${thumbHtml}
+                <div class="space-y-1 min-w-0 flex-1">
+                  <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(s.event_name)}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-mono font-bold bg-slate-800 text-amber-300 px-2 py-0.5 rounded border border-slate-700">${escapeHtml(s.date)}</span>
+                    ${catBadge}
+                    <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">${s.golds_10s}×10+ (${s.x_count}X)</span>
+                    ${targetBadgesHtml}
+                  </div>
+                  <div class="text-[11px] text-slate-400">
+                    ${s.arrows_shot} Arr • Gold: <strong>${s.gold_pct}%</strong> • Score Spread: <strong>±${s.arrow_std_dev}</strong>
+                  </div>
+                  ${s.notes ? `<div class="text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1 truncate">📝 <em>"${escapeHtml(s.notes)}"</em></div>` : ''}
+                  ${actionBtnsHtml}
+                </div>
               </div>
-              <div class="text-[11px] text-slate-400">
-                ${s.arrows_shot} Arr • Gold: <strong>${s.gold_pct}%</strong> • Spread: <strong>±${s.arrow_std_dev}</strong>
+              <div class="flex items-center gap-2.5 sm:gap-4 shrink-0 text-right">
+                <div>
+                  <div class="text-[9px] font-bold uppercase text-slate-400">Score</div>
+                  <div class="text-sm sm:text-base font-black text-emerald-400">${s.total_score}<span class="text-[10px] text-slate-400">/${s.max_possible}</span></div>
+                </div>
+                <div class="bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800">
+                  <div class="text-[9px] font-bold uppercase text-slate-400">Avg</div>
+                  <div class="text-sm sm:text-base font-black text-amber-400">${s.avg_per_arrow.toFixed(2)}</div>
+                </div>
               </div>
-              ${s.notes ? `<div class="text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1 truncate">📝 <em>"${escapeHtml(s.notes)}"</em></div>` : ''}
             </div>
-            <div class="flex items-center gap-2.5 sm:gap-4 shrink-0 text-right">
-              <div>
-                <div class="text-[9px] font-bold uppercase text-slate-400">Score</div>
-                <div class="text-sm sm:text-base font-black text-emerald-400">${s.total_score}<span class="text-[10px] text-slate-400">/${s.max_possible}</span></div>
-              </div>
-              <div class="bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800">
-                <div class="text-[9px] font-bold uppercase text-slate-400">Avg</div>
-                <div class="text-sm sm:text-base font-black text-amber-400">${s.avg_per_arrow.toFixed(2)}</div>
-              </div>
-            </div>
+            ${expandedHtml}
           </div>
         `;
         }).join('');
@@ -8044,8 +8457,672 @@
       openArcherScorecard,
       pickArcherFromAutofillPopup,
       handleCreateEventSubmit,
-      handleScorerSelectChange
+      handleScorerSelectChange,
+      setAnalyticsTargetTab,
+      setAnalyticsDiagHand,
+      renderAnalyticsTargetPatternSection,
+      toggleJournalTargetExpand,
+      toggleJournalReconLayer,
+      toggleJournalReconZoom,
+      openScorecardTargetModal,
+      openTargetPatternModalForSession,
+      closeTargetPatternModal,
+      copyTargetPatternPrompt,
+      handleTargetPatternJsonInput,
+      toggleTargetPatternModalZoom,
+      saveTargetPatternModal,
+      removeTargetPatternFromSession
     });
+
+    // ========================================================================
+    // TARGET SPREAD, RECONSTRUCTION MODAL & SHOT DIAGNOSTIC WHEEL
+    // ========================================================================
+    let analyticsTargetTab = 'overlay'; // 'overlay' | 'diagnostic'
+    let analyticsDiagHand = 'RH'; // 'RH' | 'LH'
+    let analyticsDiagSelectedZone = 3; // defaults to Low-Right, auto-syncs to user's Group Center
+    let lastAnalyticsPrimary = null;
+
+    let tpModalContext = null; // { eventId, participantId, archerName, eventName, source: 'scorecard' | 'analytics', existingPattern }
+    let tpModalDraft = null;
+    let tpModalZoomed = true;
+    let tpModalDraggingIdx = null;
+
+    const TARGET_OVERLAY_PALETTE = ['#6366f1', '#f59e0b', '#0ea5e9', '#ec4899', '#10b981', '#a855f7'];
+
+    function setAnalyticsTargetTab(tab) {
+      analyticsTargetTab = tab === 'diagnostic' ? 'diagnostic' : 'overlay';
+      const ovBtn = document.getElementById('target-tab-overlay');
+      const dgBtn = document.getElementById('target-tab-diagnostic');
+      const ovPanel = document.getElementById('analytics-target-overlay-panel');
+      const dgPanel = document.getElementById('analytics-target-diagnostic-panel');
+      if (ovBtn && dgBtn) {
+        const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-emerald-500/40 transition';
+        const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition';
+        ovBtn.className = analyticsTargetTab === 'overlay' ? activeCls : idleCls;
+        dgBtn.className = analyticsTargetTab === 'diagnostic' ? activeCls : idleCls;
+      }
+      if (ovPanel) ovPanel.classList.toggle('hidden', analyticsTargetTab !== 'overlay');
+      if (dgPanel) dgPanel.classList.toggle('hidden', analyticsTargetTab !== 'diagnostic');
+      if (analyticsTargetTab === 'diagnostic') {
+        renderAnalyticsDiagnosticWheel();
+      }
+    }
+
+    function setAnalyticsDiagHand(hand) {
+      analyticsDiagHand = hand === 'LH' ? 'LH' : 'RH';
+      const rhBtn = document.getElementById('ana-diag-hand-RH');
+      const lhBtn = document.getElementById('ana-diag-hand-LH');
+      const activeCls = 'px-2.5 py-1 rounded text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40';
+      const idleCls = 'px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white border border-transparent';
+      if (rhBtn) rhBtn.className = analyticsDiagHand === 'RH' ? activeCls : idleCls;
+      if (lhBtn) lhBtn.className = analyticsDiagHand === 'LH' ? activeCls : idleCls;
+      renderAnalyticsDiagnosticWheel();
+    }
+
+    function getSessionsWithTargets(primary) {
+      const src = primary || lastAnalyticsPrimary;
+      if (!src || !Array.isArray(src.sessions)) return [];
+      return src.sessions
+        .map(s => ({ session: s, pattern: deserializeTargetPattern(s.target_pattern) }))
+        .filter(item => item.pattern && (item.pattern.arrows.length > 0 || item.pattern.clusters.length > 0));
+    }
+
+    function renderAnalyticsTargetPatternSection(primaryArg = null) {
+      if (primaryArg) lastAnalyticsPrimary = primaryArg;
+      const items = getSessionsWithTargets(lastAnalyticsPrimary);
+      const badge = document.getElementById('analytics-target-count-badge');
+      if (badge) badge.textContent = `${items.length} target${items.length === 1 ? '' : 's'}`;
+
+      const emptyEl = document.getElementById('analytics-target-empty');
+      const contentEl = document.getElementById('analytics-target-content');
+      if (items.length === 0) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+        if (analyticsTargetTab === 'diagnostic') renderAnalyticsDiagnosticWheel();
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (contentEl) contentEl.classList.remove('hidden');
+
+      const showArrows = document.getElementById('ana-target-chk-arrows')?.checked !== false;
+      const showTrail = document.getElementById('ana-target-chk-trail')?.checked !== false;
+
+      // Use the most recent 6 targets for the overlay so colors stay legible
+      const recentItems = items.slice(-6);
+      const sessionStats = recentItems.map((item, idx) => ({
+        ...item,
+        stats: computeTargetStats(item.pattern),
+        order: idx + 1,
+        color: TARGET_OVERLAY_PALETTE[idx % TARGET_OVERLAY_PALETTE.length]
+      }));
+
+      // Aggregate all arrows across all filtered target sessions
+      const allPts = [];
+      items.forEach(item => {
+        const st = computeTargetStats(item.pattern);
+        allPts.push(...st.pts);
+      });
+      const agg = computeTargetStats(allPts);
+
+      // Build multi-session overlay SVG
+      const cx = 150, cy = 150, outerPx = 132, maxR = 6.0;
+      const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, 'USAA_SINGLE');
+      let body = ringsMarkup;
+
+      for (const c of [12, 3, 6, 9]) {
+        const ang = clockToAngleRad(c);
+        body += `<line x1="${cx}" y1="${cy}" x2="${(cx + outerPx * Math.cos(ang)).toFixed(1)}" y2="${(cy + outerPx * Math.sin(ang)).toFixed(1)}" stroke="rgba(15,23,42,0.2)" stroke-dasharray="3 3" stroke-width="0.9"/>`;
+      }
+
+      if (showArrows) {
+        for (const item of sessionStats) {
+          for (const p of item.stats.pts) {
+            body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="3.4" fill="${item.color}" fill-opacity="0.78" stroke="#ffffff" stroke-width="0.85"/>`;
+          }
+        }
+      }
+
+      if (showTrail && sessionStats.length > 0) {
+        if (sessionStats.length > 1) {
+          const d = sessionStats.map((item, idx) =>
+            `${idx === 0 ? 'M' : 'L'} ${(cx + item.stats.meanX * pxPerRing).toFixed(1)} ${(cy + item.stats.meanY * pxPerRing).toFixed(1)}`
+          ).join(' ');
+          body += `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+        }
+        for (const item of sessionStats) {
+          const mx = cx + item.stats.meanX * pxPerRing;
+          const my = cy + item.stats.meanY * pxPerRing;
+          body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8.5" fill="${item.color}" stroke="#ffffff" stroke-width="1.8"/>`;
+          body += `<text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${item.order}</text>`;
+        }
+      }
+
+      const svgWrap = document.getElementById('analytics-target-svg-wrap');
+      if (svgWrap) {
+        svgWrap.innerHTML = `<svg viewBox="0 0 300 300" class="w-full max-w-[260px] h-auto select-none" role="img" aria-label="Multi-session target overlay">${body}</svg>`;
+      }
+
+      const legendEl = document.getElementById('analytics-target-legend');
+      if (legendEl) {
+        legendEl.innerHTML = sessionStats.map(item => `
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${item.color}"></span>
+            <span>#${item.order} ${escapeHtml(String(item.session.date || '').slice(5))}</span>
+          </span>
+        `).join('');
+      }
+
+      // KPIs
+      const cEl = document.getElementById('ana-target-center');
+      const cSub = document.getElementById('ana-target-center-sub');
+      const tEl = document.getElementById('ana-target-tightness');
+      const tSub = document.getElementById('ana-target-tightness-sub');
+      const dEl = document.getElementById('ana-target-diag');
+      const dSub = document.getElementById('ana-target-diag-sub');
+      if (cEl) cEl.textContent = `Ring ${agg.centerRing} · ${formatClock(agg.centerClock)}`;
+      if (cSub) cSub.textContent = `${agg.offset.toFixed(2)} rings off-center (${agg.count} arrows)`;
+      if (tEl) tEl.textContent = `${agg.radius.toFixed(2)} rings`;
+      if (tSub) tSub.textContent = agg.tightnessLabel;
+      if (dEl) dEl.textContent = agg.diagnosis;
+      if (dSub) dSub.textContent = agg.diagnosisDetail;
+
+      // Left-Right vs High-Low bars
+      const maxS = Math.max(agg.sx, agg.sy, 2.2);
+      const sxEl = document.getElementById('ana-target-sx');
+      const syEl = document.getElementById('ana-target-sy');
+      const sxBar = document.getElementById('ana-target-sx-bar');
+      const syBar = document.getElementById('ana-target-sy-bar');
+      const hvBadge = document.getElementById('ana-target-hv-badge');
+      const hvNote = document.getElementById('ana-target-hv-note');
+      if (sxEl) sxEl.textContent = `${agg.sx.toFixed(2)} rings`;
+      if (syEl) syEl.textContent = `${agg.sy.toFixed(2)} rings`;
+      if (sxBar) sxBar.style.width = `${Math.min(100, (agg.sx / maxS) * 100)}%`;
+      if (syBar) syBar.style.width = `${Math.min(100, (agg.sy / maxS) * 100)}%`;
+      if (hvBadge) {
+        hvBadge.textContent = agg.hvRatio > 1.15
+          ? `High–Low ${agg.hvRatio.toFixed(1)}× wider`
+          : agg.hvRatio < 0.85
+            ? `Left–Right ${(1 / Math.max(0.05, agg.hvRatio)).toFixed(1)}× wider`
+            : 'Balanced';
+      }
+      if (hvNote) {
+        hvNote.textContent = agg.hvRatio > 1.15
+          ? 'High–low scatter is wider than left–right — often linked to anchor height, draw length, or bow-arm fatigue.'
+          : agg.hvRatio < 0.85
+            ? 'Left–right scatter is wider than high–low — often linked to bow-hand torque, plucking, or plunger tune.'
+            : 'Left–right and high–low scatter are balanced — solid shot consistency.';
+      }
+
+      // Saved AI Insights Feed
+      const feedEl = document.getElementById('ana-target-insights-feed');
+      if (feedEl) {
+        const insightCards = [...sessionStats].reverse().filter(x => x.pattern.summary || x.pattern.coaching_note);
+        if (insightCards.length === 0) {
+          feedEl.innerHTML = '<div class="text-[11px] text-slate-500">No AI text insights saved yet.</div>';
+        } else {
+          feedEl.innerHTML = insightCards.map(item => `
+            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1 text-[11px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-200 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full inline-block" style="background:${item.color}"></span>
+                  ${escapeHtml(item.session.event_name)}
+                </span>
+                <span class="text-slate-500 font-mono">${escapeHtml(item.session.date)}</span>
+              </div>
+              ${item.pattern.summary ? `<p class="text-slate-300 leading-relaxed">${escapeHtml(item.pattern.summary)}</p>` : ''}
+              ${item.pattern.coaching_note ? `<div><span class="font-bold text-emerald-300">Coaching cue: </span><span class="text-slate-200">${escapeHtml(item.pattern.coaching_note)}</span></div>` : ''}
+            </div>
+          `).join('');
+        }
+      }
+
+      // Auto-sync diagnostic wheel default wedge to current Group Center
+      analyticsDiagSelectedZone = clockToZoneIdx(agg.centerClock);
+      if (analyticsTargetTab === 'diagnostic') {
+        renderAnalyticsDiagnosticWheel();
+      }
+    }
+
+    function renderAnalyticsDiagnosticWheel() {
+      const wrap = document.getElementById('analytics-diagnostic-svg-wrap');
+      if (!wrap) return;
+
+      const items = getSessionsWithTargets(lastAnalyticsPrimary);
+      const allPts = [];
+      items.forEach(item => allPts.push(...computeTargetStats(item.pattern).pts));
+      const agg = computeTargetStats(allPts);
+      const hasUserGroup = agg.count > 0;
+      const userZoneIdx = hasUserGroup ? clockToZoneIdx(agg.centerClock) : -1;
+
+      const cx = 180, cy = 180, outerR = 160, innerR = 44;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 360 360');
+      svg.setAttribute('class', 'w-full max-w-[310px] h-auto select-none');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Archery shot diagnostic wheel');
+
+      const mk = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      };
+
+      for (let i = 0; i < 8; i++) {
+        const startDeg = -90 + (i * 45) - 22.5;
+        const endDeg = startDeg + 45;
+        const a1 = (startDeg * Math.PI) / 180;
+        const a2 = (endDeg * Math.PI) / 180;
+        const x1o = cx + outerR * Math.cos(a1), y1o = cy + outerR * Math.sin(a1);
+        const x2o = cx + outerR * Math.cos(a2), y2o = cy + outerR * Math.sin(a2);
+        const x1i = cx + innerR * Math.cos(a2), y1i = cy + innerR * Math.sin(a2);
+        const x2i = cx + innerR * Math.cos(a1), y2i = cy + innerR * Math.sin(a1);
+        const d = `M ${x1o.toFixed(1)} ${y1o.toFixed(1)} A ${outerR} ${outerR} 0 0 1 ${x2o.toFixed(1)} ${y2o.toFixed(1)} L ${x1i.toFixed(1)} ${y1i.toFixed(1)} A ${innerR} ${innerR} 0 0 0 ${x2i.toFixed(1)} ${y2i.toFixed(1)} Z`;
+
+        const isSel = analyticsDiagSelectedZone === i;
+        const isMatch = userZoneIdx === i;
+        const fill = isSel
+          ? 'rgba(16, 185, 129, 0.30)'
+          : isMatch
+            ? 'rgba(245, 158, 11, 0.20)'
+            : (i % 2 === 0 ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.06)');
+
+        const wedge = mk('path', {
+          d,
+          fill,
+          stroke: isSel ? '#10b981' : '#334155',
+          'stroke-width': isSel ? 2.4 : 1.1,
+          class: 'cursor-pointer transition-colors'
+        });
+        wedge.addEventListener('click', () => {
+          analyticsDiagSelectedZone = i;
+          renderAnalyticsDiagnosticWheel();
+        });
+        svg.appendChild(wedge);
+
+        const midRad = ((startDeg + 22.5) * Math.PI) / 180;
+        const info = getDiagnosticZone(i, analyticsDiagHand);
+        const txt = mk('text', {
+          x: (cx + 122 * Math.cos(midRad)).toFixed(1),
+          y: (cy + 122 * Math.sin(midRad) + 4).toFixed(1),
+          'text-anchor': 'middle',
+          'font-size': '12',
+          'font-weight': isSel ? '800' : '700',
+          fill: isSel ? '#ffffff' : '#94a3b8',
+          class: 'pointer-events-none'
+        });
+        txt.textContent = info.short;
+        svg.appendChild(txt);
+      }
+
+      svg.appendChild(mk('circle', { cx, cy, r: 88, fill: 'none', stroke: '#ef4444', 'stroke-opacity': '0.35', 'stroke-width': 1.2, 'stroke-dasharray': '4 3', class: 'pointer-events-none' }));
+      svg.appendChild(mk('circle', { cx, cy, r: innerR, fill: '#facc15', stroke: '#854d0e', 'stroke-width': 1.5, class: 'pointer-events-none' }));
+      svg.appendChild(mk('circle', { cx, cy, r: 21, fill: '#facc15', stroke: '#854d0e', 'stroke-width': 1, class: 'pointer-events-none' }));
+      const xTxt = mk('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '800', fill: '#713f12', class: 'pointer-events-none' });
+      xTxt.textContent = 'X';
+      svg.appendChild(xTxt);
+
+      if (hasUserGroup) {
+        const pxPerRing = (outerR - 14) / 5.5;
+        const clampedR = Math.min(5.2, Math.max(0.6, agg.offset));
+        const ang = clockToAngleRad(agg.centerClock);
+        const ux = cx + clampedR * pxPerRing * Math.cos(ang);
+        const uy = cy + clampedR * pxPerRing * Math.sin(ang);
+        svg.appendChild(mk('circle', { cx: ux, cy: uy, r: 10, fill: 'rgba(16,185,129,0.22)', stroke: '#10b981', 'stroke-width': 1.8, class: 'pointer-events-none' }));
+        svg.appendChild(mk('line', { x1: ux - 6, y1: uy, x2: ux + 6, y2: uy, stroke: '#10b981', 'stroke-width': 2.2, class: 'pointer-events-none' }));
+        svg.appendChild(mk('line', { x1: ux, y1: uy - 6, x2: ux, y2: uy + 6, stroke: '#10b981', 'stroke-width': 2.2, class: 'pointer-events-none' }));
+      }
+
+      wrap.innerHTML = '';
+      wrap.appendChild(svg);
+
+      const z = getDiagnosticZone(analyticsDiagSelectedZone, analyticsDiagHand);
+      const titleEl = document.getElementById('ana-diag-zone-title');
+      const clockEl = document.getElementById('ana-diag-zone-clock');
+      const matchEl = document.getElementById('ana-diag-match-badge');
+      const formEl = document.getElementById('ana-diag-form-list');
+      const equipEl = document.getElementById('ana-diag-equip-list');
+      const fixEl = document.getElementById('ana-diag-fix');
+      if (titleEl) titleEl.textContent = `${z.label} Impacts (${analyticsDiagHand === 'RH' ? 'Right-Handed' : 'Left-Handed'})`;
+      if (clockEl) clockEl.textContent = `Clock zone: ${z.clock}`;
+      if (matchEl) matchEl.classList.toggle('hidden', !hasUserGroup || analyticsDiagSelectedZone !== userZoneIdx);
+      if (formEl) formEl.innerHTML = z.form.map(x => `<li>${escapeHtml(x)}</li>`).join('');
+      if (equipEl) equipEl.innerHTML = z.equip.map(x => `<li>${escapeHtml(x)}</li>`).join('');
+      if (fixEl) fixEl.textContent = z.fix;
+    }
+
+    // ---------- SCORECARD MODAL TARGET BOX ----------
+    function renderScorecardModalTargetBox(participant) {
+      const box = document.getElementById('sc-modal-target-box');
+      if (!box) return;
+      if (appMode !== 'private' || !participant) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const previewEl = document.getElementById('sc-modal-target-preview');
+      const btnLabel = document.getElementById('btn-open-sc-target-label');
+      const pat = deserializeTargetPattern(participant.target_pattern);
+      if (pat) {
+        const st = computeTargetStats(pat);
+        if (previewEl) {
+          previewEl.innerHTML = `
+            ${buildTargetSvgMarkup(pat, { size: 46, zoomed: true, pins: true, center: true })}
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white">Target Pattern Attached (${st.count} arrows)</div>
+              <div class="text-[11px] text-slate-400 truncate">Center: Ring ${st.centerRing} · ${formatClock(st.centerClock)} • Spread: ${st.radius.toFixed(2)}r</div>
+            </div>
+          `;
+        }
+        if (btnLabel) btnLabel.textContent = 'View / Edit';
+      } else {
+        if (previewEl) {
+          previewEl.innerHTML = `
+            <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
+              <i class="fa-solid fa-crosshairs"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-200">Target Spread &amp; Pattern</div>
+              <div class="text-[11px] text-slate-400">Attach an AI target reconstruction for this session</div>
+            </div>
+          `;
+        }
+        if (btnLabel) btnLabel.textContent = 'Add Target';
+      }
+    }
+
+    function openScorecardTargetModal() {
+      if (!activeEventData || !activeEventData.event || !window.currentScorecardParticipantId) return;
+      const p = (activeEventData.participants || []).find(a => a.id === window.currentScorecardParticipantId);
+      if (!p) return;
+      openTargetPatternModal({
+        eventId: activeEventData.event.id,
+        participantId: p.id,
+        archerName: p.name,
+        eventName: activeEventData.event.name,
+        source: 'scorecard',
+        existingPattern: p.target_pattern || null
+      });
+    }
+
+    function openTargetPatternModalForSession(eventId, participantId, archerName, eventName) {
+      let existingPattern = null;
+      if (analyticsRawData && analyticsRawData.archers) {
+        const archerKey = selectedAnalyticsArcher || 'long';
+        const archerData = analyticsRawData.archers[archerKey];
+        const found = (archerData?.sessions || []).find(s => s.event_id === eventId);
+        if (found) existingPattern = found.target_pattern || null;
+      }
+      openTargetPatternModal({
+        eventId,
+        participantId,
+        archerName,
+        eventName,
+        source: 'analytics',
+        existingPattern
+      });
+    }
+
+    function openTargetPatternModal(ctx) {
+      tpModalContext = ctx;
+      tpModalZoomed = true;
+      tpModalDraggingIdx = null;
+      const existing = deserializeTargetPattern(ctx.existingPattern);
+      tpModalDraft = existing ? JSON.parse(JSON.stringify(existing)) : null;
+
+      const headingEl = document.getElementById('tp-modal-heading');
+      if (headingEl) headingEl.textContent = `Target Pattern · ${ctx.eventName || 'Session'}`;
+      const promptEl = document.getElementById('tp-prompt-preview');
+      if (promptEl) promptEl.textContent = TARGET_PATTERN_AI_PROMPT;
+
+      const inputEl = document.getElementById('tp-json-input');
+      const statusEl = document.getElementById('tp-json-status');
+      const removeBtn = document.getElementById('btn-remove-tp');
+      const zoomBtn = document.getElementById('tp-zoom-btn');
+      if (zoomBtn) zoomBtn.textContent = 'Zoom: 5–10';
+
+      if (tpModalDraft) {
+        if (inputEl) inputEl.value = JSON.stringify(tpModalDraft, null, 2);
+        if (statusEl) {
+          statusEl.textContent = `Loaded saved target (${tpModalDraft.arrows.length} arrows). Drag pins to adjust or paste new JSON.`;
+          statusEl.className = 'text-[11px] text-emerald-400 min-h-[16px]';
+        }
+        if (removeBtn) removeBtn.classList.remove('hidden');
+      } else {
+        if (inputEl) inputEl.value = '';
+        if (statusEl) {
+          statusEl.textContent = '';
+          statusEl.className = 'text-[11px] text-slate-400 min-h-[16px]';
+        }
+        if (removeBtn) removeBtn.classList.add('hidden');
+      }
+
+      renderTargetPatternModalPreview();
+      document.getElementById('target-pattern-modal').classList.remove('hidden');
+    }
+
+    function closeTargetPatternModal() {
+      tpModalDraggingIdx = null;
+      document.getElementById('target-pattern-modal').classList.add('hidden');
+    }
+
+    async function copyTargetPatternPrompt() {
+      const btn = document.getElementById('btn-copy-tp-prompt');
+      try {
+        await navigator.clipboard.writeText(TARGET_PATTERN_AI_PROMPT);
+        if (btn) {
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = 'Copy Prompt'; }, 1600);
+        }
+      } catch {
+        const pre = document.getElementById('tp-prompt-preview');
+        if (pre) {
+          const range = document.createRange();
+          range.selectNodeContents(pre);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      }
+    }
+
+    function handleTargetPatternJsonInput() {
+      const raw = document.getElementById('tp-json-input')?.value || '';
+      const statusEl = document.getElementById('tp-json-status');
+      if (!raw.trim()) {
+        tpModalDraft = null;
+        if (statusEl) {
+          statusEl.textContent = '';
+          statusEl.className = 'text-[11px] text-slate-400 min-h-[16px]';
+        }
+        renderTargetPatternModalPreview();
+        return;
+      }
+      const res = parseTargetPatternText(raw);
+      if (!res.ok) {
+        tpModalDraft = null;
+        if (statusEl) {
+          statusEl.textContent = res.error;
+          statusEl.className = 'text-[11px] text-amber-400 min-h-[16px]';
+        }
+        renderTargetPatternModalPreview();
+        return;
+      }
+      tpModalDraft = res.pattern;
+      if (statusEl) {
+        statusEl.textContent = `✓ Parsed ${res.pattern.arrows.length} arrows (${res.pattern.face_type}).`;
+        statusEl.className = 'text-[11px] text-emerald-400 min-h-[16px]';
+      }
+      renderTargetPatternModalPreview();
+    }
+
+    function toggleTargetPatternModalZoom() {
+      tpModalZoomed = !tpModalZoomed;
+      const btn = document.getElementById('tp-zoom-btn');
+      if (btn) btn.textContent = tpModalZoomed ? 'Zoom: 5–10' : 'Full: 1–10';
+      renderTargetPatternModalPreview();
+    }
+
+    function renderTargetPatternModalPreview() {
+      const svg = document.getElementById('tp-preview-svg');
+      const saveBtn = document.getElementById('btn-save-tp');
+      const insightBox = document.getElementById('tp-ai-insight-box');
+      if (!svg) return;
+
+      const faceType = tpModalDraft ? tpModalDraft.face_type : 'USAA_SINGLE';
+      const maxR = isNfaaFace(faceType) ? 5.0 : (tpModalZoomed ? 6.0 : 10.0);
+      const cx = 150, cy = 150, outerPx = 136;
+      const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType);
+      svg.innerHTML = ringsMarkup;
+
+      const mk = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      };
+
+      const st = tpModalDraft ? computeTargetStats(tpModalDraft) : computeTargetStats([]);
+      document.getElementById('tp-stat-center').textContent = st.count ? `Ring ${st.centerRing} · ${formatClock(st.centerClock)}` : '—';
+      document.getElementById('tp-stat-spread').textContent = st.count ? `${st.radius.toFixed(2)}r` : '—';
+      document.getElementById('tp-stat-offset').textContent = st.count ? `${st.offset.toFixed(2)}r` : '—';
+      document.getElementById('tp-stat-count').textContent = String(st.count);
+
+      if (saveBtn) saveBtn.disabled = !tpModalDraft || (st.count === 0 && (!tpModalDraft.clusters || tpModalDraft.clusters.length === 0));
+
+      if (tpModalDraft && (tpModalDraft.summary || tpModalDraft.coaching_note)) {
+        if (insightBox) insightBox.classList.remove('hidden');
+        document.getElementById('tp-insight-summary').textContent = tpModalDraft.summary || '';
+        const cw = document.getElementById('tp-insight-coaching-wrap');
+        if (tpModalDraft.coaching_note) {
+          if (cw) cw.classList.remove('hidden');
+          document.getElementById('tp-insight-coaching').textContent = tpModalDraft.coaching_note;
+        } else if (cw) {
+          cw.classList.add('hidden');
+        }
+      } else if (insightBox) {
+        insightBox.classList.add('hidden');
+      }
+
+      if (!tpModalDraft || st.count === 0) return;
+
+      // Group center & typical spread dashed circle
+      const mx = cx + st.meanX * pxPerRing;
+      const my = cy + st.meanY * pxPerRing;
+      svg.appendChild(mk('circle', {
+        cx: mx, cy: my, r: Math.max(4, st.radius * pxPerRing),
+        fill: 'rgba(16,185,129,0.14)', stroke: '#10b981', 'stroke-width': 1.6, 'stroke-dasharray': '4 3', class: 'pointer-events-none'
+      }));
+      svg.appendChild(mk('line', { x1: mx - 7, y1: my, x2: mx + 7, y2: my, stroke: '#059669', 'stroke-width': 2.2, class: 'pointer-events-none' }));
+      svg.appendChild(mk('line', { x1: mx, y1: my - 7, x2: mx, y2: my + 7, stroke: '#059669', 'stroke-width': 2.2, class: 'pointer-events-none' }));
+
+      // Draggable arrow impact pins
+      for (const p of st.pts) {
+        const px = cx + p.rx * pxPerRing;
+        const py = cy + p.ry * pxPerRing;
+        const isDrag = tpModalDraggingIdx === p.idx;
+        const pin = mk('circle', {
+          cx: px, cy: py, r: isDrag ? 6.5 : 4.8,
+          fill: isDrag ? '#22c55e' : '#0f172a',
+          stroke: '#ffffff', 'stroke-width': 1.5,
+          class: 'cursor-grab active:cursor-grabbing'
+        });
+        pin.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          tpModalDraggingIdx = p.idx;
+          svg.setPointerCapture(e.pointerId);
+          renderTargetPatternModalPreview();
+        });
+        svg.appendChild(pin);
+      }
+
+      svg.onpointermove = (e) => {
+        if (tpModalDraggingIdx === null || !tpModalDraft) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 300;
+        const sy = ((e.clientY - rect.top) / rect.height) * 300;
+        const rx = (sx - cx) / pxPerRing;
+        const ry = (sy - cy) / pxPerRing;
+        const r = Math.min(maxR - 0.1, Math.hypot(rx, ry));
+        const { ring, pos } = radiusToRingPos(r, faceType);
+        const clock = xyToClock(rx, ry);
+        tpModalDraft.arrows[tpModalDraggingIdx] = { ...tpModalDraft.arrows[tpModalDraggingIdx], ring, pos, clock };
+        const hintEl = document.getElementById('tp-drag-hint');
+        if (hintEl) hintEl.textContent = `Adjusted Arrow #${tpModalDraggingIdx + 1} → Ring ${ring} (${pos}) at ${formatClock(clock)}`;
+        renderTargetPatternModalPreview();
+      };
+
+      svg.onpointerup = () => {
+        if (tpModalDraggingIdx === null) return;
+        tpModalDraggingIdx = null;
+        const inputEl = document.getElementById('tp-json-input');
+        if (inputEl && tpModalDraft) inputEl.value = JSON.stringify(tpModalDraft, null, 2);
+        renderTargetPatternModalPreview();
+      };
+    }
+
+    async function persistTargetPatternChange(serializedPattern) {
+      if (!tpModalContext || !activePrivateHub) return;
+      const saveBtn = document.getElementById('btn-save-tp');
+      const removeBtn = document.getElementById('btn-remove-tp');
+      if (saveBtn) saveBtn.disabled = true;
+      if (removeBtn) removeBtn.disabled = true;
+      try {
+        const res = await savePrivateTargetPattern(
+          activePrivateHub.id,
+          tpModalContext.eventId,
+          {
+            participantId: tpModalContext.participantId,
+            archerName: tpModalContext.archerName,
+            targetPattern: serializedPattern
+          },
+          activePrivateHub.linked_archers || ['Long', 'Weijia']
+        );
+        if (res && res.success) {
+          if (activeEventData && activeEventData.event && activeEventData.event.id === tpModalContext.eventId) {
+            activeEventData = res.data;
+            syncDraftFromActiveEvent();
+            renderActiveEventWorkspace();
+            const updatedP = (activeEventData.participants || []).find(a => a.id === tpModalContext.participantId);
+            if (updatedP && window.currentScorecardParticipantId === updatedP.id) {
+              renderScorecardModalTargetBox(updatedP);
+            }
+          }
+          if (analyticsRawData && analyticsRawData.archers) {
+            Object.values(analyticsRawData.archers).forEach(archer => {
+              (archer.sessions || []).forEach(s => {
+                if (s.event_id === tpModalContext.eventId && sameArcher(archer.name, tpModalContext.archerName)) {
+                  s.target_pattern = serializedPattern;
+                }
+              });
+            });
+            if (tpModalContext.source === 'analytics') {
+              renderAnalyticsDashboard();
+            }
+          }
+          closeTargetPatternModal();
+        } else {
+          alert((res && res.error) || 'Failed to save target pattern.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Failed to save target pattern. Make sure you are signed in to this Private Hub.');
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+        if (removeBtn) removeBtn.disabled = false;
+      }
+    }
+
+    async function saveTargetPatternModal() {
+      if (!tpModalDraft) return;
+      const compact = serializeTargetPattern(tpModalDraft);
+      if (!compact) return;
+      await persistTargetPatternChange(compact);
+    }
+
+    async function removeTargetPatternFromSession() {
+      if (!confirm('Remove the saved target pattern from this session?')) return;
+      await persistTargetPatternChange(null);
+    }
 
     function bootScoringPage() {
       applySiteTheme();

@@ -26,6 +26,7 @@ import {
   parseArrows,
   normalizeLinkedArcherMatch,
   leagueNotesMap,
+  leagueTargetPatternsMap,
   linkedArcherNames,
   isTestLeagueEventName,
   sortEventsNewestFirst,
@@ -1382,7 +1383,9 @@ export async function getPrivateScoringEventsHub(hubId = "long_weijia", linkedAr
     getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId))).catch(() => null)
   ]);
   const rosterBadges = rosterAvatarsByArcher(rosterDocs);
-  const notesMap = leagueNotesMap(notesSnap ? docList(notesSnap) : []);
+  const leagueNotesDocs = notesSnap ? docList(notesSnap) : [];
+  const notesMap = leagueNotesMap(leagueNotesDocs);
+  const targetPatternsMap = leagueTargetPatternsMap(leagueNotesDocs);
 
   const privateSource = pagedEventSource({
     batchSize,
@@ -1407,7 +1410,7 @@ export async function getPrivateScoringEventsHub(hubId = "long_weijia", linkedAr
       const locked = new Set(real.filter(e => leagueEventLockFields(e, now).is_locked).map(e => e.id));
       const ends = await endsForParticipants(parts, "end_scores", "event_participants", p => locked.has(p.event_id));
       return real
-        .map(ev => buildSyncedLeagueCard(ev, parts.filter(p => p.event_id === ev.id), ends, { rosterBadges, linkedArchers, notesMap, now }))
+        .map(ev => buildSyncedLeagueCard(ev, parts.filter(p => p.event_id === ev.id), ends, { rosterBadges, linkedArchers, notesMap, targetPatternsMap, now }))
         .filter(Boolean);
     }
   });
@@ -1792,6 +1795,33 @@ export async function updatePrivateParticipantNote(hubId = "long_weijia", eventI
   return await getPrivateEventData(eventId, hubId, linkedArchers);
 }
 
+export async function savePrivateTargetPattern(hubId = "long_weijia", eventId, { participantId, archerName, targetPattern = null }, linkedArchers = ["Long", "Weijia"]) {
+  linkedArchers = linkedArcherNames(linkedArchers);
+  const now = new Date().toISOString();
+
+  if (String(eventId || "").startsWith("league:")) {
+    const rawId = String(eventId).replace(/^league:/, "");
+    const aKey = archerDirectory.key(archerName || "Long");
+    const docId = `${hubId}_${rawId}_${aKey}`;
+    await setDoc(doc(db, "private_league_notes", docId), {
+      hub_id: hubId,
+      league_event_id: rawId,
+      archer_key: aKey,
+      target_pattern: targetPattern,
+      updated_at: now
+    }, { merge: true });
+    return await getPrivateEventData(eventId, hubId, linkedArchers);
+  }
+
+  await updateDoc(doc(db, "private_participants", participantId), {
+    target_pattern: targetPattern
+  });
+  await updateDoc(doc(db, "private_events", eventId), {
+    updated_at: now
+  });
+  return await getPrivateEventData(eventId, hubId, linkedArchers);
+}
+
 export async function getPrivateAnalyticsData(hubId = "long_weijia", linkedArchers = ["Long", "Weijia"]) {
   linkedArchers = linkedArcherNames(linkedArchers);
   const now = new Date();
@@ -1804,7 +1834,9 @@ export async function getPrivateAnalyticsData(hubId = "long_weijia", linkedArche
     getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId)))
   ]);
   const rosterBadges = rosterAvatarsByArcher(rosterDocs);
-  const notesMap = leagueNotesMap(docList(leagueNotesSnap));
+  const leagueNotesDocs = docList(leagueNotesSnap);
+  const notesMap = leagueNotesMap(leagueNotesDocs);
+  const targetPatternsMap = leagueTargetPatternsMap(leagueNotesDocs);
 
   const events = [];
   const privateDatesSet = new Set();
@@ -1835,12 +1867,14 @@ export async function getPrivateAnalyticsData(hubId = "long_weijia", linkedArche
     lParts.forEach(lp => {
       const dispName = normalizeLinkedArcherMatch(lp.name, linkedArchers) || lp.name;
       const key = `league:${lp.id}`;
+      const noteKey = `${lev.id}_${archerDirectory.key(dispName)}`;
       participants.push({
         ...lp,
         id: key,
         name: dispName,
         event_id: syncedEvId,
-        archer_notes: notesMap[`${lev.id}_${archerDirectory.key(dispName)}`] || ""
+        archer_notes: notesMap[noteKey] || "",
+        target_pattern: targetPatternsMap[noteKey] || null
       });
       endsByParticipant[key] = leagueEnds[lp.id] || [];
     });

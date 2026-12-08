@@ -45,6 +45,19 @@ export function leagueNotesMap(notes = []) {
   return map;
 }
 
+export function leagueTargetPatternsMap(notes = []) {
+  const map = {};
+  notes.forEach(n => {
+    const k = `${n.league_event_id}_${archerDirectory.key(n.archer_key)}`;
+    const stamp = String(n.updated_at || "");
+    if (!(k in map) || stamp >= (map[`${k}__at`] || "")) {
+      map[k] = n.target_pattern || null;
+      map[`${k}__at`] = stamp;
+    }
+  });
+  return map;
+}
+
 // An archer's own badge (from the roster) wins over whatever a past entry saved.
 export function badgeFrom(rosterBadges, name, saved) {
   return (rosterBadges && rosterBadges.get(archerDirectory.key(name))) || saved || null;
@@ -305,6 +318,7 @@ export function buildPrivateLeagueEventData(raw, { rosterBadges = new Map(), lin
   const rawId = raw.event.id;
   const ev = { ...raw.event };
   const notesMap = leagueNotesMap(raw.notes || []);
+  const targetPatternsMap = leagueTargetPatternsMap(raw.notes || []);
 
   ev.id = `league:${rawId}`;
   ev.raw_league_id = rawId;
@@ -327,7 +341,8 @@ export function buildPrivateLeagueEventData(raw, { rosterBadges = new Map(), lin
     const aKey = archerDirectory.key(p.name);
     return enrichParticipant(p, (byPart[p.id] || []).sort(sortByRoundEnd), ev.arrows_per_end, {
       bow_category: "BAREBOW",
-      archer_notes: notesMap[`${rawId}_${aKey}`] || ""
+      archer_notes: notesMap[`${rawId}_${aKey}`] || "",
+      target_pattern: targetPatternsMap[`${rawId}_${aKey}`] || null
     }, ev.scoring_type);
   });
 
@@ -370,7 +385,8 @@ export function buildPrivateSessionData(raw, { rosterBadges = new Map() } = {}) 
   const enrichedParticipants = participants.map(p =>
     enrichParticipant(p, (byPart[p.id] || []).sort(sortByRoundEnd), ev.arrows_per_end, {
       bow_category: p.bow_category || "BAREBOW",
-      archer_notes: p.archer_notes || ""
+      archer_notes: p.archer_notes || "",
+      target_pattern: p.target_pattern || null
     }, ev.scoring_type)
   );
 
@@ -419,7 +435,8 @@ function participantSummary(p, ends, arrowsPerEnd, note, scoringType = "USAA_10"
       pure_tens: arrowStats.pureTens,
       nines: arrowStats.nines,
       std_dev: arrowStats.stdDev,
-      archer_notes: note
+      archer_notes: note,
+      target_pattern: p.target_pattern || null
     }
   };
 }
@@ -438,7 +455,7 @@ export function buildPrivateSessionCard(ev, parts = [], endsByParticipant = {}, 
   people.forEach(p => {
     const { stats, card } = participantSummary(p, endsByParticipant[p.id] || [], ev.arrows_per_end, String(p.archer_notes || "").trim(), ev.scoring_type);
     completedEndsCount += stats.completedEnds;
-    if (stats.arrows > 0 || card.archer_notes) participantSummaries.push(card);
+    if (stats.arrows > 0 || card.archer_notes || card.target_pattern) participantSummaries.push(card);
   });
 
   const totalExpectedEnds = people.length * (ev.rounds || 1) * (ev.ends_per_round || 10);
@@ -458,7 +475,7 @@ export function buildPrivateSessionCard(ev, parts = [], endsByParticipant = {}, 
 }
 
 // A league event as a Private Hub card, or null when none of the hub's archers shot in it.
-export function buildSyncedLeagueCard(ev, parts = [], endsByParticipant = {}, { rosterBadges = new Map(), linkedArchers = [], notesMap = {}, now = new Date() } = {}) {
+export function buildSyncedLeagueCard(ev, parts = [], endsByParticipant = {}, { rosterBadges = new Map(), linkedArchers = [], notesMap = {}, targetPatternsMap = {}, now = new Date() } = {}) {
   if (isTestLeagueEventName(ev.name)) return null;
   const participantSummaries = [];
   let completedEndsCount = 0;
@@ -466,10 +483,12 @@ export function buildSyncedLeagueCard(ev, parts = [], endsByParticipant = {}, { 
   parts.forEach(p => {
     const canonicalName = normalizeLinkedArcherMatch(p.name, linkedArchers);
     if (!canonicalName) return;
-    const note = notesMap[`${ev.id}_${archerDirectory.key(canonicalName)}`] || "";
-    const person = { ...p, name: canonicalName, avatar_id: badgeFrom(rosterBadges, canonicalName, p.avatar_id) };
+    const noteKey = `${ev.id}_${archerDirectory.key(canonicalName)}`;
+    const note = notesMap[noteKey] || "";
+    const targetPattern = targetPatternsMap[noteKey] || p.target_pattern || null;
+    const person = { ...p, name: canonicalName, avatar_id: badgeFrom(rosterBadges, canonicalName, p.avatar_id), target_pattern: targetPattern };
     const { stats, card } = participantSummary(person, endsByParticipant[p.id] || [], ev.arrows_per_end, note, ev.scoring_type);
-    if (stats.arrows > 0 || note) {
+    if (stats.arrows > 0 || note || targetPattern) {
       activeCount++;
       completedEndsCount += stats.completedEnds;
       participantSummaries.push(card);
@@ -592,6 +611,7 @@ export function buildArcherAnalytics({ events = [], participants = [], endsByPar
 
     const effectiveNote = String(p.archer_notes || "").trim();
     archerSessionsMap[key].sessions.push({
+      participant_id: p.id,
       event_id: ev.id,
       event_name: ev.name,
       date: ev.date,
@@ -600,6 +620,7 @@ export function buildArcherAnalytics({ events = [], participants = [], endsByPar
       target_face: ev.target_face || "Multi-color face",
       notes: effectiveNote,
       archer_notes: effectiveNote,
+      target_pattern: p.target_pattern || null,
       scoring_type: ev.scoring_type,
       ends_per_round: ev.ends_per_round,
       arrows_per_end: ev.arrows_per_end,
