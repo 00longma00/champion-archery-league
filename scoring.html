@@ -641,6 +641,20 @@
           </div>
         </section>
 
+        <!-- Inline Target Reconstruction Card (Shown in Private Hub Mode) -->
+        <section id="leaderboard-target-patterns-section" class="hidden rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-crosshairs text-emerald-400"></i>
+              <span>Target Reconstruction &amp; Spread</span>
+            </h3>
+            <span class="text-[11px] text-slate-400">Full 1–10 target face</span>
+          </div>
+          <div id="leaderboard-target-patterns-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
         <!-- Bale-by-Bale Visual Matrix Card -->
         <section class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-3">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -1960,12 +1974,8 @@
       </div>
 
       <!-- Archer Target Pattern Box Inside Scorecard Modal (Shown in Private Hub Mode) -->
-      <div id="sc-modal-target-box" class="hidden rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-3 shrink-0">
-        <div id="sc-modal-target-preview" class="flex items-center gap-3 min-w-0 flex-1"></div>
-        <button type="button" id="btn-open-sc-target" onclick="openScorecardTargetModal()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
-          <i class="fa-solid fa-crosshairs"></i>
-          <span id="btn-open-sc-target-label">Add Target</span>
-        </button>
+      <div id="sc-modal-target-box" class="hidden rounded-xl bg-slate-950 border border-slate-800 p-3.5 shrink-0">
+        <div id="sc-modal-target-preview"></div>
       </div>
 
       <button type="button" onclick="closeArcherScorecard()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl text-xs border border-slate-700 transition shrink-0">
@@ -5632,6 +5642,8 @@
         }).join('');
       }
 
+      renderLeaderboardTargetPatterns();
+
       // Render Bale Matrix Overview
       const balesMap = {};
       for (const p of (activeEventData.participants || [])) {
@@ -9053,6 +9065,108 @@
       if (fixEl) fixEl.textContent = z.fix;
     }
 
+    // ---------- INLINE TARGET RECONSTRUCTION (SCORE PAGE + SCORECARD MODAL) ----------
+    function buildInlineTargetReconstructionHtml(pat, { title = 'Target Reconstruction', editOnclick = '', size = 185 } = {}) {
+      const st = computeTargetStats(pat);
+      const hvLabel = st.hvRatio > 1.15
+        ? `H–L ${st.hvRatio.toFixed(1)}× wider`
+        : st.hvRatio < 0.85
+          ? `L–R ${(1 / Math.max(0.05, st.hvRatio)).toFixed(1)}× wider`
+          : 'Balanced L–R / H–L';
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-white flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid fa-crosshairs text-emerald-400 shrink-0"></i>
+              <span class="truncate">${escapeHtml(title)}</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">${st.count} arr</span>
+            </div>
+            ${editOnclick ? `
+              <button type="button" onclick="${editOnclick}" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-bold px-2.5 py-1 rounded-lg text-[11px] transition shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Edit</span>
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-3.5 items-center">
+            <div class="flex justify-center">
+              ${buildTargetSvgMarkup(pat, { size, zoomed: false, pins: true, heat: true, center: true, clock: true })}
+            </div>
+            <div class="space-y-2.5 min-w-0 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <div class="text-[10px] text-slate-400">Group Center</div>
+                  <div class="text-xs font-black text-white tabular-nums">Ring ${escapeHtml(st.centerRing)} · ${escapeHtml(formatClock(st.centerClock))}</div>
+                  <div class="text-[10px] text-slate-400">${st.offset.toFixed(2)}r off X</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <div class="text-[10px] text-slate-400">Spread (1σ)</div>
+                  <div class="text-xs font-black text-emerald-400 tabular-nums">${st.radius.toFixed(2)} rings</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(hvLabel)}</div>
+                </div>
+              </div>
+              ${pat.summary ? `<p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(pat.summary)}</p>` : ''}
+              ${pat.coaching_note ? `<div class="text-[11px] text-slate-200"><span class="font-bold text-emerald-300">Coaching cue: </span>${escapeHtml(pat.coaching_note)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboardTargetPatterns() {
+      const section = document.getElementById('leaderboard-target-patterns-section');
+      const listEl = document.getElementById('leaderboard-target-patterns-list');
+      if (!section || !listEl) return;
+      if (appMode !== 'private' || !activeEventData || !activeEventData.event) {
+        section.classList.add('hidden');
+        return;
+      }
+      const ev = activeEventData.event;
+      const participants = activeEventData.participants || [];
+      if (participants.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      const safeEvId = escapeHtml(ev.id || '').replace(/'/g, "\\'");
+      const safeEvName = escapeHtml(ev.name || 'Session').replace(/'/g, "\\'");
+
+      listEl.innerHTML = participants.map(p => {
+        const pat = deserializeTargetPattern(p.target_pattern);
+        const safePid = escapeHtml(p.id || '').replace(/'/g, "\\'");
+        const safeName = escapeHtml(p.name || 'Archer').replace(/'/g, "\\'");
+        const editCall = `openTargetPatternModalForSession('${safeEvId}', '${safePid}', '${safeName}', '${safeEvName}')`;
+        if (pat) {
+          return `
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5">
+              ${buildInlineTargetReconstructionHtml(pat, {
+                title: participants.length > 1 ? `${p.name} · Target Reconstruction` : 'Target Reconstruction',
+                editOnclick: editCall,
+                size: 195
+              })}
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-xl bg-slate-950 border border-dashed border-slate-800 p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
+                <i class="fa-solid fa-crosshairs"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-200 truncate">${participants.length > 1 ? `${escapeHtml(p.name)} · ` : ''}No target pattern yet</div>
+                <div class="text-[11px] text-slate-400">Attach an AI target reconstruction to view spread &amp; form insights inline</div>
+              </div>
+            </div>
+            <button type="button" onclick="${editCall}" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
+              <i class="fa-solid fa-crosshairs"></i>
+              <span>Add Target</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
     // ---------- SCORECARD MODAL TARGET BOX ----------
     function renderScorecardModalTargetBox(participant) {
       const box = document.getElementById('sc-modal-target-box');
@@ -9063,33 +9177,32 @@
       }
       box.classList.remove('hidden');
       const previewEl = document.getElementById('sc-modal-target-preview');
-      const btnLabel = document.getElementById('btn-open-sc-target-label');
+      if (!previewEl) return;
       const pat = deserializeTargetPattern(participant.target_pattern);
       if (pat) {
-        const st = computeTargetStats(pat);
-        if (previewEl) {
-          previewEl.innerHTML = `
-            ${buildTargetSvgMarkup(pat, { size: 46, zoomed: false, pins: true, center: true })}
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white">Target Pattern Attached (${st.count} arrows)</div>
-              <div class="text-[11px] text-slate-400 truncate">Center: Ring ${st.centerRing} · ${formatClock(st.centerClock)} • Spread: ${st.radius.toFixed(2)}r</div>
-            </div>
-          `;
-        }
-        if (btnLabel) btnLabel.textContent = 'View / Edit';
+        previewEl.innerHTML = buildInlineTargetReconstructionHtml(pat, {
+          title: 'Target Reconstruction',
+          editOnclick: 'openScorecardTargetModal()',
+          size: 175
+        });
       } else {
-        if (previewEl) {
-          previewEl.innerHTML = `
-            <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
+        previewEl.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
+                <i class="fa-solid fa-crosshairs"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-200">Target Spread &amp; Pattern</div>
+                <div class="text-[11px] text-slate-400">Attach an AI target reconstruction for this session</div>
+              </div>
+            </div>
+            <button type="button" id="btn-open-sc-target" onclick="openScorecardTargetModal()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold px-3 py-1.5 rounded-lg text-xs transition shrink-0 flex items-center gap-1.5">
               <i class="fa-solid fa-crosshairs"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-200">Target Spread &amp; Pattern</div>
-              <div class="text-[11px] text-slate-400">Attach an AI target reconstruction for this session</div>
-            </div>
-          `;
-        }
-        if (btnLabel) btnLabel.textContent = 'Add Target';
+              <span>Add Target</span>
+            </button>
+          </div>
+        `;
       }
     }
 
@@ -9109,7 +9222,11 @@
 
     function openTargetPatternModalForSession(eventId, participantId, archerName, eventName) {
       let existingPattern = null;
-      if (analyticsRawData && analyticsRawData.archers) {
+      if (activeEventData && activeEventData.event && activeEventData.event.id === eventId) {
+        const activeP = (activeEventData.participants || []).find(a => a.id === participantId);
+        if (activeP && activeP.target_pattern) existingPattern = activeP.target_pattern;
+      }
+      if (!existingPattern && analyticsRawData && analyticsRawData.archers) {
         const archerKey = selectedAnalyticsArcher || 'long';
         const archerData = analyticsRawData.archers[archerKey];
         const found = (archerData?.sessions || []).find(s => s.event_id === eventId);
@@ -9120,7 +9237,7 @@
         participantId,
         archerName,
         eventName,
-        source: 'analytics',
+        source: (activeEventData && activeEventData.event && activeEventData.event.id === eventId) ? 'scorecard' : 'analytics',
         existingPattern
       });
     }
