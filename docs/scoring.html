@@ -652,7 +652,7 @@
               <i class="fa-solid fa-crosshairs text-emerald-400"></i>
               <span>Target Reconstruction &amp; Spread</span>
             </h3>
-            <span class="text-[11px] text-slate-400">Full 1–10 target face</span>
+            <span class="text-[11px] text-slate-400">Rings 5–10</span>
           </div>
           <div id="leaderboard-target-patterns-list" class="space-y-3">
             <!-- Populated by JS -->
@@ -2010,7 +2010,7 @@
                 <div class="text-[10px] text-slate-400">Drag any black pin to nudge an arrow if needed</div>
               </div>
               <button type="button" id="tp-zoom-btn" onclick="toggleTargetPatternModalZoom()" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:border-emerald-500/50 transition">
-                Full: 1–10
+                Zoom: 5–10
               </button>
             </div>
 
@@ -2219,7 +2219,7 @@
       isNfaaFace,
       filterRecentTargetSessions,
       analyzeTargetTrend
-    } from './target-pattern.js?v=20261208e';
+    } from './target-pattern.js?v=20261208f';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -3245,7 +3245,7 @@
                   <div onclick="event.stopPropagation()" class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
                     <div onclick="toggleJournalTargetExpand('${safeKey}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
                       <div class="shrink-0 rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">
-                        ${buildTargetSvgMarkup(pat, { size: 42, zoomed: false, pins: true, center: true })}
+                        ${buildTargetSvgMarkup(pat, { size: 42, zoomed: true, pins: true, center: true })}
                       </div>
                       <div class="min-w-0">
                         <div class="text-[11px] font-bold text-emerald-300 truncate">Center: ${formatClock(tStats.centerClock)} (${tStats.offset.toFixed(1)}r off X)</div>
@@ -7332,7 +7332,7 @@
     }
 
     let expandedJournalTargetKey = null;
-    let journalReconZoom = false;
+    let journalReconZoom = true;
     let journalReconLayers = { pins: true, heat: true, center: true };
 
     function toggleJournalTargetExpand(sessionKey) {
@@ -8238,7 +8238,7 @@
 
     let tpModalContext = null; // { eventId, participantId, archerName, eventName, source: 'scorecard' | 'analytics', existingPattern }
     let tpModalDraft = null;
-    let tpModalZoomed = false;
+    let tpModalZoomed = true;
     let tpModalDraggingIdx = null;
 
     const TARGET_OVERLAY_PALETTE = ['#6366f1', '#f59e0b', '#0ea5e9', '#ec4899', '#10b981', '#a855f7'];
@@ -8503,7 +8503,7 @@
       // Build target SVG (full 1-10 rings)
       const cx = 150, cy = 150, outerPx = 132;
       const faceType = isSingleDay ? (sessionStats[0].pattern.face_type || 'USAA_SINGLE') : 'USAA_SINGLE';
-      const maxR = isNfaaFace(faceType) ? 5.0 : 10.0;
+      const maxR = isNfaaFace(faceType) ? 5.0 : 6.0;
       const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType);
       let body = ringsMarkup;
 
@@ -8759,7 +8759,7 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-3.5 items-center">
             <div class="flex justify-center">
-              ${buildTargetSvgMarkup(pat, { size, zoomed: false, pins: true, heat: true, center: true, clock: true })}
+              ${buildTargetSvgMarkup(pat, { size, zoomed: true, pins: true, heat: true, center: true, clock: true })}
             </div>
             <div class="space-y-2.5 min-w-0 text-xs">
               <div class="grid grid-cols-2 gap-2">
@@ -8920,7 +8920,7 @@
 
     function openTargetPatternModal(ctx) {
       tpModalContext = ctx;
-      tpModalZoomed = false;
+      tpModalZoomed = true;
       tpModalDraggingIdx = null;
       const existing = deserializeTargetPattern(ctx.existingPattern);
       tpModalDraft = existing ? JSON.parse(JSON.stringify(existing)) : null;
@@ -8934,7 +8934,7 @@
       const statusEl = document.getElementById('tp-json-status');
       const removeBtn = document.getElementById('btn-remove-tp');
       const zoomBtn = document.getElementById('tp-zoom-btn');
-      if (zoomBtn) zoomBtn.textContent = 'Full: 1–10';
+      if (zoomBtn) zoomBtn.textContent = 'Zoom: 5–10';
 
       if (tpModalDraft) {
         if (inputEl) inputEl.value = JSON.stringify(tpModalDraft, null, 2);

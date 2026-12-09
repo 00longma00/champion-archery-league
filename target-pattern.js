@@ -611,7 +611,7 @@ export function getDiagnosticZone(visualIdx, hand = "RH") {
 // PURE SVG RENDERING HELPERS (USED FOR THUMBNAILS, RECONSTRUCTION, OVERLAYS)
 // ============================================================================
 
-export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 10.0, faceType = "USAA_SINGLE") {
+export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, faceType = "USAA_SINGLE") {
   const nfaa = isNfaaFace(faceType);
   const effMax = nfaa ? Math.min(5.0, maxRingRadius) : maxRingRadius;
   const pxPerRing = outerPx / effMax;
@@ -653,7 +653,7 @@ export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 10.0, fa
 export function buildTargetSvgMarkup(pattern, options = {}) {
   const pat = deserializeTargetPattern(pattern);
   const size = options.size || 220;
-  const zoomed = Boolean(options.zoomed);
+  const zoomed = options.zoomed !== false;
   const showPins = options.pins !== false;
   const showHeat = Boolean(options.heat);
   const showCenter = options.center !== false;
