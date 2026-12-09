@@ -1011,7 +1011,7 @@
           <div id="analytics-target-empty" class="hidden rounded-xl bg-slate-950 border border-dashed border-slate-700 p-5 text-center space-y-2.5">
             <div id="analytics-target-empty-title" class="text-sm font-bold text-slate-200">No target patterns saved in the last 14 days</div>
             <p id="analytics-target-empty-desc" class="text-xs text-slate-400 max-w-md mx-auto">
-              Click <strong class="text-emerald-300">+ Target</strong> on any session in Session History below (or open a session scorecard) to paste an AI target analysis and unlock form &amp; equipment diagnostics.
+              Click <strong class="text-emerald-300">+ Add Target</strong> on any session in the <strong class="text-white">Sessions</strong> tab (or open a session scorecard) to paste an AI target analysis and unlock form &amp; equipment diagnostics.
             </p>
             <div id="analytics-target-empty-actions" class="hidden pt-1">
               <button type="button" id="btn-inspect-latest-target" onclick="inspectLatestSavedTarget()" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
@@ -1145,32 +1145,6 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <!-- Detailed Session-by-Session Progression Log & Notes Table -->
-      <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
-            <i class="fa-solid fa-book-open text-amber-400"></i>
-            <span>Session History</span>
-          </h3>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="analytics-journal-page-size" onchange="setAnalyticsJournalPageSize(this.value)" class="bg-slate-950 border border-slate-700 text-slate-300 text-[11px] font-bold rounded-lg px-2 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer">
-              <option value="10" selected>10 / page</option>
-              <option value="20">20 / page</option>
-              <option value="50">50 / page</option>
-              <option value="all">Show All</option>
-            </select>
-            <button onclick="exportAllPrivateSessionsCSV()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-file-csv"></i>
-              <span>Export CSV</span>
-            </button>
-          </div>
-        </div>
-        <div id="analytics-session-journal" class="space-y-2.5">
-          <!-- Populated by JS -->
-        </div>
-        <div id="analytics-journal-pagination" class="pt-1"></div>
       </section>
     </div>
 
@@ -3185,19 +3159,6 @@
       renderEventsHub();
     }
 
-    function setAnalyticsJournalPage(page) {
-      analyticsJournalPage = Math.max(1, parseInt(page, 10) || 1);
-      renderAnalyticsSessionJournal();
-      const journalEl = document.getElementById('analytics-session-journal');
-      if (journalEl) journalEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function setAnalyticsJournalPageSize(val) {
-      analyticsJournalPageSize = val === 'all' ? 'all' : (parseInt(val, 10) || 10);
-      analyticsJournalPage = 1;
-      renderAnalyticsSessionJournal();
-    }
-
     function renderEventsHub() {
       const events = hubData.events || [];
       const yesCount = (hubData.rsvpImport && hubData.rsvpImport.yesArchers) ? hubData.rsvpImport.yesArchers.length : 0;
@@ -3254,27 +3215,111 @@
         }
 
         const summariesHtml = (appMode === 'private' && ev.participant_summaries && ev.participant_summaries.length > 0) ? `
-          <div class="space-y-1.5 pt-1.5">
+          <div class="space-y-2 pt-2">
             ${ev.participant_summaries.map(ps => {
               const sdMeta = getStdDevTierMeta(ps.std_dev, ev.scoring_type);
               const sdPart = sdMeta.hasValue
                 ? ` • <span class="${sdMeta.textClass}" title="Session Std Dev (${sdMeta.label})">${sdMeta.formatted}</span>`
                 : '';
+              const pat = deserializeTargetPattern(ps.target_pattern);
+              const tStats = pat ? computeTargetStats(pat) : null;
+              const sKey = `${ev.id}::${ps.id || ps.name}`;
+              const isExpanded = pat && expandedJournalTargetKey === sKey;
+              const safeEvId = escapeHtml(ev.id || '').replace(/'/g, "\\'");
+              const safePartId = escapeHtml(ps.id || '').replace(/'/g, "\\'");
+              const safeName = escapeHtml(ps.name || 'Archer').replace(/'/g, "\\'");
+              const safeEvName = escapeHtml(ev.name || 'Session').replace(/'/g, "\\'");
+              const safeKey = escapeHtml(sKey).replace(/'/g, "\\'");
+
+              const btnCls = (on) => on
+                ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white';
+
+              const targetStripHtml = pat
+                ? `
+                  <div onclick="event.stopPropagation()" class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
+                    <div onclick="toggleJournalTargetExpand('${safeKey}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                      <div class="shrink-0 rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">
+                        ${buildTargetSvgMarkup(pat, { size: 42, zoomed: false, pins: true, center: true })}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-bold text-emerald-300 truncate">Center: ${formatClock(tStats.centerClock)} (${tStats.offset.toFixed(1)}r off X)</div>
+                        <div class="text-[11px] text-slate-400">Spread: <strong class="text-slate-200">${tStats.radius.toFixed(2)}r</strong> · ${tStats.count} arr</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="toggleJournalTargetExpand('${safeKey}')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition whitespace-nowrap">
+                        ${isExpanded ? 'Hide' : 'View'}
+                      </button>
+                      <button type="button" onclick="openTargetPatternModalForSession('${safeEvId}', '${safePartId}', '${safeName}', '${safeEvName}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition whitespace-nowrap">
+                        Edit
+                      </button>
+                    </div>
+                  </div>
+                `
+                : `
+                  <div class="mt-2" onclick="event.stopPropagation()">
+                    <button type="button" onclick="openTargetPatternModalForSession('${safeEvId}', '${safePartId}', '${safeName}', '${safeEvName}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 transition">
+                      🎯 + Add Target
+                    </button>
+                  </div>
+                `;
+
+              const expandedHtml = isExpanded
+                ? `
+                  <div onclick="event.stopPropagation()" class="mt-2.5 pt-2.5 border-t border-slate-800 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-3.5 items-center">
+                    <div class="flex flex-col items-center gap-2">
+                      ${buildTargetSvgMarkup(pat, {
+                        size: 210,
+                        zoomed: journalReconZoom,
+                        pins: journalReconLayers.pins,
+                        heat: journalReconLayers.heat,
+                        center: journalReconLayers.center,
+                        clock: true
+                      })}
+                      <div class="flex flex-wrap justify-center gap-1.5">
+                        <button type="button" onclick="toggleJournalReconLayer('pins')" class="${btnCls(journalReconLayers.pins)}">Pins</button>
+                        <button type="button" onclick="toggleJournalReconLayer('heat')" class="${btnCls(journalReconLayers.heat)}">Heatmap</button>
+                        <button type="button" onclick="toggleJournalReconLayer('center')" class="${btnCls(journalReconLayers.center)}">Center &amp; Spread</button>
+                        <button type="button" onclick="toggleJournalReconZoom()" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-200 border border-slate-700">${journalReconZoom ? '5–10' : '1–10'}</button>
+                      </div>
+                    </div>
+                    <div class="space-y-2 text-xs min-w-0">
+                      <div class="font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+                        <span>Target Reconstruction &amp; AI Insight</span>
+                      </div>
+                      ${pat.summary ? `<p class="text-slate-300 leading-relaxed">${escapeHtml(pat.summary)}</p>` : '<p class="text-slate-500 italic">No AI summary saved for this target.</p>'}
+                      ${pat.coaching_note ? `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="font-bold text-emerald-300">Coaching cue: </span><span class="text-slate-200">${escapeHtml(pat.coaching_note)}</span></div>` : ''}
+                      <div class="flex flex-wrap gap-3 text-[11px] text-slate-400 pt-0.5">
+                        <span>Off-center: <strong class="text-white font-mono">${tStats.offset.toFixed(2)}r</strong></span>
+                        <span>L–R scatter: <strong class="text-sky-300 font-mono">${tStats.sx.toFixed(2)}r</strong></span>
+                        <span>H–L scatter: <strong class="text-amber-300 font-mono">${tStats.sy.toFixed(2)}r</strong></span>
+                      </div>
+                    </div>
+                  </div>
+                `
+                : '';
+
               return `
-              <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 bg-slate-950 border border-slate-800 px-2.5 py-1.5 rounded-xl min-w-0">
-                <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                  ${renderArcherAvatarCircle(ps.name, ps.avatar_id, 'w-5 h-5')}
-                  <span class="text-xs font-extrabold text-white">${escapeHtml(ps.name)}:</span>
-                  ${ps.arrows > 0 ? `
-                    <span class="text-xs text-emerald-400 font-black">${ps.score}</span>
-                    <span class="text-amber-300 font-mono text-[10px] font-bold">(${ps.avg}/shot • ${ps.tens}×10+${sdPart})</span>
-                  ` : `<span class="text-[10px] text-slate-400 italic">No arrows</span>`}
+              <div class="bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl min-w-0">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                    ${renderArcherAvatarCircle(ps.name, ps.avatar_id, 'w-5 h-5')}
+                    <span class="text-xs font-extrabold text-white">${escapeHtml(ps.name)}:</span>
+                    ${ps.arrows > 0 ? `
+                      <span class="text-xs text-emerald-400 font-black">${ps.score}</span>
+                      <span class="text-amber-300 font-mono text-[10px] font-bold">(${ps.avg}/shot • ${ps.tens}×10+${sdPart})</span>
+                    ` : `<span class="text-[10px] text-slate-400 italic">No arrows</span>`}
+                  </div>
                 </div>
                 ${ps.archer_notes ? `
-                  <div class="text-[11px] text-slate-300 sm:border-l sm:border-slate-700 sm:pl-2.5 italic truncate">
+                  <div class="text-[11px] text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1.5 italic leading-snug">
                     📝 "${escapeHtml(ps.archer_notes)}"
                   </div>
                 ` : ''}
+                ${targetStripHtml}
+                ${expandedHtml}
               </div>
             `;
             }).join('')}
@@ -3282,31 +3327,33 @@
         ` : '';
 
         return `
-          <div onclick="openEventWorkspace('${ev.id}')" class="cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-3.5 sm:p-4 shadow-lg transition flex items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0 flex-1">
-              <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(ev.name)}</div>
-              <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
-                <span class="text-[11px] font-mono bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700">${escapeHtml(ev.date)}</span>
-                ${statusPill}
-                ${ev.is_league_synced ? `<span class="text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full"><i class="fa-solid fa-link mr-1"></i>League</span>` : ''}
-                <span class="text-[11px] text-slate-400">${fmt.shortLabel} • ${ev.ends_per_round}×${ev.arrows_per_end}</span>
-                ${appMode === 'private'
-                  ? (() => {
-                      const cat = normalizeSessionCategory(ev);
-                      if (cat === 'Competition') return `<span class="text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full">🏅 Competition</span>`;
-                      if (cat === 'League') return `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">🏆 League</span>`;
-                      return `<span class="text-[11px] text-sky-400 font-semibold">• Practice</span>`;
-                    })()
-                  : `<span class="text-[11px] text-emerald-400 font-semibold">• ${ev.participant_count} Archers</span>`}
+          <div onclick="openEventWorkspace('${ev.id}')" class="cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-3.5 sm:p-4 shadow-lg transition space-y-2">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(ev.name)}</div>
+                <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                  <span class="text-[11px] font-mono bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700 whitespace-nowrap">${escapeHtml(ev.date)}</span>
+                  ${statusPill}
+                  ${ev.is_league_synced ? `<span class="text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full whitespace-nowrap"><i class="fa-solid fa-link mr-1"></i>League</span>` : ''}
+                  <span class="text-[11px] text-slate-400">${fmt.shortLabel} • ${ev.ends_per_round}×${ev.arrows_per_end}</span>
+                  ${appMode === 'private'
+                    ? (() => {
+                        const cat = normalizeSessionCategory(ev);
+                        if (cat === 'Competition') return `<span class="text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">🏅 Competition</span>`;
+                        if (cat === 'League') return `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">🏆 League</span>`;
+                        return `<span class="text-[11px] text-sky-400 font-semibold whitespace-nowrap">• Practice</span>`;
+                      })()
+                    : `<span class="text-[11px] text-emerald-400 font-semibold whitespace-nowrap">• ${ev.participant_count} Archers</span>`}
+                </div>
               </div>
-              ${summariesHtml}
+              <div class="flex items-center shrink-0">
+                <span class="text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                  <span class="hidden sm:inline">${isDoneOrLocked ? 'Scorecard' : 'Open'}</span>
+                  <i class="fa-solid ${isDoneOrLocked ? 'fa-trophy' : 'fa-chevron-right'}"></i>
+                </span>
+              </div>
             </div>
-            <div class="flex items-center shrink-0">
-              <span class="text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                <span class="hidden sm:inline">${isDoneOrLocked ? 'Scorecard' : 'Open'}</span>
-                <i class="fa-solid ${isDoneOrLocked ? 'fa-trophy' : 'fa-chevron-right'}"></i>
-              </span>
-            </div>
+            ${summariesHtml}
           </div>
         `;
       }).join('');
@@ -7277,7 +7324,6 @@
       renderChart4RingDist(primary);
 
       renderAnalyticsTargetPatternSection(computeFilteredArcherStats(rawTarget, 'ALL'));
-      renderAnalyticsSessionJournal(primary);
     }
 
     let expandedJournalTargetKey = null;
@@ -7286,182 +7332,17 @@
 
     function toggleJournalTargetExpand(sessionKey) {
       expandedJournalTargetKey = expandedJournalTargetKey === sessionKey ? null : sessionKey;
-      renderAnalyticsSessionJournal();
+      renderEventsHub();
     }
 
     function toggleJournalReconLayer(layer) {
       journalReconLayers[layer] = !journalReconLayers[layer];
-      renderAnalyticsSessionJournal();
+      renderEventsHub();
     }
 
     function toggleJournalReconZoom() {
       journalReconZoom = !journalReconZoom;
-      renderAnalyticsSessionJournal();
-    }
-
-    function renderAnalyticsSessionJournal(primaryArg = null) {
-      let primary = primaryArg;
-      if (!primary) {
-        if (!analyticsRawData || !analyticsRawData.archers) return;
-        const archerKey = selectedAnalyticsArcher || 'long';
-        const rawTarget = analyticsRawData.archers[archerKey] || {
-          name: archerKey.charAt(0).toUpperCase() + archerKey.slice(1),
-          avatar_id: NAME_TO_DEFAULT_AVATAR[archerKey] || null,
-          bow_category: 'BAREBOW',
-          sessions: []
-        };
-        primary = computeFilteredArcherStats(rawTarget);
-      }
-
-      const journalEl = document.getElementById('analytics-session-journal');
-      const journalPagEl = document.getElementById('analytics-journal-pagination');
-      const journalSessions = [...primary.sessions].reverse();
-      if (journalSessions.length === 0) {
-        if (journalPagEl) journalPagEl.innerHTML = '';
-        journalEl.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">No sessions recorded in this window for ${escapeHtml(primary.name)}.</div>`;
-      } else {
-        let pagedSessions = journalSessions;
-        if (analyticsJournalPageSize !== 'all') {
-          const totalPages = Math.max(1, Math.ceil(journalSessions.length / analyticsJournalPageSize));
-          if (analyticsJournalPage > totalPages) analyticsJournalPage = totalPages;
-          if (analyticsJournalPage < 1) analyticsJournalPage = 1;
-          const startIdx = (analyticsJournalPage - 1) * analyticsJournalPageSize;
-          pagedSessions = journalSessions.slice(startIdx, startIdx + analyticsJournalPageSize);
-        }
-        if (journalPagEl) {
-          journalPagEl.innerHTML = buildPaginationControlsHtml(
-            analyticsJournalPage,
-            journalSessions.length,
-            analyticsJournalPageSize,
-            'setAnalyticsJournalPage'
-          );
-        }
-
-        journalEl.innerHTML = pagedSessions.map(s => {
-          const cat = normalizeSessionCategory(s);
-          const catBadge = cat === 'Competition'
-            ? `<span class="text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full">🏅 Competition</span>`
-            : cat === 'League'
-              ? `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">🏆 League</span>`
-              : `<span class="text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">🎯 Practice</span>`;
-
-          const pat = deserializeTargetPattern(s.target_pattern);
-          const tStats = pat ? computeTargetStats(pat) : null;
-          const sKey = `${s.event_id}::${s.participant_id || primary.name}`;
-          const isExpanded = pat && expandedJournalTargetKey === sKey;
-          const safeEvId = escapeHtml(s.event_id).replace(/'/g, "\\'");
-          const safePartId = escapeHtml(s.participant_id || '').replace(/'/g, "\\'");
-          const safeName = escapeHtml(primary.name || '').replace(/'/g, "\\'");
-          const safeEvName = escapeHtml(s.event_name || '').replace(/'/g, "\\'");
-          const safeKey = escapeHtml(sKey).replace(/'/g, "\\'");
-
-          const targetStripHtml = pat
-            ? `
-              <div onclick="event.stopPropagation()" class="mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
-                <div onclick="toggleJournalTargetExpand('${safeKey}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-                  <div class="shrink-0 rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">
-                    ${buildTargetSvgMarkup(pat, { size: 44, zoomed: false, pins: true, center: true })}
-                  </div>
-                  <div class="min-w-0">
-                    <div class="text-[11px] font-bold text-emerald-300 truncate">Center: ${formatClock(tStats.centerClock)} (${tStats.offset.toFixed(1)}r off X)</div>
-                    <div class="text-[11px] text-slate-400">Spread: <strong class="text-slate-200">${tStats.radius.toFixed(2)}r</strong> · ${tStats.count} arr</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="toggleJournalTargetExpand('${safeKey}')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition whitespace-nowrap">
-                    ${isExpanded ? 'Hide' : 'View'}
-                  </button>
-                  <button type="button" onclick="openTargetPatternModalForSession('${safeEvId}', '${safePartId}', '${safeName}', '${safeEvName}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition whitespace-nowrap">
-                    Edit
-                  </button>
-                </div>
-              </div>
-            `
-            : `
-              <div class="mt-2" onclick="event.stopPropagation()">
-                <button type="button" onclick="openTargetPatternModalForSession('${safeEvId}', '${safePartId}', '${safeName}', '${safeEvName}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 transition">
-                  🎯 + Add Target
-                </button>
-              </div>
-            `;
-
-          const btnCls = (on) => on
-            ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-            : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white';
-
-          const expandedHtml = isExpanded
-            ? `
-              <div onclick="event.stopPropagation()" class="mt-3 pt-3 border-t border-slate-800 grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center">
-                <div class="flex flex-col items-center gap-2">
-                  ${buildTargetSvgMarkup(pat, {
-                    size: 216,
-                    zoomed: journalReconZoom,
-                    pins: journalReconLayers.pins,
-                    heat: journalReconLayers.heat,
-                    center: journalReconLayers.center,
-                    clock: true
-                  })}
-                  <div class="flex flex-wrap justify-center gap-1.5">
-                    <button type="button" onclick="toggleJournalReconLayer('pins')" class="${btnCls(journalReconLayers.pins)}">Pins</button>
-                    <button type="button" onclick="toggleJournalReconLayer('heat')" class="${btnCls(journalReconLayers.heat)}">Heatmap</button>
-                    <button type="button" onclick="toggleJournalReconLayer('center')" class="${btnCls(journalReconLayers.center)}">Center &amp; Spread</button>
-                    <button type="button" onclick="toggleJournalReconZoom()" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-200 border border-slate-700">${journalReconZoom ? '5–10' : '1–10'}</button>
-                  </div>
-                </div>
-                <div class="space-y-2 text-xs">
-                  <div class="font-bold text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
-                    <span>Target Reconstruction &amp; AI Insight</span>
-                  </div>
-                  ${pat.summary ? `<p class="text-slate-300 leading-relaxed">${escapeHtml(pat.summary)}</p>` : '<p class="text-slate-500 italic">No AI summary saved for this target.</p>'}
-                  ${pat.coaching_note ? `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><span class="font-bold text-emerald-300">Coaching cue: </span><span class="text-slate-200">${escapeHtml(pat.coaching_note)}</span></div>` : ''}
-                  <div class="flex flex-wrap gap-3 text-[11px] text-slate-400 pt-1">
-                    <span>Off-center: <strong class="text-white font-mono">${tStats.offset.toFixed(2)} rings</strong></span>
-                    <span>Left–Right scatter: <strong class="text-sky-300 font-mono">${tStats.sx.toFixed(2)}r</strong></span>
-                    <span>High–Low scatter: <strong class="text-amber-300 font-mono">${tStats.sy.toFixed(2)}r</strong></span>
-                  </div>
-                </div>
-              </div>
-            `
-            : '';
-
-          return `
-          <div onclick="openEventWorkspace('${s.event_id}')" class="cursor-pointer rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 p-3.5 transition space-y-2">
-            <!-- Row 1: Title + Date/Category on left, Score + Avg on right -->
-            <div class="flex items-start justify-between gap-2.5">
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(s.event_name)}</div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[11px] font-mono font-bold bg-slate-800 text-amber-300 px-2 py-0.5 rounded border border-slate-700 whitespace-nowrap">${escapeHtml(s.date)}</span>
-                  ${catBadge}
-                </div>
-              </div>
-              <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-right">
-                <div>
-                  <div class="text-[9px] font-bold uppercase text-slate-400">Score</div>
-                  <div class="text-sm sm:text-base font-black text-emerald-400 whitespace-nowrap">${s.total_score}<span class="text-[10px] text-slate-400">/${s.max_possible}</span></div>
-                </div>
-                <div class="bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800">
-                  <div class="text-[9px] font-bold uppercase text-slate-400">Avg</div>
-                  <div class="text-sm sm:text-base font-black text-amber-400">${s.avg_per_arrow.toFixed(2)}</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 2: Full-width compact stats + note -->
-            <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
-              <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">${s.golds_10s}×10+ (${s.x_count}X)</span>
-              <span>${s.arrows_shot} Arr • Gold: <strong class="text-slate-200">${s.gold_pct}%</strong> • Spread: <strong class="text-slate-200">±${s.arrow_std_dev}</strong></span>
-            </div>
-            ${s.notes ? `<div class="text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 leading-snug">📝 <em>"${escapeHtml(s.notes)}"</em></div>` : ''}
-
-            <!-- Row 3: Full-width Target Strip + Expandable Reconstruction -->
-            ${targetStripHtml}
-            ${expandedHtml}
-          </div>
-        `;
-        }).join('');
-      }
+      renderEventsHub();
     }
 
     function renderChart1AvgTrend(target) {
@@ -8230,8 +8111,6 @@
       saveImportedScorecardSession,
       setHubPage,
       setHubPageSize,
-      setAnalyticsJournalPage,
-      setAnalyticsJournalPageSize,
       enterPrivateHubMode,
       switchToPublicLeagueMode,
       logoutPrivateHub,
@@ -8519,7 +8398,7 @@
         } else {
           if (emptyTitle) emptyTitle.textContent = 'No target patterns saved yet';
           if (emptyDesc) {
-            emptyDesc.innerHTML = 'Click <strong class="text-emerald-300">+ Target</strong> on any session in Session History below (or open a session scorecard) to paste an AI target analysis and unlock form &amp; equipment diagnostics.';
+            emptyDesc.innerHTML = 'Click <strong class="text-emerald-300">+ Add Target</strong> on any session in the <strong class="text-white">Sessions</strong> tab (or open a session scorecard) to paste an AI target analysis and unlock form &amp; equipment diagnostics.';
           }
           if (emptyActions) emptyActions.classList.add('hidden');
         }
@@ -9011,6 +8890,13 @@
         const activeP = (activeEventData.participants || []).find(a => a.id === participantId);
         if (activeP && activeP.target_pattern) existingPattern = activeP.target_pattern;
       }
+      if (!existingPattern && hubData && Array.isArray(hubData.events)) {
+        const hubEv = hubData.events.find(e => e.id === eventId);
+        const hubP = (hubEv && Array.isArray(hubEv.participant_summaries))
+          ? hubEv.participant_summaries.find(ps => (participantId && ps.id === participantId) || sameArcher(ps.name, archerName))
+          : null;
+        if (hubP && hubP.target_pattern) existingPattern = hubP.target_pattern;
+      }
       if (!existingPattern && analyticsRawData && analyticsRawData.archers) {
         const archerKey = selectedAnalyticsArcher || 'long';
         const archerData = analyticsRawData.archers[archerKey];
@@ -9022,7 +8908,7 @@
         participantId,
         archerName,
         eventName,
-        source: (activeEventData && activeEventData.event && activeEventData.event.id === eventId) ? 'scorecard' : 'analytics',
+        source: (activeEventData && activeEventData.event && activeEventData.event.id === eventId) ? 'scorecard' : 'hub',
         existingPattern
       });
     }
@@ -9249,6 +9135,17 @@
             const updatedP = (activeEventData.participants || []).find(a => a.id === tpModalContext.participantId);
             if (updatedP && window.currentScorecardParticipantId === updatedP.id) {
               renderScorecardModalTargetBox(updatedP);
+            }
+          }
+          if (hubData && Array.isArray(hubData.events)) {
+            const hubEv = hubData.events.find(e => e.id === tpModalContext.eventId);
+            if (hubEv && Array.isArray(hubEv.participant_summaries)) {
+              hubEv.participant_summaries.forEach(ps => {
+                if ((tpModalContext.participantId && ps.id === tpModalContext.participantId) || sameArcher(ps.name, tpModalContext.archerName)) {
+                  ps.target_pattern = serializedPattern;
+                }
+              });
+              renderEventsHub();
             }
           }
           if (analyticsRawData && analyticsRawData.archers) {
