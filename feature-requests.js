@@ -33,7 +33,11 @@ export function validateFeatureRequestInput({ message, category, author }) {
   };
 }
 
-const STATUS_RANK = { planned: 0, open: 1, done: 2 };
+export function isShippedStatus(status) {
+  return status === 'shipped' || status === 'done';
+}
+
+const STATUS_RANK = { planned: 0, open: 1, shipped: 2, done: 2 };
 
 export function sortFeatureRequests(items) {
   if (!Array.isArray(items)) return [];
@@ -157,7 +161,18 @@ function ensureModal() {
             <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">League Idea Board</span>
             <span id="frm-count" class="text-[11px] font-mono text-slate-400"></span>
           </div>
-          <span class="text-[11px] text-slate-500">Tap 👍 to vote</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-500">Tap 👍 to vote</span>
+            <button type="button" id="frm-manage-btn"
+              class="hidden text-[11px] font-bold px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-400 hover:text-emerald-700 transition cursor-pointer">
+              Manage
+            </button>
+          </div>
+        </div>
+
+        <div id="frm-undo-bar" class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-emerald-800">
+          <span id="frm-undo-text" class="font-semibold truncate">Marked as shipped.</span>
+          <button type="button" id="frm-undo-btn" class="font-extrabold underline hover:text-emerald-950 cursor-pointer shrink-0">Undo</button>
         </div>
 
         <div id="frm-filters" class="flex flex-wrap gap-1"></div>
@@ -191,6 +206,7 @@ export function initFeatureRequests({
   fetchIdeaCount,
   submitRequest,
   voteRequest,
+  updateStatus,
   getDefaultAuthor
 }) {
   const triggerBtn = document.getElementById(buttonId);
@@ -201,7 +217,10 @@ export function initFeatureRequests({
   let activeFilter = 'All';
   let isLoading = false;
   let isSubmitting = false;
+  let manageMode = false;
+  let lastShipped = null;
   const votingInFlight = new Set();
+  const statusInFlight = new Set();
   const votedIds = loadVotedIds();
 
   function updateBannerState(count) {
@@ -301,13 +320,21 @@ export function initFeatureRequests({
         : (STATUS_BADGE_HTML[item.status] || '');
       const authorText = item.author ? escapeHtml(item.author) : 'Anonymous';
       const relTime = formatShortRelativeTime(item.created_at);
-      const isDone = item.status === 'done';
+      const isDone = isShippedStatus(item.status);
       const voteBtnCls = voted
         ? 'bg-amber-500/20 border-amber-500 text-amber-800 font-extrabold'
         : 'bg-white border-slate-200 text-slate-700 hover:border-amber-400 font-bold';
+      const shipBtnHtml = manageMode && typeof updateStatus === 'function'
+        ? `<button type="button" data-frm-ship="${escapeHtml(item.id)}"
+            title="Mark as shipped (hides from list)"
+            class="shrink-0 px-2 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold transition cursor-pointer flex items-center gap-1">
+            <span>✓</span>
+            <span>Shipped</span>
+          </button>`
+        : '';
 
       return `
-        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 flex items-start justify-between gap-3 ${isDone ? 'opacity-75' : ''}">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 flex items-start justify-between gap-2.5 ${isDone ? 'opacity-75' : ''}">
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${catStyle}">${escapeHtml(item.category)}</span>
@@ -316,15 +343,47 @@ export function initFeatureRequests({
             </div>
             <p class="text-xs text-slate-800 leading-relaxed break-words">${escapeHtml(item.message)}</p>
           </div>
-          <button type="button" data-frm-vote="${escapeHtml(item.id)}"
-            aria-label="${voted ? 'Remove vote' : 'Upvote idea'}"
-            class="shrink-0 px-2.5 py-1.5 rounded-lg border text-xs transition cursor-pointer flex items-center gap-1 tabular-nums ${voteBtnCls}">
-            <span>👍</span>
-            <span>${Math.max(0, Number(item.votes || 0))}</span>
-          </button>
+          <div class="shrink-0 flex items-center gap-1.5">
+            ${shipBtnHtml}
+            <button type="button" data-frm-vote="${escapeHtml(item.id)}"
+              aria-label="${voted ? 'Remove vote' : 'Upvote idea'}"
+              class="px-2.5 py-1.5 rounded-lg border text-xs transition cursor-pointer flex items-center gap-1 tabular-nums ${voteBtnCls}">
+              <span>👍</span>
+              <span>${Math.max(0, Number(item.votes || 0))}</span>
+            </button>
+          </div>
         </div>
       `;
     }).join('');
+  }
+
+  function syncManageButton(modal) {
+    const btn = modal.querySelector('#frm-manage-btn');
+    if (!btn) return;
+    if (typeof updateStatus !== 'function') {
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
+    if (manageMode) {
+      btn.textContent = 'Done';
+      btn.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-700 transition cursor-pointer';
+    } else {
+      btn.textContent = 'Manage';
+      btn.className = 'text-[11px] font-bold px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:border-emerald-400 hover:text-emerald-700 transition cursor-pointer';
+    }
+  }
+
+  function syncUndoBar(modal) {
+    const bar = modal.querySelector('#frm-undo-bar');
+    const txt = modal.querySelector('#frm-undo-text');
+    if (!bar || !txt) return;
+    if (lastShipped) {
+      txt.textContent = `✓ Marked "${lastShipped.item.message.slice(0, 48)}${lastShipped.item.message.length > 48 ? '…' : ''}" as shipped`;
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
   }
 
   function showMessage(modal, { error = '', success = '' }) {
@@ -348,7 +407,8 @@ export function initFeatureRequests({
     isLoading = true;
     renderList(modal);
     try {
-      items = await fetchRequests();
+      const fetched = await fetchRequests();
+      items = (fetched || []).filter(i => !isShippedStatus(i.status));
       updateBannerState(items.length);
     } catch (err) {
       console.warn('Could not load feature requests:', err);
@@ -372,6 +432,38 @@ export function initFeatureRequests({
       charCount.textContent = `${msgInput.value.length} / ${FEATURE_MAX_CHARS}`;
     });
 
+    modal.querySelector('#frm-manage-btn').addEventListener('click', () => {
+      manageMode = !manageMode;
+      syncManageButton(modal);
+      renderList(modal);
+    });
+
+    modal.querySelector('#frm-undo-btn').addEventListener('click', async () => {
+      if (!lastShipped || typeof updateStatus !== 'function') return;
+      const { item, prevStatus } = lastShipped;
+      if (statusInFlight.has(item.id)) return;
+      statusInFlight.add(item.id);
+      lastShipped = null;
+      syncUndoBar(modal);
+      showMessage(modal, {});
+
+      const restored = { ...item, status: prevStatus || 'open' };
+      items = [restored, ...items.filter(i => i.id !== restored.id)];
+      updateBannerState(items.length);
+      renderList(modal);
+
+      try {
+        await updateStatus(restored.id, restored.status);
+      } catch (err) {
+        items = items.filter(i => i.id !== restored.id);
+        updateBannerState(items.length);
+        renderList(modal);
+        showMessage(modal, { error: 'Could not undo shipped status. Please try again.' });
+      } finally {
+        statusInFlight.delete(item.id);
+      }
+    });
+
     modal.querySelector('#frm-categories').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-frm-cat]');
       if (!btn) return;
@@ -387,6 +479,38 @@ export function initFeatureRequests({
     });
 
     modal.querySelector('#frm-list').addEventListener('click', async (e) => {
+      const shipBtn = e.target.closest('[data-frm-ship]');
+      if (shipBtn) {
+        if (typeof updateStatus !== 'function') return;
+        const id = shipBtn.dataset.frmShip;
+        if (!id || statusInFlight.has(id)) return;
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+
+        statusInFlight.add(id);
+        showMessage(modal, {});
+        const prevStatus = item.status || 'open';
+        items = items.filter(i => i.id !== id);
+        lastShipped = { item, prevStatus };
+        updateBannerState(items.length);
+        syncUndoBar(modal);
+        renderList(modal);
+
+        try {
+          await updateStatus(id, 'shipped');
+        } catch (err) {
+          items = [item, ...items.filter(i => i.id !== id)];
+          lastShipped = null;
+          updateBannerState(items.length);
+          syncUndoBar(modal);
+          renderList(modal);
+          showMessage(modal, { error: 'Could not mark as shipped. Make sure Firestore rules are deployed.' });
+        } finally {
+          statusInFlight.delete(id);
+        }
+        return;
+      }
+
       const btn = e.target.closest('[data-frm-vote]');
       if (!btn) return;
       const id = btn.dataset.frmVote;
@@ -474,6 +598,9 @@ export function initFeatureRequests({
     const modal = ensureModal();
     bindModalEvents(modal);
     renderCategoryChips(modal);
+    syncManageButton(modal);
+    lastShipped = null;
+    syncUndoBar(modal);
     showMessage(modal, {});
 
     const authorInput = modal.querySelector('#frm-author');

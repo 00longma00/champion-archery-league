@@ -6,6 +6,7 @@ import {
   formatIdeaCountLabel,
   normalizeFeatureCategory,
   validateFeatureRequestInput,
+  isShippedStatus,
   sortFeatureRequests,
   escapeHtml,
   formatShortRelativeTime
@@ -72,4 +73,12 @@ test('formatIdeaCountLabel handles singular and plural counts', () => {
   assert.equal(formatIdeaCountLabel(1), '1 idea');
   assert.equal(formatIdeaCountLabel(3), '3 ideas');
   assert.equal(formatIdeaCountLabel(0), '0 ideas');
+});
+
+test('isShippedStatus identifies shipped and done items', () => {
+  assert.equal(isShippedStatus('shipped'), true);
+  assert.equal(isShippedStatus('done'), true);
+  assert.equal(isShippedStatus('open'), false);
+  assert.equal(isShippedStatus('planned'), false);
+  assert.equal(isShippedStatus(''), false);
 });

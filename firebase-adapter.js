@@ -20,7 +20,7 @@ import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
-import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209b";
+import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209c";
 import {
   chunk,
   parseArrows,
@@ -1960,22 +1960,31 @@ export async function submitSiteFeedback({ message, page = "unknown" }) {
 // FEATURE REQUESTS & LEAGUE IDEA BOARD (FIRESTORE-BACKED WITH VOTING)
 // ============================================================================
 export async function getFeatureRequestCount() {
-  const snap = await getCountFromServer(collection(db, "feature_requests"));
+  const q = query(
+    collection(db, "feature_requests"),
+    where("status", "in", ["open", "planned"])
+  );
+  const snap = await getCountFromServer(q);
   return Math.max(0, Number(snap.data()?.count || 0));
 }
 
 export async function getFeatureRequests() {
-  const q = query(collection(db, "feature_requests"), limit(100));
+  const q = query(
+    collection(db, "feature_requests"),
+    where("status", "in", ["open", "planned"]),
+    limit(100)
+  );
   const snap = await getDocs(q);
   const items = [];
   snap.forEach(d => {
     const data = d.data() || {};
+    const status = data.status === "planned" ? "planned" : "open";
     items.push({
       id: data.id || d.id,
       category: normalizeFeatureCategory(data.category),
       message: String(data.message || ""),
       author: String(data.author || ""),
-      status: data.status === "planned" || data.status === "done" ? data.status : "open",
+      status,
       votes: Math.max(0, Number(data.votes || 0)),
       page: String(data.page || ""),
       created_at: String(data.created_at || "")
@@ -2010,6 +2019,18 @@ export async function voteFeatureRequest(id, delta = 1) {
     votes: increment(step)
   });
   return { success: true, id: cleanId, delta: step };
+}
+
+export async function updateFeatureRequestStatus(id, status) {
+  const cleanId = String(id || "").trim();
+  const allowed = ["open", "planned", "shipped", "done"];
+  const cleanStatus = allowed.includes(status) ? status : "";
+  if (!cleanId) throw new Error("Missing feature request id.");
+  if (!cleanStatus) throw new Error("Invalid status.");
+  await updateDoc(doc(db, "feature_requests", cleanId), {
+    status: cleanStatus
+  });
+  return { success: true, id: cleanId, status: cleanStatus };
 }
 
 

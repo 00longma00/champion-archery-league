@@ -504,9 +504,9 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest } from './firebase-adapter.js?v=20261209b';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus } from './firebase-adapter.js?v=20261209c';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
-  import { initFeatureRequests } from './feature-requests.js?v=20261209b';
+  import { initFeatureRequests } from './feature-requests.js?v=20261209c';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -1179,6 +1179,7 @@
         fetchIdeaCount: getFeatureRequestCount,
         submitRequest: submitFeatureRequest,
         voteRequest: voteFeatureRequest,
+        updateStatus: updateFeatureRequestStatus,
         getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || ''
       });
       try {

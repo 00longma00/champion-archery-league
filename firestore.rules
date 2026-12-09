@@ -247,11 +247,16 @@ service cloud.firestore {
         && request.resource.data.status == 'open'
         && request.resource.data.votes == 1
         && request.resource.data.created_at is string;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+      allow update: if (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
         && request.resource.data.votes is int
         && request.resource.data.votes >= 0
         && (request.resource.data.votes == resource.data.votes + 1
-            || request.resource.data.votes == resource.data.votes - 1);
+            || request.resource.data.votes == resource.data.votes - 1)
+      ) || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'planned', 'shipped', 'done']
+      );
       allow delete: if false;
     }
 
