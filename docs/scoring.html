@@ -980,11 +980,11 @@
               <span>Target Spread &amp; Shot Diagnostics</span>
               <span id="analytics-target-count-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 targets</span>
             </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">Visual target reconstructions, group center drift, and AI coaching insights across your sessions.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Diagnose any single day's form, or track 14-day trends to catch form drift vs. equipment shifts.</p>
           </div>
           <div class="inline-flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
             <button type="button" id="target-tab-overlay" onclick="setAnalyticsTargetTab('overlay')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-emerald-500/40 transition">
-              🎯 Pattern Overlay
+              🎯 Pattern &amp; Trend
             </button>
             <button type="button" id="target-tab-diagnostic" onclick="setAnalyticsTargetTab('diagnostic')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition">
               🧭 Diagnostic Wheel
@@ -992,48 +992,85 @@
           </div>
         </div>
 
-        <!-- Plain-English Quick Guide -->
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 px-3 py-2 text-[11px] text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
-          <span><strong class="text-slate-200">Group Center:</strong> average landing spot of your arrows.</span>
-          <span><strong class="text-slate-200">Group Tightness:</strong> typical distance from your group center (smaller = tighter).</span>
-          <span><strong class="text-slate-200">Off-Center:</strong> distance from bullseye (X) to your group center.</span>
+        <!-- Scope Control Bar: 14-Day Trend (Default) vs. Single Day Form Diagnosis -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <div class="inline-flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 shrink-0">
+              <button type="button" id="target-scope-14d" onclick="setAnalyticsTargetScope('14D')" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+                📅 Last 14 Days
+              </button>
+              <button type="button" id="target-scope-single" onclick="setAnalyticsTargetScope('SINGLE')" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition">
+                🎯 Single Day
+              </button>
+            </div>
+            <select id="ana-target-day-select" onchange="onAnalyticsTargetDayChange(this.value)" class="max-w-full sm:max-w-[270px] bg-slate-900 border border-slate-700 text-slate-200 text-[11px] font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="">No saved targets yet</option>
+            </select>
+          </div>
+          <span id="ana-target-scope-note" class="text-[11px] text-slate-400">
+            Trend overlay uses only the last 14 days
+          </span>
         </div>
 
-        <!-- SUBVIEW A: Multi-Session Overlay & Insights -->
+        <!-- SUBVIEW A: Pattern Overlay, Trend Detection & Insights -->
         <div id="analytics-target-overlay-panel" class="space-y-4">
-          <div id="analytics-target-empty" class="hidden rounded-xl bg-slate-950 border border-dashed border-slate-700 p-5 text-center space-y-2">
-            <div class="text-sm font-bold text-slate-200">No target patterns saved in this window yet</div>
-            <p class="text-xs text-slate-400 max-w-md mx-auto">
-              Click <strong class="text-emerald-300">+ Target</strong> on any session in Session History below (or open a session scorecard) to paste an AI target analysis and unlock visual spread &amp; drift tracking.
+          <div id="analytics-target-empty" class="hidden rounded-xl bg-slate-950 border border-dashed border-slate-700 p-5 text-center space-y-2.5">
+            <div id="analytics-target-empty-title" class="text-sm font-bold text-slate-200">No target patterns saved in the last 14 days</div>
+            <p id="analytics-target-empty-desc" class="text-xs text-slate-400 max-w-md mx-auto">
+              Click <strong class="text-emerald-300">+ Target</strong> on any session in Session History below (or open a session scorecard) to paste an AI target analysis and unlock form &amp; equipment diagnostics.
             </p>
+            <div id="analytics-target-empty-actions" class="hidden pt-1">
+              <button type="button" id="btn-inspect-latest-target" onclick="inspectLatestSavedTarget()" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
+                Inspect Most Recent Target
+              </button>
+            </div>
           </div>
 
           <div id="analytics-target-content" class="hidden space-y-4">
+            <!-- Form vs. Equipment Trend / Single-Day Diagnosis Banner -->
+            <div id="ana-target-trend-banner" class="rounded-xl border p-3.5 flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="ana-target-trend-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border"></span>
+                  <span id="ana-target-trend-title" class="text-xs sm:text-sm font-black text-white"></span>
+                </div>
+                <p id="ana-target-trend-detail" class="text-xs text-slate-300 leading-relaxed"></p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-target-back-14d" onclick="setAnalyticsTargetScope('14D')" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                  ← 14d Trend
+                </button>
+                <button type="button" onclick="setAnalyticsTargetTab('diagnostic')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 transition">
+                  Diagnostic Wheel →
+                </button>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,310px)_1fr] gap-4 items-start">
-              <!-- Multi-session SVG overlay -->
+              <!-- Target SVG (14d Overlay or Single-Day Reconstruction) -->
               <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between gap-2 text-[11px]">
-                  <span class="font-bold text-slate-200">Multi-Session Overlay</span>
+                  <span id="ana-target-chart-heading" class="font-bold text-slate-200">14-Day Overlay</span>
                   <div class="flex items-center gap-2.5 text-slate-400">
                     <label class="flex items-center gap-1 cursor-pointer select-none">
                       <input id="ana-target-chk-arrows" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
                       <span>Arrows</span>
                     </label>
-                    <label class="flex items-center gap-1 cursor-pointer select-none">
+                    <label id="ana-target-trail-wrap" class="flex items-center gap-1 cursor-pointer select-none">
                       <input id="ana-target-chk-trail" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
                       <span>Center path</span>
                     </label>
                   </div>
                 </div>
                 <div id="analytics-target-svg-wrap" class="flex justify-center"></div>
-                <div id="analytics-target-legend" class="flex flex-wrap gap-2 text-[11px] text-slate-300 pt-2 border-t border-slate-800/80"></div>
+                <div id="analytics-target-legend" class="flex flex-wrap gap-1.5 text-[11px] text-slate-300 pt-2 border-t border-slate-800/80"></div>
               </div>
 
               <!-- Insight KPIs + Scatter Bars -->
               <div class="space-y-3.5 min-w-0">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <div class="text-[11px] text-slate-400">Overall Group Center</div>
+                    <div id="ana-target-center-label" class="text-[11px] text-slate-400">14d Group Center</div>
                     <div id="ana-target-center" class="text-sm font-black text-white mt-0.5 tabular-nums">—</div>
                     <div id="ana-target-center-sub" class="text-[11px] text-slate-400 mt-0.5">—</div>
                   </div>
@@ -1097,7 +1134,7 @@
         <!-- SUBVIEW B: Interactive 8-Zone Shot Diagnostic Wheel -->
         <div id="analytics-target-diagnostic-panel" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-400">Click any wedge to see classic form &amp; tuning causes. Your current Group Center is marked with the green <strong class="text-emerald-400">+</strong>.</span>
+            <span id="ana-diag-scope-caption" class="text-slate-400">Click any wedge to see classic form &amp; tuning causes. Your Group Center is marked with the green <strong class="text-emerald-400">+</strong>.</span>
             <div class="inline-flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
               <button type="button" id="ana-diag-hand-RH" onclick="setAnalyticsDiagHand('RH')" class="px-2.5 py-1 rounded text-[11px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40">Right-Handed</button>
               <button type="button" id="ana-diag-hand-LH" onclick="setAnalyticsDiagHand('LH')" class="px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white border border-transparent">Left-Handed</button>
@@ -2227,8 +2264,10 @@
       formatClock,
       clockToZoneIdx,
       getDiagnosticZone,
-      isNfaaFace
-    } from './target-pattern.js?v=20261208c';
+      isNfaaFace,
+      filterRecentTargetSessions,
+      analyzeTargetTrend
+    } from './target-pattern.js?v=20261208d';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -7263,7 +7302,7 @@
       renderChart4RingDist(primary);
       renderChart5Consistency(primary);
 
-      renderAnalyticsTargetPatternSection(primary);
+      renderAnalyticsTargetPatternSection(computeFilteredArcherStats(rawTarget, 'ALL'));
       renderAnalyticsSessionJournal(primary);
     }
 
@@ -8463,6 +8502,9 @@
       handleCreateEventSubmit,
       handleScorerSelectChange,
       setAnalyticsTargetTab,
+      setAnalyticsTargetScope,
+      onAnalyticsTargetDayChange,
+      inspectLatestSavedTarget,
       setAnalyticsDiagHand,
       renderAnalyticsTargetPatternSection,
       toggleJournalTargetExpand,
@@ -8482,6 +8524,8 @@
     // TARGET SPREAD, RECONSTRUCTION MODAL & SHOT DIAGNOSTIC WHEEL
     // ========================================================================
     let analyticsTargetTab = 'overlay'; // 'overlay' | 'diagnostic'
+    let analyticsTargetScopeMode = '14D'; // '14D' (default, last 2 weeks) | 'SINGLE' (one specific shoot)
+    let analyticsTargetSelectedEventId = null; // event_id when in 'SINGLE' mode
     let analyticsDiagHand = 'RH'; // 'RH' | 'LH'
     let analyticsDiagSelectedZone = 3; // defaults to Low-Right, auto-syncs to user's Group Center
     let lastAnalyticsPrimary = null;
@@ -8512,6 +8556,36 @@
       }
     }
 
+    function setAnalyticsTargetScope(mode, eventId = null) {
+      analyticsTargetScopeMode = mode === 'SINGLE' ? 'SINGLE' : '14D';
+      if (analyticsTargetScopeMode === 'SINGLE') {
+        if (eventId) {
+          analyticsTargetSelectedEventId = eventId;
+        } else if (!analyticsTargetSelectedEventId) {
+          const allItems = getSessionsWithTargets(lastAnalyticsPrimary);
+          if (allItems.length > 0) {
+            analyticsTargetSelectedEventId = allItems[allItems.length - 1].session.event_id;
+          }
+        }
+      }
+      renderAnalyticsTargetPatternSection();
+    }
+
+    function onAnalyticsTargetDayChange(eventId) {
+      if (!eventId) {
+        setAnalyticsTargetScope('14D');
+        return;
+      }
+      setAnalyticsTargetScope('SINGLE', eventId);
+    }
+
+    function inspectLatestSavedTarget() {
+      const allItems = getSessionsWithTargets(lastAnalyticsPrimary);
+      if (allItems.length === 0) return;
+      const latest = allItems[allItems.length - 1];
+      setAnalyticsTargetScope('SINGLE', latest.session.event_id);
+    }
+
     function setAnalyticsDiagHand(hand) {
       analyticsDiagHand = hand === 'LH' ? 'LH' : 'RH';
       const rhBtn = document.getElementById('ana-diag-hand-RH');
@@ -8520,7 +8594,7 @@
       const idleCls = 'px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white border border-transparent';
       if (rhBtn) rhBtn.className = analyticsDiagHand === 'RH' ? activeCls : idleCls;
       if (lhBtn) lhBtn.className = analyticsDiagHand === 'LH' ? activeCls : idleCls;
-      renderAnalyticsDiagnosticWheel();
+      renderAnalyticsTargetPatternSection();
     }
 
     function getSessionsWithTargets(primary) {
@@ -8528,20 +8602,105 @@
       if (!src || !Array.isArray(src.sessions)) return [];
       return src.sessions
         .map(s => ({ session: s, pattern: deserializeTargetPattern(s.target_pattern) }))
-        .filter(item => item.pattern && (item.pattern.arrows.length > 0 || item.pattern.clusters.length > 0));
+        .filter(item => item.pattern && (item.pattern.arrows.length > 0 || item.pattern.clusters.length > 0))
+        .sort((a, b) => String(a.session.date || '').localeCompare(String(b.session.date || '')));
+    }
+
+    function getActiveTargetScopeItems(allItems) {
+      const list = Array.isArray(allItems) ? allItems : getSessionsWithTargets(lastAnalyticsPrimary);
+      if (analyticsTargetScopeMode === 'SINGLE') {
+        let found = list.find(x => x.session.event_id === analyticsTargetSelectedEventId);
+        if (!found && list.length > 0) {
+          found = list[list.length - 1];
+          analyticsTargetSelectedEventId = found.session.event_id;
+        }
+        return found ? [found] : [];
+      }
+      // Strictly last 14 days — anything older than 2 weeks is excluded from trend overlay
+      return filterRecentTargetSessions(list, { maxDays: 14 });
+    }
+
+    function syncTargetScopeControls(allItems, activeItems) {
+      const btn14 = document.getElementById('target-scope-14d');
+      const btnSingle = document.getElementById('target-scope-single');
+      const daySel = document.getElementById('ana-target-day-select');
+      const scopeNote = document.getElementById('ana-target-scope-note');
+
+      const activeCls = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+      const idleCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition';
+      if (btn14) btn14.className = analyticsTargetScopeMode === '14D' ? activeCls : idleCls;
+      if (btnSingle) btnSingle.className = analyticsTargetScopeMode === 'SINGLE' ? activeCls : idleCls;
+
+      if (daySel) {
+        if (allItems.length === 0) {
+          daySel.innerHTML = '<option value="">No saved targets yet</option>';
+          daySel.disabled = true;
+        } else {
+          daySel.disabled = false;
+          const newestFirst = [...allItems].reverse();
+          const opts = [
+            `<option value="">Pick a day to diagnose form...</option>`,
+            ...newestFirst.map(item => {
+              const s = item.session;
+              const cnt = item.pattern.arrows.length || item.pattern.estimated_total_arrows || 0;
+              const label = `${s.date || '—'} · ${s.event_name || 'Session'} (${cnt} arr)`;
+              return `<option value="${escapeHtml(s.event_id)}">${escapeHtml(label)}</option>`;
+            })
+          ];
+          daySel.innerHTML = opts.join('');
+          daySel.value = analyticsTargetScopeMode === 'SINGLE' && analyticsTargetSelectedEventId
+            ? analyticsTargetSelectedEventId
+            : '';
+        }
+      }
+
+      if (scopeNote) {
+        if (analyticsTargetScopeMode === 'SINGLE' && activeItems.length === 1) {
+          const s = activeItems[0].session;
+          scopeNote.textContent = `Single-day form check · ${s.date || ''}`;
+        } else {
+          scopeNote.textContent = 'Trend overlay uses only the last 14 days';
+        }
+      }
     }
 
     function renderAnalyticsTargetPatternSection(primaryArg = null) {
       if (primaryArg) lastAnalyticsPrimary = primaryArg;
-      const items = getSessionsWithTargets(lastAnalyticsPrimary);
+      const allItems = getSessionsWithTargets(lastAnalyticsPrimary);
+      const items = getActiveTargetScopeItems(allItems);
+      syncTargetScopeControls(allItems, items);
+
       const badge = document.getElementById('analytics-target-count-badge');
-      if (badge) badge.textContent = `${items.length} target${items.length === 1 ? '' : 's'}`;
+      if (badge) {
+        badge.textContent = analyticsTargetScopeMode === 'SINGLE'
+          ? (items.length === 1 ? `Single Day · ${String(items[0].session.date || '').slice(5)}` : '0 targets')
+          : `${items.length} in 14d`;
+      }
 
       const emptyEl = document.getElementById('analytics-target-empty');
       const contentEl = document.getElementById('analytics-target-content');
       if (items.length === 0) {
         if (emptyEl) emptyEl.classList.remove('hidden');
         if (contentEl) contentEl.classList.add('hidden');
+        const emptyTitle = document.getElementById('analytics-target-empty-title');
+        const emptyDesc = document.getElementById('analytics-target-empty-desc');
+        const emptyActions = document.getElementById('analytics-target-empty-actions');
+        const latestBtn = document.getElementById('btn-inspect-latest-target');
+        if (allItems.length > 0 && analyticsTargetScopeMode === '14D') {
+          const latest = allItems[allItems.length - 1];
+          if (emptyTitle) emptyTitle.textContent = 'No target patterns saved in the last 14 days';
+          if (emptyDesc) {
+            emptyDesc.innerHTML = 'Targets older than 2 weeks are excluded from trend overlay because form and tune change. Pick any past day above or inspect your most recent shoot below.';
+          }
+          if (emptyActions) emptyActions.classList.remove('hidden');
+          if (latestBtn) latestBtn.textContent = `Inspect Most Recent Target (${latest.session.date || 'Latest'})`;
+        } else {
+          if (emptyTitle) emptyTitle.textContent = 'No target patterns saved yet';
+          if (emptyDesc) {
+            emptyDesc.innerHTML = 'Click <strong class="text-emerald-300">+ Target</strong> on any session in Session History below (or open a session scorecard) to paste an AI target analysis and unlock form &amp; equipment diagnostics.';
+          }
+          if (emptyActions) emptyActions.classList.add('hidden');
+        }
         if (analyticsTargetTab === 'diagnostic') renderAnalyticsDiagnosticWheel();
         return;
       }
@@ -8549,19 +8708,20 @@
       if (emptyEl) emptyEl.classList.add('hidden');
       if (contentEl) contentEl.classList.remove('hidden');
 
+      const isSingleDay = analyticsTargetScopeMode === 'SINGLE';
       const showArrows = document.getElementById('ana-target-chk-arrows')?.checked !== false;
       const showTrail = document.getElementById('ana-target-chk-trail')?.checked !== false;
 
-      // Use the most recent 6 targets for the overlay so colors stay legible
-      const recentItems = items.slice(-6);
-      const sessionStats = recentItems.map((item, idx) => ({
+      // In 14d Trend mode, overlay up to the 6 most recent shoots within the last 14 days
+      const displayItems = isSingleDay ? items.slice(0, 1) : items.slice(-6);
+      const sessionStats = displayItems.map((item, idx) => ({
         ...item,
         stats: computeTargetStats(item.pattern),
         order: idx + 1,
         color: TARGET_OVERLAY_PALETTE[idx % TARGET_OVERLAY_PALETTE.length]
       }));
 
-      // Aggregate all arrows across all filtered target sessions
+      // Aggregate arrows across the active scope (either that 1 day, or all 14-day shoots)
       const allPts = [];
       items.forEach(item => {
         const st = computeTargetStats(item.pattern);
@@ -8569,9 +8729,72 @@
       });
       const agg = computeTargetStats(allPts);
 
-      // Build multi-session overlay SVG
-      const cx = 150, cy = 150, outerPx = 132, maxR = 10.0;
-      const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, 'USAA_SINGLE');
+      // Run Form vs. Equipment Trend Detection
+      const trend = analyzeTargetTrend(
+        items.map(item => ({ ...item, stats: computeTargetStats(item.pattern) })),
+        analyticsDiagHand
+      );
+
+      const banner = document.getElementById('ana-target-trend-banner');
+      const tBadge = document.getElementById('ana-target-trend-badge');
+      const tTitle = document.getElementById('ana-target-trend-title');
+      const tDetail = document.getElementById('ana-target-trend-detail');
+      const back14Btn = document.getElementById('btn-target-back-14d');
+      if (back14Btn) back14Btn.classList.toggle('hidden', !isSingleDay);
+
+      if (banner && tBadge && tTitle && tDetail) {
+        const styles = {
+          alert: {
+            box: 'rounded-xl border border-rose-500/50 bg-rose-500/10 p-3.5 flex flex-wrap items-start justify-between gap-3',
+            badge: 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-rose-500/20 text-rose-300 border-rose-500/40'
+          },
+          warn: {
+            box: 'rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex flex-wrap items-start justify-between gap-3',
+            badge: 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40'
+          },
+          info: {
+            box: 'rounded-xl border border-sky-500/40 bg-sky-500/10 p-3.5 flex flex-wrap items-start justify-between gap-3',
+            badge: 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-sky-500/20 text-sky-300 border-sky-500/40'
+          },
+          good: {
+            box: 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 flex flex-wrap items-start justify-between gap-3',
+            badge: 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          },
+          neutral: {
+            box: 'rounded-xl border border-slate-700 bg-slate-950 p-3.5 flex flex-wrap items-start justify-between gap-3',
+            badge: 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-slate-800 text-slate-300 border-slate-700'
+          }
+        };
+        const st = styles[trend.severity] || styles.neutral;
+        banner.className = st.box;
+        tBadge.className = st.badge;
+        tBadge.textContent = trend.badge;
+        tTitle.textContent = trend.title;
+        if (!isSingleDay && items.length === 1) {
+          tDetail.textContent = `${trend.detail} (1 target in the last 14 days — add another shoot within 2 weeks to unlock multi-session trend & equipment-shift detection.)`;
+        } else {
+          tDetail.textContent = trend.detail;
+        }
+      }
+
+      // Update chart heading & toggle visibility
+      const chartHeading = document.getElementById('ana-target-chart-heading');
+      if (chartHeading) {
+        chartHeading.textContent = isSingleDay
+          ? `${items[0].session.event_name || 'Session'} (${items[0].session.date || ''})`
+          : `14-Day Overlay (${sessionStats.length} shoot${sessionStats.length === 1 ? '' : 's'})`;
+      }
+      const trailWrap = document.getElementById('ana-target-trail-wrap');
+      if (trailWrap) {
+        const lblSpan = trailWrap.querySelector('span');
+        if (lblSpan) lblSpan.textContent = isSingleDay ? 'Group center' : 'Center path';
+      }
+
+      // Build target SVG (full 1-10 rings)
+      const cx = 150, cy = 150, outerPx = 132;
+      const faceType = isSingleDay ? (sessionStats[0].pattern.face_type || 'USAA_SINGLE') : 'USAA_SINGLE';
+      const maxR = isNfaaFace(faceType) ? 5.0 : 10.0;
+      const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType);
       let body = ringsMarkup;
 
       for (const c of [12, 3, 6, 9]) {
@@ -8581,49 +8804,71 @@
 
       if (showArrows) {
         for (const item of sessionStats) {
+          const pinFill = isSingleDay ? '#0f172a' : item.color;
           for (const p of item.stats.pts) {
-            body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="3.4" fill="${item.color}" fill-opacity="0.78" stroke="#ffffff" stroke-width="0.85"/>`;
+            body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${isSingleDay ? '3.8' : '3.4'}" fill="${pinFill}" fill-opacity="${isSingleDay ? '0.9' : '0.78'}" stroke="#ffffff" stroke-width="0.9"/>`;
           }
         }
       }
 
       if (showTrail && sessionStats.length > 0) {
-        if (sessionStats.length > 1) {
-          const d = sessionStats.map((item, idx) =>
-            `${idx === 0 ? 'M' : 'L'} ${(cx + item.stats.meanX * pxPerRing).toFixed(1)} ${(cy + item.stats.meanY * pxPerRing).toFixed(1)}`
-          ).join(' ');
-          body += `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-dasharray="5 3"/>`;
-        }
-        for (const item of sessionStats) {
-          const mx = cx + item.stats.meanX * pxPerRing;
-          const my = cy + item.stats.meanY * pxPerRing;
-          body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8.5" fill="${item.color}" stroke="#ffffff" stroke-width="1.8"/>`;
-          body += `<text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${item.order}</text>`;
+        if (isSingleDay) {
+          const st = sessionStats[0].stats;
+          const mx = cx + st.meanX * pxPerRing;
+          const my = cy + st.meanY * pxPerRing;
+          body += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${Math.max(4, st.sx * pxPerRing).toFixed(1)}" ry="${Math.max(4, st.sy * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2" stroke-dasharray="5 3"/>`;
+          body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+          body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+        } else {
+          if (sessionStats.length > 1) {
+            const d = sessionStats.map((item, idx) =>
+              `${idx === 0 ? 'M' : 'L'} ${(cx + item.stats.meanX * pxPerRing).toFixed(1)} ${(cy + item.stats.meanY * pxPerRing).toFixed(1)}`
+            ).join(' ');
+            body += `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+          }
+          for (const item of sessionStats) {
+            const mx = cx + item.stats.meanX * pxPerRing;
+            const my = cy + item.stats.meanY * pxPerRing;
+            body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8.5" fill="${item.color}" stroke="#ffffff" stroke-width="1.8"/>`;
+            body += `<text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${item.order}</text>`;
+          }
         }
       }
 
       const svgWrap = document.getElementById('analytics-target-svg-wrap');
       if (svgWrap) {
-        svgWrap.innerHTML = `<svg viewBox="0 0 300 300" class="w-full max-w-[260px] h-auto select-none" role="img" aria-label="Multi-session target overlay">${body}</svg>`;
+        svgWrap.innerHTML = `<svg viewBox="0 0 300 300" class="w-full max-w-[260px] h-auto select-none" role="img" aria-label="${isSingleDay ? 'Single day target reconstruction' : '14-day target overlay'}">${body}</svg>`;
       }
 
       const legendEl = document.getElementById('analytics-target-legend');
       if (legendEl) {
-        legendEl.innerHTML = sessionStats.map(item => `
-          <span class="inline-flex items-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${item.color}"></span>
-            <span>#${item.order} ${escapeHtml(String(item.session.date || '').slice(5))}</span>
-          </span>
-        `).join('');
+        if (isSingleDay) {
+          const item = sessionStats[0];
+          legendEl.innerHTML = `
+            <span class="text-slate-400">Green dashed ellipse = typical 1σ spread · Tap <strong class="text-slate-200">← 14d Trend</strong> to compare across recent shoots.</span>
+          `;
+        } else {
+          legendEl.innerHTML = sessionStats.map(item => {
+            const safeEvId = escapeHtml(item.session.event_id || '').replace(/'/g, "\\'");
+            return `
+              <button type="button" onclick="setAnalyticsTargetScope('SINGLE', '${safeEvId}')" title="Click to diagnose this day's form" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer">
+                <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${item.color}"></span>
+                <span>#${item.order} ${escapeHtml(String(item.session.date || '').slice(5))}</span>
+              </button>
+            `;
+          }).join('') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.</span>`;
+        }
       }
 
       // KPIs
+      const cLabel = document.getElementById('ana-target-center-label');
       const cEl = document.getElementById('ana-target-center');
       const cSub = document.getElementById('ana-target-center-sub');
       const tEl = document.getElementById('ana-target-tightness');
       const tSub = document.getElementById('ana-target-tightness-sub');
       const dEl = document.getElementById('ana-target-diag');
       const dSub = document.getElementById('ana-target-diag-sub');
+      if (cLabel) cLabel.textContent = isSingleDay ? 'Day Group Center' : '14d Group Center';
       if (cEl) cEl.textContent = `Ring ${agg.centerRing} · ${formatClock(agg.centerClock)}`;
       if (cSub) cSub.textContent = `${agg.offset.toFixed(2)} rings off-center (${agg.count} arrows)`;
       if (tEl) tEl.textContent = `${agg.radius.toFixed(2)} rings`;
@@ -8692,12 +8937,25 @@
       const wrap = document.getElementById('analytics-diagnostic-svg-wrap');
       if (!wrap) return;
 
-      const items = getSessionsWithTargets(lastAnalyticsPrimary);
+      const allItems = getSessionsWithTargets(lastAnalyticsPrimary);
+      const items = getActiveTargetScopeItems(allItems);
       const allPts = [];
       items.forEach(item => allPts.push(...computeTargetStats(item.pattern).pts));
       const agg = computeTargetStats(allPts);
       const hasUserGroup = agg.count > 0;
       const userZoneIdx = hasUserGroup ? clockToZoneIdx(agg.centerClock) : -1;
+
+      const capEl = document.getElementById('ana-diag-scope-caption');
+      if (capEl) {
+        if (analyticsTargetScopeMode === 'SINGLE' && items.length === 1) {
+          const s = items[0].session;
+          capEl.innerHTML = `Diagnosing <strong class="text-white">${escapeHtml(s.event_name || 'Session')} (${escapeHtml(s.date || '')})</strong> · Green <strong class="text-emerald-400">+</strong> marks that day's Group Center.`;
+        } else if (items.length > 0) {
+          capEl.innerHTML = `Diagnosing <strong class="text-white">Last 14 Days (${items.length} shoot${items.length === 1 ? '' : 's'})</strong> · Green <strong class="text-emerald-400">+</strong> marks your 14-day Group Center.`;
+        } else {
+          capEl.innerHTML = `Click any wedge to see classic form &amp; tuning causes. No targets saved in the last 14 days — pick any day above to plot its Group Center.`;
+        }
+      }
 
       const cx = 180, cy = 180, outerR = 160, innerR = 44;
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

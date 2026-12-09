@@ -13,7 +13,9 @@ import {
   computeTargetStats,
   clockToZoneIdx,
   getDiagnosticZone,
-  buildTargetSvgMarkup
+  buildTargetSvgMarkup,
+  filterRecentTargetSessions,
+  analyzeTargetTrend
 } from "../target-pattern.js";
 import {
   leagueNotesMap,
@@ -195,3 +197,70 @@ test("leagueTargetPatternsMap and buildArcherAnalytics carry target_pattern with
   assert.equal(sess.participant_id, "p1");
   assert.deepEqual(sess.target_pattern, compact);
 });
+
+function makeSessionItem(date, ring, clock, extraArrows = []) {
+  const arrows = [
+    { spot: "single", ring, pos: "mid", clock },
+    { spot: "single", ring, pos: "inner", clock },
+    { spot: "single", ring, pos: "outer", clock },
+    ...extraArrows
+  ];
+  return {
+    session: { event_id: `ev_${date}`, event_name: `Shoot ${date}`, date },
+    pattern: { v: 1, face_type: "USAA_SINGLE", arrows, clusters: [] }
+  };
+}
+
+test("filterRecentTargetSessions excludes sessions older than 14 days and sorts chronologically", () => {
+  const items = [
+    makeSessionItem("2026-12-08", "9", 3),
+    makeSessionItem("2026-11-20", "8", 6), // 18 days before 2026-12-08 -> excluded
+    makeSessionItem("2026-11-24", "9", 12), // exactly 14 days -> included
+    makeSessionItem("2026-12-01", "10", 12)
+  ];
+  const recent = filterRecentTargetSessions(items, { maxDays: 14, referenceDate: "2026-12-08" });
+  assert.deepEqual(recent.map(x => x.session.date), ["2026-11-24", "2026-12-01", "2026-12-08"]);
+});
+
+test("analyzeTargetTrend distinguishes single-day, equipment shift, systemic bias, and form drift", () => {
+  // Single-day snapshot
+  const single = analyzeTargetTrend([makeSessionItem("2026-12-08", "7", 4.5)], "RH");
+  assert.equal(single.kind, "SINGLE_DAY");
+  assert.equal(single.dominantZoneLabel, "LOW-RIGHT");
+
+  // Sudden equipment shift (prior shoots centered in 10, latest jumped out to 7-ring at 9 o'clock)
+  const shift = analyzeTargetTrend([
+    makeSessionItem("2026-12-01", "10", 12),
+    makeSessionItem("2026-12-04", "10", 6),
+    makeSessionItem("2026-12-08", "7", 9)
+  ], "RH");
+  assert.equal(shift.kind, "EQUIPMENT_SHIFT");
+  assert.equal(shift.severity, "alert");
+
+  // Consistent directional bias across all shoots (repeatable sight/tuning offset)
+  const bias = analyzeTargetTrend([
+    makeSessionItem("2026-12-01", "8", 3),
+    makeSessionItem("2026-12-04", "8", 3.2),
+    makeSessionItem("2026-12-08", "8", 2.8)
+  ], "RH");
+  assert.equal(bias.kind, "SYSTEMIC_BIAS");
+  assert.equal(bias.dominantZoneLabel, "RIGHT");
+
+  // Session-to-session wandering center (form/anchor inconsistency)
+  const drift = analyzeTargetTrend([
+    makeSessionItem("2026-12-01", "9", 12),
+    makeSessionItem("2026-12-04", "9", 6),
+    makeSessionItem("2026-12-08", "9", 3)
+  ], "RH");
+  assert.equal(drift.kind, "FORM_DRIFT");
+  assert.equal(drift.severity, "info");
+
+  // Centered & consistent
+  const stable = analyzeTargetTrend([
+    makeSessionItem("2026-12-01", "10", 12, [{ spot: "single", ring: "10", pos: "mid", clock: 6 }]),
+    makeSessionItem("2026-12-08", "10", 3, [{ spot: "single", ring: "10", pos: "mid", clock: 9 }])
+  ], "RH");
+  assert.equal(stable.kind, "STABLE_CENTERED");
+  assert.equal(stable.severity, "good");
+});
+

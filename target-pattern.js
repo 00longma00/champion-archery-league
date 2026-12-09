@@ -721,3 +721,258 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
 
   return `<svg viewBox="0 0 ${vb} ${vb}" width="${size}" height="${size}" class="shrink-0 select-none" role="img" aria-label="Reconstructed archery target">${body}</svg>`;
 }
+
+// ============================================================================
+// 14-DAY WINDOWING & FORM VS. EQUIPMENT TREND DETECTION
+// ============================================================================
+
+function formatYmdLocal(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function parseYmdLocal(ymd) {
+  const m = String(ymd || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+/**
+ * Filters target-attached session items to the last `maxDays` days (default 14 days),
+ * sorted chronologically (oldest -> newest).
+ */
+export function filterRecentTargetSessions(items = [], { maxDays = 14, referenceDate = null } = {}) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  const ref = referenceDate instanceof Date
+    ? new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate())
+    : (parseYmdLocal(referenceDate) || new Date());
+  const cutoffDate = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - Math.max(0, Number(maxDays) || 14));
+  const cutoffYmd = formatYmdLocal(cutoffDate);
+
+  return items
+    .filter(item => {
+      const d = String(item && item.session && item.session.date || "").slice(0, 10);
+      return Boolean(d) && d >= cutoffYmd;
+    })
+    .sort((a, b) => {
+      const da = String(a.session.date || "");
+      const db = String(b.session.date || "");
+      return da.localeCompare(db);
+    });
+}
+
+function isZoneSameOrAdjacent(z1, z2) {
+  const diff = Math.abs(z1 - z2) % 8;
+  return Math.min(diff, 8 - diff) <= 1;
+}
+
+/**
+ * Analyzes 1 or more chronological target sessions to surface:
+ *  - Single-day form diagnosis (when 1 session is selected)
+ *  - Equipment shift / failure alert (sudden center jump or spread spike on latest shoot)
+ *  - Consistent directional bias (repeatable tuning / sight / ingrained form offset)
+ *  - Session-to-session form drift (group center wandering between shoots)
+ *  - Widening spread vs. tightening / stable progress
+ */
+export function analyzeTargetTrend(sessionItems = [], hand = "RH") {
+  const list = (Array.isArray(sessionItems) ? sessionItems : [])
+    .map(item => ({
+      session: item.session || {},
+      pattern: item.pattern,
+      stats: item.stats || computeTargetStats(item.pattern)
+    }))
+    .filter(item => item.stats && item.stats.count > 0);
+
+  if (list.length === 0) {
+    return {
+      kind: "EMPTY",
+      severity: "neutral",
+      badge: "No recent targets",
+      title: "No target patterns in this window",
+      detail: "Log a target pattern to inspect single-day form or detect 14-day form and equipment trends.",
+      sessionCount: 0
+    };
+  }
+
+  // Single-day form snapshot
+  if (list.length === 1) {
+    const only = list[0];
+    const st = only.stats;
+    const zone = getDiagnosticZone(clockToZoneIdx(st.centerClock), hand);
+    const dateLabel = String(only.session.date || "");
+    const isOffset = st.offset >= 0.75;
+    const axisCue = st.hvRatio > 1.18
+      ? "Vertical (high–low) scatter dominates — check anchor height, draw length, and bow-arm fatigue."
+      : st.hvRatio < 0.84
+        ? "Horizontal (left–right) scatter dominates — check bow-hand torque, release plucking, or plunger tune."
+        : "Horizontal and vertical scatter are balanced.";
+
+    return {
+      kind: "SINGLE_DAY",
+      severity: isOffset ? "warn" : "good",
+      badge: dateLabel ? `Single Day · ${dateLabel}` : "Single-Day Diagnosis",
+      title: isOffset
+        ? `${zone.label} Group (${st.offset.toFixed(2)}r off-center)`
+        : `Centered Group (${st.tightnessLabel})`,
+      detail: isOffset
+        ? `Arrows centered around Ring ${st.centerRing} · ${formatClock(st.centerClock)} (${zone.label}). ${axisCue} Open the Diagnostic Wheel for ${zone.label.toLowerCase()} form & tuning checks.`
+        : `Group center is well inside the gold (${st.offset.toFixed(2)}r off X, ${st.radius.toFixed(2)}r spread). ${axisCue}`,
+      sessionCount: 1,
+      dominantZoneLabel: zone.label,
+      latestJump: 0,
+      avgStepDrift: 0
+    };
+  }
+
+  // Multi-session trend analysis (chronological: oldest -> newest)
+  const allPts = [];
+  list.forEach(item => allPts.push(...item.stats.pts));
+  const agg = computeTargetStats(allPts);
+  const aggZoneIdx = clockToZoneIdx(agg.centerClock);
+  const aggZone = getDiagnosticZone(aggZoneIdx, hand);
+
+  const first = list[0];
+  const latest = list[list.length - 1];
+  const prior = list.slice(0, -1);
+
+  const priorMeanX = prior.reduce((s, x) => s + x.stats.meanX, 0) / prior.length;
+  const priorMeanY = prior.reduce((s, x) => s + x.stats.meanY, 0) / prior.length;
+  const priorAvgRadius = prior.reduce((s, x) => s + x.stats.radius, 0) / prior.length;
+  const priorCenterSpread = prior.length > 1
+    ? Math.sqrt(prior.reduce((s, x) => s + (x.stats.meanX - priorMeanX) ** 2 + (x.stats.meanY - priorMeanY) ** 2, 0) / prior.length)
+    : 0;
+
+  const latestJump = Math.hypot(latest.stats.meanX - priorMeanX, latest.stats.meanY - priorMeanY);
+  const spreadRatio = latest.stats.radius / Math.max(0.25, priorAvgRadius);
+
+  // Average center-to-center step drift and overall RMS spread of session centers
+  let stepSum = 0;
+  for (let i = 1; i < list.length; i++) {
+    stepSum += Math.hypot(
+      list[i].stats.meanX - list[i - 1].stats.meanX,
+      list[i].stats.meanY - list[i - 1].stats.meanY
+    );
+  }
+  const avgStepDrift = stepSum / (list.length - 1);
+
+  const meanCenterX = list.reduce((s, x) => s + x.stats.meanX, 0) / list.length;
+  const meanCenterY = list.reduce((s, x) => s + x.stats.meanY, 0) / list.length;
+  const centerSpread = Math.sqrt(
+    list.reduce((s, x) => s + (x.stats.meanX - meanCenterX) ** 2 + (x.stats.meanY - meanCenterY) ** 2, 0) / list.length
+  );
+
+  const consistentZoneCount = list.filter(item =>
+    item.stats.offset >= 0.6 && isZoneSameOrAdjacent(clockToZoneIdx(item.stats.centerClock), aggZoneIdx)
+  ).length;
+
+  const latestDate = String(latest.session.date || "latest shoot");
+  const latestZone = getDiagnosticZone(clockToZoneIdx(latest.stats.centerClock), hand);
+
+  // 1. Sudden shift / equipment failure check: latest shoot breaks sharply away from a steady prior baseline
+  const bigCenterJump = latestJump >= Math.max(1.25, priorCenterSpread * 1.8);
+  const bigSpreadSpike = priorAvgRadius >= 0.4 && spreadRatio >= 1.45 && (latest.stats.radius - priorAvgRadius) >= 0.55;
+  if (bigCenterJump || bigSpreadSpike) {
+    const causeText = bigCenterJump && bigSpreadSpike
+      ? `jumped ${latestJump.toFixed(1)} rings (${latestZone.label}) and spread widened ${Math.round((spreadRatio - 1) * 100)}%`
+      : bigCenterJump
+        ? `jumped ${latestJump.toFixed(1)} rings toward ${latestZone.label} vs. your prior shoots`
+        : `spread spiked from ${priorAvgRadius.toFixed(2)}r to ${latest.stats.radius.toFixed(2)}r (+${Math.round((spreadRatio - 1) * 100)}%)`;
+    return {
+      kind: "EQUIPMENT_SHIFT",
+      severity: "alert",
+      badge: "Equipment / Sudden Shift Alert",
+      title: `Sudden Shift on ${latestDate} — Check Equipment`,
+      detail: `Your latest target ${causeText}. Before changing form, check sight lock, plunger, arrow rest, nocking point, brace height, and damaged nocks/fletches.`,
+      sessionCount: list.length,
+      dominantZoneLabel: latestZone.label,
+      latestJump,
+      avgStepDrift,
+      centerSpread
+    };
+  }
+
+  // 2. Consistent repeatable directional bias across shoots
+  if (agg.offset >= 0.75 && centerSpread < 0.75 && (consistentZoneCount / list.length) >= 0.7) {
+    return {
+      kind: "SYSTEMIC_BIAS",
+      severity: "warn",
+      badge: "Consistent Trend",
+      title: `Consistent ${aggZone.label} Bias (${consistentZoneCount}/${list.length} shoots)`,
+      detail: `Your group center repeatedly lands ${aggZone.label} (~${agg.offset.toFixed(2)} rings off X, drift only ${centerSpread.toFixed(2)}r). Repeatable offset points to a sight/tuning adjustment (centershot, plunger, nock height) or a locked-in anchor habit.`,
+      sessionCount: list.length,
+      dominantZoneLabel: aggZone.label,
+      latestJump,
+      avgStepDrift,
+      centerSpread
+    };
+  }
+
+  // 3. Wandering group center day to day -> form/anchor inconsistency
+  if (avgStepDrift >= 0.85 || centerSpread >= 0.85) {
+    return {
+      kind: "FORM_DRIFT",
+      severity: "info",
+      badge: "Form Trend",
+      title: `Session-to-Session Center Drift (${avgStepDrift.toFixed(2)}r/shoot)`,
+      detail: `Your group center moved across different spots from shoot to shoot instead of holding one bias — classic sign of day-to-day anchor, head position, or alignment variation rather than a fixed equipment tune.`,
+      sessionCount: list.length,
+      dominantZoneLabel: aggZone.label,
+      latestJump,
+      avgStepDrift,
+      centerSpread
+    };
+  }
+
+  // 4. Spread steadily widening across window
+  if ((latest.stats.radius - first.stats.radius) >= 0.4 && latest.stats.radius / Math.max(0.25, first.stats.radius) >= 1.25) {
+    return {
+      kind: "SPREAD_WIDENING",
+      severity: "warn",
+      badge: "Form / Fatigue Trend",
+      title: `Group Spread Widening (${first.stats.radius.toFixed(2)}r → ${latest.stats.radius.toFixed(2)}r)`,
+      detail: `Your spread has opened up over the last ${list.length} shoots — watch for shot fatigue, release plucking, or bow-hand tension, and double-check rest/limb bolts.`,
+      sessionCount: list.length,
+      dominantZoneLabel: aggZone.label,
+      latestJump,
+      avgStepDrift,
+      centerSpread
+    };
+  }
+
+  // 5. Improving (tighter spread or moving closer to center)
+  const tighter = (first.stats.radius - latest.stats.radius) >= 0.35 && (latest.stats.radius / Math.max(0.25, first.stats.radius)) <= 0.85;
+  const betterCentered = (first.stats.offset - latest.stats.offset) >= 0.45 && latest.stats.offset < 1.1;
+  if (tighter || betterCentered) {
+    return {
+      kind: "IMPROVING",
+      severity: "good",
+      badge: "Positive Trend",
+      title: tighter
+        ? `Trending Tighter (${first.stats.radius.toFixed(2)}r → ${latest.stats.radius.toFixed(2)}r)`
+        : `Dialing In Toward Center (${first.stats.offset.toFixed(2)}r → ${latest.stats.offset.toFixed(2)}r off X)`,
+      detail: `Your recent shoots are converging cleanly with no signs of equipment slip. Keep reinforcing your current shot process.`,
+      sessionCount: list.length,
+      dominantZoneLabel: aggZone.label,
+      latestJump,
+      avgStepDrift,
+      centerSpread
+    };
+  }
+
+  // 6. Centered & consistent
+  return {
+    kind: "STABLE_CENTERED",
+    severity: "good",
+    badge: "14d Health Check",
+    title: `Centered & Consistent (${list.length} shoots)`,
+    detail: `No equipment shift or systemic form drift detected across your last ${list.length} shoots (avg center drift ${avgStepDrift.toFixed(2)}r, spread ${agg.radius.toFixed(2)}r).`,
+    sessionCount: list.length,
+    dominantZoneLabel: aggZone.label,
+    latestJump,
+    avgStepDrift,
+    centerSpread
+  };
+}
+
