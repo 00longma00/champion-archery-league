@@ -1103,15 +1103,6 @@
                   </div>
                   <p id="ana-target-hv-note" class="text-[11px] text-slate-400"></p>
                 </div>
-
-                <!-- Saved AI Insights Feed -->
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                  <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
-                    <span>Saved AI Insights</span>
-                  </div>
-                  <div id="ana-target-insights-feed" class="space-y-2"></div>
-                </div>
               </div>
             </div>
           </div>
@@ -8730,29 +8721,6 @@
           : agg.hvRatio < 0.85
             ? 'Left–right scatter is wider than high–low — often linked to bow-hand torque, plucking, or plunger tune.'
             : 'Left–right and high–low scatter are balanced — solid shot consistency.';
-      }
-
-      // Saved AI Insights Feed
-      const feedEl = document.getElementById('ana-target-insights-feed');
-      if (feedEl) {
-        const insightCards = [...sessionStats].reverse().filter(x => x.pattern.summary || x.pattern.coaching_note);
-        if (insightCards.length === 0) {
-          feedEl.innerHTML = '<div class="text-[11px] text-slate-500">No AI text insights saved yet.</div>';
-        } else {
-          feedEl.innerHTML = insightCards.map(item => `
-            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1 text-[11px]">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-200 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full inline-block" style="background:${item.color}"></span>
-                  ${escapeHtml(item.session.event_name)}
-                </span>
-                <span class="text-slate-500 font-mono">${escapeHtml(item.session.date)}</span>
-              </div>
-              ${item.pattern.summary ? `<p class="text-slate-300 leading-relaxed">${escapeHtml(item.pattern.summary)}</p>` : ''}
-              ${item.pattern.coaching_note ? `<div><span class="font-bold text-emerald-300">Coaching cue: </span><span class="text-slate-200">${escapeHtml(item.pattern.coaching_note)}</span></div>` : ''}
-            </div>
-          `).join('');
-        }
       }
 
       // Auto-sync diagnostic wheel default wedge to current Group Center
