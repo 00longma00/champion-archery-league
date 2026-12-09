@@ -952,38 +952,16 @@
         </div>
       </section>
 
-      <!-- CHART ROW 2: Grouping Spread & Gold Rate + Ring Color Distribution -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Graph 2: Shot Consistency (Arrow Standard Deviation & Gold %) -->
-        <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-2.5">
-          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
-            <i class="fa-solid fa-compress text-rose-400"></i>
-            <span>Grouping Spread (Std Dev) &amp; Gold %</span>
-          </h3>
-          <div id="chart-consistency-readout" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
-            <div id="chart-consistency-readout-text" class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              Hover or tap any session point to inspect details.
-            </div>
-            <button type="button" id="chart-consistency-readout-clear" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition shrink-0">
-              ✕ Unpin
-            </button>
-          </div>
-          <div class="h-60 w-full relative">
-            <canvas id="chart-consistency"></canvas>
-          </div>
-        </section>
-
-        <!-- Graph 3: WA Target Ring & Color Zone Breakdown -->
-        <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-2.5">
-          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
-            <i class="fa-solid fa-bullseye text-purple-400"></i>
-            <span>Ring Distribution</span>
-          </h3>
-          <div class="h-60 w-full relative">
-            <canvas id="chart-ring-dist"></canvas>
-          </div>
-        </section>
-      </div>
+      <!-- CHART ROW 2: Ring Color Distribution -->
+      <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-2.5">
+        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-bullseye text-purple-400"></i>
+          <span>Ring Distribution</span>
+        </h3>
+        <div class="h-60 w-full relative">
+          <canvas id="chart-ring-dist"></canvas>
+        </div>
+      </section>
 
       <!-- Target Spread, Reconstruction Overlay & Shot Diagnostic Wheel -->
       <section id="analytics-target-pattern-section" class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3.5">
@@ -7311,7 +7289,6 @@
         sessions: filterSessionsByTimeOnly(rawTarget.sessions || [], selectedAnalyticsTime)
       });
       renderChart4RingDist(primary);
-      renderChart5Consistency(primary);
 
       renderAnalyticsTargetPatternSection(computeFilteredArcherStats(rawTarget, 'ALL'));
       renderAnalyticsSessionJournal(primary);
@@ -7832,159 +7809,6 @@
           },
           scales: {
             y: { beginAtZero: true, title: { display: true, text: 'Number of Arrows' } }
-          }
-        }
-      });
-    }
-
-    function renderChart5Consistency(primary) {
-      destroyChart('consistency');
-      const ctx = document.getElementById('chart-consistency');
-      if (!ctx) return;
-
-      const sessions = primary.sessions || [];
-      const labels = sessions.map(s => s.date.slice(5));
-      const consReadoutText = document.getElementById('chart-consistency-readout-text');
-      const consReadoutClear = document.getElementById('chart-consistency-readout-clear');
-      let consPinnedIdx = null;
-      let consHoverIdx = null;
-
-      const updateConsReadout = (idx) => {
-        if (!consReadoutText) return;
-        const s = idx !== null && idx !== undefined ? sessions[idx] : null;
-        if (!s) {
-          consReadoutText.innerHTML = sessions.length
-            ? '<span class="text-slate-400">Hover or tap any session point to inspect details.</span>'
-            : '<span class="text-slate-500">No sessions in this window.</span>';
-          if (consReadoutClear) consReadoutClear.classList.add('hidden');
-          return;
-        }
-        const goldTxt = s.gold_pct != null ? `${Number(s.gold_pct).toFixed(1)}%` : '—';
-        const sdTxt = s.arrow_std_dev != null ? `±${Number(s.arrow_std_dev).toFixed(2)}` : '—';
-        consReadoutText.innerHTML = `
-          <span class="font-mono font-bold text-white">${escapeHtml(s.date.slice(5))}</span>
-          ${s.event_name ? `<span class="text-slate-300 font-semibold">${escapeHtml(s.event_name)}</span>` : ''}
-          <span class="font-mono font-bold text-amber-300">Gold ${goldTxt}</span>
-          <span class="font-mono font-bold text-rose-400">StdDev ${sdTxt}</span>
-        `;
-        if (consReadoutClear) consReadoutClear.classList.toggle('hidden', consPinnedIdx === null);
-      };
-
-      updateConsReadout(null);
-      if (consReadoutClear) {
-        consReadoutClear.onclick = () => {
-          consPinnedIdx = null;
-          consHoverIdx = null;
-          updateConsReadout(null);
-          if (chartInstances['consistency']) chartInstances['consistency'].draw();
-        };
-      }
-
-      const consCrosshairPlugin = {
-        id: 'consistencyCrosshair',
-        afterDatasetsDraw(chart) {
-          const idx = consHoverIdx !== null ? consHoverIdx : consPinnedIdx;
-          if (idx === null || idx === undefined) return;
-          const meta = chart.getDatasetMeta(0);
-          const pt = meta && meta.data && meta.data[idx];
-          if (!pt || Number.isNaN(pt.x)) return;
-          const { ctx: c, chartArea } = chart;
-          if (!chartArea) return;
-          c.save();
-          c.beginPath();
-          c.setLineDash([3, 3]);
-          c.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-          c.lineWidth = 1.25;
-          c.moveTo(pt.x, chartArea.top);
-          c.lineTo(pt.x, chartArea.bottom);
-          c.stroke();
-          c.restore();
-        }
-      };
-
-      chartInstances['consistency'] = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Gold Rate % (9+10+X)',
-              data: sessions.map(s => s.gold_pct),
-              borderColor: '#eab308',
-              backgroundColor: 'rgba(234, 179, 8, 0.12)',
-              borderWidth: 2,
-              pointRadius: 2,
-              pointHoverRadius: 5,
-              yAxisID: 'yPct',
-              tension: 0.25,
-              fill: false
-            },
-            {
-              label: 'Arrow Spread StdDev',
-              data: sessions.map(s => s.arrow_std_dev),
-              borderColor: '#e11d48',
-              backgroundColor: 'rgba(225, 29, 72, 0.08)',
-              borderWidth: 2,
-              pointRadius: 2,
-              pointHoverRadius: 5,
-              yAxisID: 'yStd',
-              tension: 0.25,
-              fill: false
-            }
-          ]
-        },
-        plugins: [consCrosshairPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          onClick: (evt, _els, chart) => {
-            const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
-            if (!pts || pts.length === 0) {
-              consPinnedIdx = null;
-              consHoverIdx = null;
-              updateConsReadout(null);
-              chart.draw();
-              return;
-            }
-            const clickedIdx = pts[0].index;
-            consPinnedIdx = consPinnedIdx === clickedIdx ? null : clickedIdx;
-            consHoverIdx = null;
-            updateConsReadout(consPinnedIdx);
-            chart.draw();
-          },
-          plugins: {
-            tooltip: {
-              enabled: false,
-              external: (context) => {
-                const { tooltip } = context;
-                if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints || tooltip.dataPoints.length === 0) {
-                  consHoverIdx = null;
-                  updateConsReadout(consPinnedIdx);
-                  return;
-                }
-                const idx = tooltip.dataPoints[0].dataIndex;
-                consHoverIdx = idx;
-                updateConsReadout(idx);
-              }
-            }
-          },
-          scales: {
-            yPct: {
-              type: 'linear',
-              position: 'left',
-              min: 0,
-              max: 100,
-              title: { display: true, text: 'Gold Ring %' }
-            },
-            yStd: {
-              type: 'linear',
-              position: 'right',
-              min: 0,
-              max: 3.5,
-              grid: { drawOnChartArea: false },
-              title: { display: true, text: 'Std Dev (Points)' }
-            }
           }
         }
       });
