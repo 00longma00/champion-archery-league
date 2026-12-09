@@ -238,7 +238,10 @@ export function serializeTargetPattern(pattern) {
       const clk = Math.round(normalizeClock(a.clock) * 10) / 10;
       const ring = normalizeRing(a.ring, face_type);
       const spot = normalizeSpot(a.spot, face_type);
-      return spot === "single" ? [ring, posCode, clk] : [ring, posCode, clk, spot];
+      // Use compact plain objects (never nested arrays, which Firestore rejects).
+      return spot === "single"
+        ? { r: ring, p: posCode, c: clk }
+        : { r: ring, p: posCode, c: clk, s: spot };
     });
   const clusters = (Array.isArray(pattern.clusters) ? pattern.clusters : []).slice(0, 12).map(c => ({
     spot: normalizeSpot(c.spot, face_type),
@@ -281,10 +284,10 @@ export function deserializeTargetPattern(raw) {
     }
     if (!a || typeof a !== "object") return null;
     return {
-      ring: normalizeRing(a.ring, face_type),
-      pos: normalizePos(a.pos),
-      clock: normalizeClock(a.clock),
-      spot: normalizeSpot(a.spot, face_type)
+      ring: normalizeRing(a.ring ?? a.r, face_type),
+      pos: normalizePos(a.pos ?? a.p),
+      clock: normalizeClock(a.clock ?? a.c),
+      spot: normalizeSpot(a.spot ?? a.s ?? "single", face_type)
     };
   }).filter(Boolean);
 

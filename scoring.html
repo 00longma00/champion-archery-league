@@ -2228,7 +2228,7 @@
       clockToZoneIdx,
       getDiagnosticZone,
       isNfaaFace
-    } from './target-pattern.js?v=20261208a';
+    } from './target-pattern.js?v=20261208b';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -9109,7 +9109,11 @@
         }
       } catch (err) {
         console.error(err);
-        alert('Failed to save target pattern. Make sure you are signed in to this Private Hub.');
+        if (err && err.code === 'permission-denied') {
+          alert('Failed to save target pattern. Make sure you are signed in to this Private Hub.');
+        } else {
+          alert('Failed to save target pattern: ' + (err && err.message ? err.message : err));
+        }
       } finally {
         if (saveBtn) saveBtn.disabled = false;
         if (removeBtn) removeBtn.disabled = false;

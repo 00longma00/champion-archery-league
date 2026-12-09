@@ -69,11 +69,24 @@ test("parseTargetPatternText enforces MAX_TARGET_ARROWS cap", () => {
   assert.equal(res.pattern.arrows.length, MAX_TARGET_ARROWS);
 });
 
-test("serializeTargetPattern and deserializeTargetPattern roundtrip compactly", () => {
+test("serializeTargetPattern and deserializeTargetPattern roundtrip compactly without nested arrays", () => {
   const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
   const compact = serializeTargetPattern(parsed);
-  assert.ok(Array.isArray(compact.arrows[0]));
-  assert.deepEqual(compact.arrows[0], ["10", "o", 3]);
+  assert.equal(Array.isArray(compact.arrows[0]), false);
+  assert.deepEqual(compact.arrows[0], { r: "10", p: "o", c: 3 });
+
+  // Firestore rejects nested arrays anywhere in a document.
+  const hasNestedArray = (val, inArray = false) => {
+    if (Array.isArray(val)) {
+      if (inArray) return true;
+      return val.some(item => hasNestedArray(item, true));
+    }
+    if (val && typeof val === "object") {
+      return Object.values(val).some(v => hasNestedArray(v, false));
+    }
+    return false;
+  };
+  assert.equal(hasNestedArray(compact), false);
 
   const expanded = deserializeTargetPattern(compact);
   assert.equal(expanded.arrows.length, 6);
@@ -82,6 +95,12 @@ test("serializeTargetPattern and deserializeTargetPattern roundtrip compactly", 
   assert.equal(expanded.arrows[0].clock, 3);
   assert.equal(expanded.summary, parsed.summary);
   assert.equal(expanded.coaching_note, parsed.coaching_note);
+
+  // Still deserializes legacy tuple arrays cleanly if any exist.
+  const fromLegacy = deserializeTargetPattern({ ...compact, arrows: [["10", "o", 3]] });
+  assert.equal(fromLegacy.arrows[0].ring, "10");
+  assert.equal(fromLegacy.arrows[0].pos, "outer");
+  assert.equal(fromLegacy.arrows[0].clock, 3);
 });
 
 test("serializeTargetPattern preserves non-single spot for 3-spot faces", () => {
@@ -93,7 +112,7 @@ test("serializeTargetPattern preserves non-single spot for 3-spot faces", () => 
     ]
   }));
   const compact = serializeTargetPattern(res.pattern);
-  assert.deepEqual(compact.arrows[0], ["10", "i", 12, "top"]);
+  assert.deepEqual(compact.arrows[0], { r: "10", p: "i", c: 12, s: "top" });
   const expanded = deserializeTargetPattern(compact);
   assert.equal(expanded.arrows[0].spot, "top");
   assert.equal(expanded.arrows[1].spot, "bottom");
