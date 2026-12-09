@@ -1630,10 +1630,20 @@ export async function importPrivateScorecardSession(hubId = "long_weijia", { eve
     ...scoreDocs.map(s => ({ coll: "private_end_scores", id: s.id, data: s }))
   ];
 
-  for (const part of chunk(writes, 400)) {
-    const batch = writeBatch(db);
-    part.forEach(w => batch.set(doc(db, w.coll, w.id), w.data));
-    await batch.commit();
+  // Write child documents individually in parallel rather than in a single writeBatch:
+  // firestore.rules checks isMember() + parent event ownership (4 get/exists calls per doc),
+  // so putting 6+ docs in one writeBatch exceeds Firestore's 20-read rules limit per batch.
+  try {
+    for (const part of chunk(writes, 10)) {
+      await Promise.all(part.map(w => setDoc(doc(db, w.coll, w.id), w.data)));
+    }
+  } catch (err) {
+    // Best-effort cleanup so a failed import doesn't leave an empty event behind.
+    try { await deleteDoc(doc(db, "private_events", eventId)); } catch {}
+    if (isPermissionDenied(err)) {
+      throw new Error("Permission denied saving to this Private Hub. Unlock the hub again, then retry.");
+    }
+    throw err;
   }
 
   return { success: true, eventId, participantId: pId };

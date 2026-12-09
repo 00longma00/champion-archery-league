@@ -8283,6 +8283,10 @@
 
     async function saveImportedScorecardSession() {
       if (!importDraftState || !Array.isArray(importDraftState.ends) || importDraftState.ends.length === 0) return;
+      if (activePrivateHub && !(await confirmPrivateDevice(activePrivateHub, false))) {
+        closeImportScorecardModal();
+        return;
+      }
 
       const hubId = (activePrivateHub && activePrivateHub.id) ? activePrivateHub.id : 'long_weijia';
       const scoringType = (document.getElementById('import-meta-scoring') && document.getElementById('import-meta-scoring').value) || importDraftState.scoring_type || 'USAA_10';

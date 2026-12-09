@@ -290,3 +290,39 @@ test('saving bale assignments keeps the stored summary', async () => {
   assert.equal(afterDoc.running_total, undefined);
   assert.equal(afterDoc.scores, undefined);
 });
+
+test('importing a 10-end competition scorecard succeeds under firestore.rules', async () => {
+  const ends = Array.from({ length: 10 }, (_, i) => ({
+    round_number: 1,
+    end_number: i + 1,
+    arrows: ['10', '9', '8', '8', '7', '6'],
+    end_total: 48,
+    x_count: 0,
+    ten_count: 1
+  }));
+  const res = await adapter.importPrivateScorecardSession(hubId, {
+    event: {
+      name: 'Imported Competition 10x6',
+      date: today,
+      session_category: 'Competition',
+      distance: '18m',
+      target_face: 'Multi-color face',
+      rounds: 1,
+      ends_per_round: 10,
+      arrows_per_end: 6,
+      scoring_type: 'USAA_10',
+      status: 'COMPLETED'
+    },
+    participant: {
+      name: 'Alice Archer',
+      bow_category: 'BAREBOW'
+    },
+    ends
+  });
+  assert.equal(res.success, true);
+  const page = await adapter.getPrivateEventData(res.eventId, hubId, ['Alice Archer']);
+  assert.equal(page.data.participants[0].running_total, 480);
+  const storedPart = await adminGet(`private_participants/${res.participantId}`);
+  assert.equal(storedPart.score_summary.ends.length, 10);
+});
+
