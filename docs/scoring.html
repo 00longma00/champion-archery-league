@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Archery League &amp; Private Hub — Live Scoring</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
@@ -2171,13 +2175,13 @@
       getFeatureRequestCount,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261208a';
+    } from './firebase-adapter.js?v=20261209a';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261206d';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
-    import { applySiteTheme } from './site-themes.js?v=20261130';
+    import { applySiteTheme } from './site-themes.js?v=20261209a';
     import {
       normalizeBaleCapacities,
       baleCapacity,

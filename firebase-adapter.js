@@ -20,7 +20,7 @@ import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
-import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js";
+import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261206d";
 import {
   chunk,
   parseArrows,
@@ -41,7 +41,7 @@ import {
   buildLeagueHubCard,
   buildArcherAnalytics,
   createMergedPager
-} from "./scoring-data.js";
+} from "./scoring-data.js?v=20261208a";
 
 // Same SDK version as firebase-config.js; loaded only when the Private Hub needs it.
 const FIREBASE_AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";

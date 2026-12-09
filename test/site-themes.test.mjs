@@ -53,6 +53,8 @@ test('buildPerimeterLightsMarkup wraps all four edges with multi-color bulbs and
   for (const color of xmas.perimeterLights.palette) {
     assert.ok(html.includes(color.body), `includes multi-color bulb ${color.body}`);
   }
+  assert.ok(html.includes('site-twinkle-group'), 'groups bulbs into lightweight twinkle layers');
+  assert.ok(!html.includes('site-halo-twinkle'), 'avoids per-circle SVG transform animations');
 
   assert.equal(buildPerimeterLightsMarkup(getSiteTheme('default'), 1280, 720), '');
 });

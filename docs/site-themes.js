@@ -91,7 +91,7 @@ function buildFairyStripHorizontal(width, config, flipY, phase = 0) {
   const ySag = 12;
   const yLight = flipY ? 14 : 10;
   let wire = `M ${margin} ${yWire}`;
-  let lights = '';
+  const groups = ['', '', ''];
 
   for (let i = 0; i < count; i++) {
     const x1 = margin + i * step;
@@ -99,22 +99,26 @@ function buildFairyStripHorizontal(width, config, flipY, phase = 0) {
     const xm = (x1 + x2) / 2;
     wire += ` Q ${xm.toFixed(1)} ${ySag} ${x2.toFixed(1)} ${yWire}`;
     const c = config.palette[(i + phase) % config.palette.length];
-    const delay = (((i + phase) * 0.39) % 2.4).toFixed(2);
-    lights +=
-      `<g transform="translate(${xm.toFixed(1)} ${yLight})">` +
-        `<circle r="11" fill="${c.halo}" fill-opacity="0.22" class="site-halo-twinkle" style="animation-delay:-${delay}s"/>` +
-        `<circle r="5.5" fill="${c.body}" fill-opacity="0.4" class="site-halo-twinkle" style="animation-delay:-${delay}s"/>` +
-        `<circle r="3.1" fill="${c.body}" stroke="${c.stroke}" stroke-width="0.6" class="site-bulb-twinkle" style="animation-delay:-${delay}s"/>` +
-        `<circle cx="-0.8" cy="-0.8" r="1.2" fill="${c.core}" fill-opacity="0.9"/>` +
-      `</g>`;
+    const gIdx = (i + phase) % 3;
+    const xStr = xm.toFixed(1);
+    groups[gIdx] +=
+      `<circle cx="${xStr}" cy="${yLight}" r="10.5" fill="${c.halo}" fill-opacity="0.24"/>` +
+      `<circle cx="${xStr}" cy="${yLight}" r="5.2" fill="${c.body}" fill-opacity="0.42"/>` +
+      `<circle cx="${xStr}" cy="${yLight}" r="3.1" fill="${c.body}" stroke="${c.stroke}" stroke-width="0.6"/>` +
+      `<circle cx="${(xm - 0.8).toFixed(1)}" cy="${(yLight - 0.8).toFixed(1)}" r="1.2" fill="${c.core}" fill-opacity="0.9"/>`;
   }
 
-  return (
+  const wireSvg =
     `<svg viewBox="0 0 ${safeW} 24" width="${safeW}" height="24" class="site-strand-svg-h" aria-hidden="true">` +
       `<path d="${wire}" fill="none" stroke="${config.wireColor || '#14532d'}" stroke-width="1.4" stroke-opacity="0.65"/>` +
-      lights +
-    `</svg>`
-  );
+    `</svg>`;
+  const bulbLayers = groups
+    .map((markup, idx) => markup
+      ? `<svg viewBox="0 0 ${safeW} 24" width="${safeW}" height="24" class="site-strand-svg-h site-strand-layer site-twinkle-group site-twinkle-${idx}" aria-hidden="true">${markup}</svg>`
+      : '')
+    .join('');
+
+  return wireSvg + bulbLayers;
 }
 
 function buildFairyStripVertical(height, config, side, phase = 0) {
@@ -128,7 +132,7 @@ function buildFairyStripVertical(height, config, side, phase = 0) {
   const xSag = 12;
   const xLight = isLeft ? 10 : 14;
   let wire = `M ${xWire} ${margin}`;
-  let lights = '';
+  const groups = ['', '', ''];
 
   for (let i = 0; i < count; i++) {
     const y1 = margin + i * step;
@@ -136,22 +140,26 @@ function buildFairyStripVertical(height, config, side, phase = 0) {
     const ym = (y1 + y2) / 2;
     wire += ` Q ${xSag} ${ym.toFixed(1)} ${xWire} ${y2.toFixed(1)}`;
     const c = config.palette[(i + phase) % config.palette.length];
-    const delay = (((i + phase) * 0.43) % 2.4).toFixed(2);
-    lights +=
-      `<g transform="translate(${xLight} ${ym.toFixed(1)})">` +
-        `<circle r="11" fill="${c.halo}" fill-opacity="0.22" class="site-halo-twinkle" style="animation-delay:-${delay}s"/>` +
-        `<circle r="5.5" fill="${c.body}" fill-opacity="0.4" class="site-halo-twinkle" style="animation-delay:-${delay}s"/>` +
-        `<circle r="3.1" fill="${c.body}" stroke="${c.stroke}" stroke-width="0.6" class="site-bulb-twinkle" style="animation-delay:-${delay}s"/>` +
-        `<circle cx="-0.8" cy="-0.8" r="1.2" fill="${c.core}" fill-opacity="0.9"/>` +
-      `</g>`;
+    const gIdx = (i + phase) % 3;
+    const yStr = ym.toFixed(1);
+    groups[gIdx] +=
+      `<circle cx="${xLight}" cy="${yStr}" r="10.5" fill="${c.halo}" fill-opacity="0.24"/>` +
+      `<circle cx="${xLight}" cy="${yStr}" r="5.2" fill="${c.body}" fill-opacity="0.42"/>` +
+      `<circle cx="${xLight}" cy="${yStr}" r="3.1" fill="${c.body}" stroke="${c.stroke}" stroke-width="0.6"/>` +
+      `<circle cx="${(xLight - 0.8).toFixed(1)}" cy="${(ym - 0.8).toFixed(1)}" r="1.2" fill="${c.core}" fill-opacity="0.9"/>`;
   }
 
-  return (
+  const wireSvg =
     `<svg viewBox="0 0 24 ${safeH}" width="24" height="${safeH}" class="site-strand-svg-v" aria-hidden="true">` +
       `<path d="${wire}" fill="none" stroke="${config.wireColor || '#14532d'}" stroke-width="1.4" stroke-opacity="0.65"/>` +
-      lights +
-    `</svg>`
-  );
+    `</svg>`;
+  const bulbLayers = groups
+    .map((markup, idx) => markup
+      ? `<svg viewBox="0 0 24 ${safeH}" width="24" height="${safeH}" class="site-strand-svg-v site-strand-layer site-twinkle-group site-twinkle-${idx}" aria-hidden="true">${markup}</svg>`
+      : '')
+    .join('');
+
+  return wireSvg + bulbLayers;
 }
 
 // Build full 4-sided perimeter lights + corner garlands sized to exact viewport pixels
@@ -197,31 +205,29 @@ function buildThemeCss(theme) {
 
   return `
     @keyframes siteSnowFall {
-      0% { transform: translateY(-16px) translateX(0px); opacity: 0; }
+      0% { transform: translate3d(0, -16px, 0); opacity: 0; }
       12% { opacity: 0.65; }
       88% { opacity: 0.5; }
-      100% { transform: translateY(104vh) translateX(18px); opacity: 0; }
+      100% { transform: translate3d(18px, 104vh, 0); opacity: 0; }
     }
-    @keyframes siteBulbTwinkle {
-      0%, 100% { opacity: 0.68; }
+    @keyframes siteGroupTwinkle {
+      0%, 100% { opacity: 0.55; }
       50% { opacity: 1; }
     }
-    @keyframes siteHaloTwinkle {
-      0%, 100% { opacity: 0.22; transform: scale(0.86); }
-      50% { opacity: 0.78; transform: scale(1.22); }
+    .site-twinkle-group {
+      animation: siteGroupTwinkle 2.8s ease-in-out infinite;
+      will-change: opacity;
     }
-    .site-bulb-twinkle { animation: siteBulbTwinkle 2.4s ease-in-out infinite; }
-    .site-halo-twinkle {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: siteHaloTwinkle 2.4s ease-in-out infinite;
-    }
+    .site-twinkle-0 { animation-delay: 0s; }
+    .site-twinkle-1 { animation-delay: -0.93s; }
+    .site-twinkle-2 { animation-delay: -1.86s; }
     #site-theme-lights {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 40;
       overflow: hidden;
+      contain: strict;
     }
     .site-strand-pos { position: absolute; pointer-events: none; }
     .site-strand-top { top: 0; left: 0; right: 0; height: 24px; }
@@ -230,6 +236,7 @@ function buildThemeCss(theme) {
     .site-strand-right { top: 0; bottom: 0; right: 0; width: 24px; }
     .site-strand-svg-h { display: block; width: 100%; height: 24px; overflow: visible; }
     .site-strand-svg-v { display: block; width: 24px; height: 100%; overflow: visible; }
+    .site-strand-layer { position: absolute; inset: 0; pointer-events: none; }
     .site-corner-pos { position: absolute; pointer-events: none; }
     .site-corner-tl { top: 0; left: 0; }
     .site-corner-tr { top: 0; right: 0; }
@@ -245,18 +252,20 @@ function buildThemeCss(theme) {
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
+      contain: strict;
     }
     .site-theme-particle {
       position: absolute;
       top: -16px;
       pointer-events: none;
       user-select: none;
+      will-change: transform, opacity;
       animation-name: siteSnowFall;
       animation-timing-function: linear;
       animation-iteration-count: infinite;
     }
     html[data-site-theme="${id}"] body {
-      ${theme.bodyBackground ? `background: ${theme.bodyBackground} !important; background-attachment: fixed !important;` : ''}
+      ${theme.bodyBackground ? `background: ${theme.bodyBackground} !important;` : ''}
       padding-left: max(22px, env(safe-area-inset-left));
       padding-right: max(22px, env(safe-area-inset-right));
       padding-top: max(24px, env(safe-area-inset-top));
@@ -291,12 +300,13 @@ function buildThemeCss(theme) {
       color: ${theme.ctaTextColor || '#ffffff'} !important;
     }` : ''}
     @media (prefers-reduced-motion: reduce) {
-      .site-bulb-twinkle, .site-halo-twinkle, .site-theme-particle { animation: none !important; }
+      .site-twinkle-group, .site-theme-particle { animation: none !important; }
     }
   `;
 }
 
 let resizeHandler = null;
+let pendingMountRaf = null;
 
 export function applySiteTheme(themeName = ACTIVE_SITE_THEME) {
   if (typeof document === 'undefined') return getSiteTheme(themeName);
@@ -311,6 +321,10 @@ export function applySiteTheme(themeName = ACTIVE_SITE_THEME) {
   if (resizeHandler && typeof window !== 'undefined') {
     window.removeEventListener('resize', resizeHandler);
     resizeHandler = null;
+  }
+  if (pendingMountRaf && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(pendingMountRaf);
+    pendingMountRaf = null;
   }
 
   // Update optional header pill & RSVP emoji hooks cleanly for both themed and default states
@@ -337,7 +351,7 @@ export function applySiteTheme(themeName = ACTIVE_SITE_THEME) {
     return theme;
   }
 
-  // Inject theme stylesheet
+  // Inject theme stylesheet immediately so colors/layout never flash
   let styleEl = document.getElementById('site-theme-style');
   if (!styleEl) {
     styleEl = document.createElement('style');
@@ -346,41 +360,52 @@ export function applySiteTheme(themeName = ACTIVE_SITE_THEME) {
   }
   styleEl.textContent = buildThemeCss(theme);
 
-  // Mount full-perimeter lights wrapper
-  if (theme.perimeterLights) {
-    let lightsEl = document.getElementById('site-theme-lights');
-    if (!lightsEl) {
-      lightsEl = document.createElement('div');
-      lightsEl.id = 'site-theme-lights';
-      lightsEl.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(lightsEl);
-    }
-    const renderLights = () => {
-      lightsEl.innerHTML = buildPerimeterLightsMarkup(theme, window.innerWidth, window.innerHeight);
-    };
-    renderLights();
-    let resizeTimer = null;
-    resizeHandler = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(renderLights, 150);
-    };
-    window.addEventListener('resize', resizeHandler, { passive: true });
-  } else {
-    removeEl('site-theme-lights');
-  }
+  // Defer decorative SVG lights & snow particles until after first paint so they
+  // don't block initial HTML/data rendering.
+  const mountDecorations = () => {
+    pendingMountRaf = null;
+    if (document.documentElement.dataset.siteTheme !== theme.id) return;
 
-  // Mount ambient particles layer behind cards
-  if (theme.particles) {
-    let particlesEl = document.getElementById('site-theme-particles');
-    if (!particlesEl) {
-      particlesEl = document.createElement('div');
-      particlesEl.id = 'site-theme-particles';
-      particlesEl.setAttribute('aria-hidden', 'true');
-      document.body.prepend(particlesEl);
+    if (theme.perimeterLights) {
+      let lightsEl = document.getElementById('site-theme-lights');
+      if (!lightsEl) {
+        lightsEl = document.createElement('div');
+        lightsEl.id = 'site-theme-lights';
+        lightsEl.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(lightsEl);
+      }
+      const renderLights = () => {
+        lightsEl.innerHTML = buildPerimeterLightsMarkup(theme, window.innerWidth, window.innerHeight);
+      };
+      renderLights();
+      let resizeTimer = null;
+      resizeHandler = () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderLights, 150);
+      };
+      window.addEventListener('resize', resizeHandler, { passive: true });
+    } else {
+      removeEl('site-theme-lights');
     }
-    particlesEl.innerHTML = buildParticlesMarkup(theme);
+
+    if (theme.particles) {
+      let particlesEl = document.getElementById('site-theme-particles');
+      if (!particlesEl) {
+        particlesEl = document.createElement('div');
+        particlesEl.id = 'site-theme-particles';
+        particlesEl.setAttribute('aria-hidden', 'true');
+        document.body.prepend(particlesEl);
+      }
+      particlesEl.innerHTML = buildParticlesMarkup(theme);
+    } else {
+      removeEl('site-theme-particles');
+    }
+  };
+
+  if (typeof requestAnimationFrame === 'function') {
+    pendingMountRaf = requestAnimationFrame(mountDecorations);
   } else {
-    removeEl('site-theme-particles');
+    mountDecorations();
   }
 
   return theme;

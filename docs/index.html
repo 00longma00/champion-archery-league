@@ -7,11 +7,15 @@
   <meta name="description" content="Weekly Archery League Attendance, RSVP Tracker, and Live Tournament Scoring Hub">
   <meta property="og:title" content="Champion Archery League - RSVP & Scoring">
   <meta property="og:description" content="Weekly Archery League Attendance, RSVP Tracker, and Live Tournament Scoring Hub">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
@@ -500,13 +504,13 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest } from './firebase-adapter.js?v=20261206f';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest } from './firebase-adapter.js?v=20261209a';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261206d';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
-  import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261130';
+  import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
     // Every spelling of an archer ("Long", "Long Ma") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appState = null;
@@ -622,6 +626,9 @@
     }
 
     function renderAvatarPickerButtons() {
+      const grid = document.getElementById('avatar-picker-grid');
+      if (grid && grid.classList.contains('hidden')) return;
+
       const currentId = document.getElementById('selected-avatar-id').value || 'default_target';
       const extraTab = ACTIVE_THEME_PACK.extraTab;
       const showingExtra = Boolean(extraTab && activeAvatarPickerTab === extraTab.id);
