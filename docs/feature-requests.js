@@ -114,9 +114,9 @@ function ensureModal() {
       <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
         <div class="flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-lightbulb text-amber-500"></i>
-          <h3 class="text-sm font-extrabold text-slate-900 truncate">Feature Requests &amp; Idea Board</h3>
+          <h3 class="text-sm font-extrabold text-slate-900 truncate">Ideas &amp; Bug Reports</h3>
         </div>
-        <button type="button" id="frm-close" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg transition cursor-pointer" aria-label="Close feature requests">
+        <button type="button" id="frm-close" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg transition cursor-pointer" aria-label="Close ideas and bug reports">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -129,11 +129,11 @@ function ensureModal() {
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="frm-message" class="text-xs font-bold text-slate-600">What would you like to see?</label>
+            <label for="frm-message" class="text-xs font-bold text-slate-600">Share an idea or report a bug</label>
             <span id="frm-char-count" class="text-[11px] font-mono text-slate-400">0 / ${FEATURE_MAX_CHARS}</span>
           </div>
           <textarea id="frm-message" rows="2" maxlength="${FEATURE_MAX_CHARS}"
-            placeholder="e.g., Show personal best arrow average on the leaderboard..."
+            placeholder="e.g., Show personal best arrow average, or report a slow page / bug..."
             class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"></textarea>
         </div>
 
@@ -211,24 +211,24 @@ export function initFeatureRequests({
       if (bannerText) {
         bannerText.innerHTML = `
           <i class="fa-solid fa-lightbulb text-amber-400"></i>
-          <span class="font-bold text-white">League Idea Board</span>
+          <span class="font-bold text-white">Ideas &amp; Bug Reports</span>
           <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 tabular-nums">${escapeHtml(formatIdeaCountLabel(n))}</span>
         `;
       }
       triggerBtn.innerHTML = `
-        <span>👍</span>
-        <span>Vote or Suggest</span>
+        <i class="fa-solid fa-bug text-amber-400"></i>
+        <span>Suggest / Report Bug</span>
       `;
     } else {
       if (bannerText) {
         bannerText.innerHTML = `
           <i class="fa-solid fa-lightbulb text-amber-400"></i>
-          <span>Have an idea to make the league app better?</span>
+          <span>Have an idea or spotted a bug?</span>
         `;
       }
       triggerBtn.innerHTML = `
-        <i class="fa-solid fa-comment-dots text-amber-400"></i>
-        <span>Request a Feature</span>
+        <i class="fa-solid fa-bug text-amber-400"></i>
+        <span>Suggest / Report Bug</span>
       `;
     }
   }
@@ -286,8 +286,8 @@ export function initFeatureRequests({
       listEl.innerHTML = `
         <div class="text-center py-6 px-3 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500">
           ${items.length === 0
-            ? 'No ideas yet — be the first to suggest a feature for the league!'
-            : 'No ideas in this category yet.'}
+            ? 'No ideas or bug reports yet — be the first to share feedback for the league!'
+            : 'No entries in this category yet.'}
         </div>
       `;
       return;
@@ -296,7 +296,9 @@ export function initFeatureRequests({
     listEl.innerHTML = visible.map(item => {
       const voted = votedIds.has(item.id);
       const catStyle = CATEGORY_BADGE_STYLES[item.category] || CATEGORY_BADGE_STYLES.Idea;
-      const statusBadge = STATUS_BADGE_HTML[item.status] || '';
+      const statusBadge = item.status === 'done' && item.category === 'Bug'
+        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">✓ Fixed</span>'
+        : (STATUS_BADGE_HTML[item.status] || '');
       const authorText = item.author ? escapeHtml(item.author) : 'Anonymous';
       const relTime = formatShortRelativeTime(item.created_at);
       const isDone = item.status === 'done';

@@ -20,7 +20,7 @@ import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
-import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261206d";
+import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209b";
 import {
   chunk,
   parseArrows,

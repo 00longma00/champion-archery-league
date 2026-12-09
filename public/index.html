@@ -231,6 +231,19 @@
       </div>
     </header>
 
+    <!-- Slim Ideas & Bug Reports Pill Banner -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div id="feature-request-banner-text" class="flex items-center gap-2 text-xs text-slate-300">
+        <i class="fa-solid fa-lightbulb text-amber-400"></i>
+        <span>Have an idea or spotted a bug?</span>
+      </div>
+      <button id="feature-request-btn" type="button"
+              class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+        <i class="fa-solid fa-bug text-amber-400"></i>
+        <span>Suggest / Report Bug</span>
+      </button>
+    </section>
+
     <!-- League Status & Event Banner -->
     <section id="banner-card" class="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-slate-800/80 p-5 shadow-2xl backdrop-blur-sm wa-target-bg">
       <!-- WA 5-Color Target Top Strip -->
@@ -404,19 +417,6 @@
       </div>
     </section>
 
-    <!-- Slim Feature Request & Idea Board Banner -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-      <div id="feature-request-banner-text" class="flex items-center gap-2 text-xs text-slate-300">
-        <i class="fa-solid fa-lightbulb text-amber-400"></i>
-        <span>Have an idea to make the league app better?</span>
-      </div>
-      <button id="feature-request-btn" type="button"
-              class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-        <i class="fa-solid fa-comment-dots text-amber-400"></i>
-        <span>Request a Feature</span>
-      </button>
-    </section>
-
     <!-- Footer -->
     <footer class="text-center text-xs text-slate-500 pb-8 space-y-2">
       <div class="flex items-center justify-center gap-4">
@@ -504,9 +504,9 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest } from './firebase-adapter.js?v=20261209a';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest } from './firebase-adapter.js?v=20261209b';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
-  import { initFeatureRequests } from './feature-requests.js?v=20261206d';
+  import { initFeatureRequests } from './feature-requests.js?v=20261209b';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';

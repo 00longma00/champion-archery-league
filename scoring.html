@@ -442,16 +442,16 @@
         <div id="hub-pagination-controls" class="pt-1"></div>
       </section>
 
-      <!-- Slim Feature Request & Idea Board Banner -->
+      <!-- Slim Ideas & Bug Reports Banner -->
       <section class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
         <div id="feature-request-banner-text" class="flex items-center gap-2 text-xs text-slate-300">
           <i class="fa-solid fa-lightbulb text-amber-400"></i>
-          <span>Have an idea to make the league app better?</span>
+          <span>Have an idea or spotted a bug?</span>
         </div>
         <button id="feature-request-btn" type="button"
                 class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-          <i class="fa-solid fa-comment-dots text-amber-400"></i>
-          <span>Request a Feature</span>
+          <i class="fa-solid fa-bug text-amber-400"></i>
+          <span>Suggest / Report Bug</span>
         </button>
       </section>
     </div>
@@ -2175,9 +2175,9 @@
       getFeatureRequestCount,
       submitFeatureRequest,
       voteFeatureRequest
-    } from './firebase-adapter.js?v=20261209a';
+    } from './firebase-adapter.js?v=20261209b';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
-    import { initFeatureRequests } from './feature-requests.js?v=20261206d';
+    import { initFeatureRequests } from './feature-requests.js?v=20261209b';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261130';
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
