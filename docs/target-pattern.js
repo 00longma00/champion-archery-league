@@ -611,7 +611,7 @@ export function getDiagnosticZone(visualIdx, hand = "RH") {
 // PURE SVG RENDERING HELPERS (USED FOR THUMBNAILS, RECONSTRUCTION, OVERLAYS)
 // ============================================================================
 
-export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, faceType = "USAA_SINGLE") {
+export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 10.0, faceType = "USAA_SINGLE") {
   const nfaa = isNfaaFace(faceType);
   const effMax = nfaa ? Math.min(5.0, maxRingRadius) : maxRingRadius;
   const pxPerRing = outerPx / effMax;
@@ -626,10 +626,10 @@ export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, fac
         { r: 0.5, fill: "#f8fafc", stroke: "#1d4ed8" }
       ]
     : [
-        { r: 10, fill: "#f8fafc", stroke: "#94a3b8" },
+        { r: 10, fill: "#f8fafc", stroke: "#64748b" },
         { r: 9, fill: "#f8fafc", stroke: "#94a3b8" },
-        { r: 8, fill: "#1e293b", stroke: "#94a3b8" },
-        { r: 7, fill: "#1e293b", stroke: "#64748b" },
+        { r: 8, fill: "#111827", stroke: "#94a3b8" },
+        { r: 7, fill: "#111827", stroke: "#64748b" },
         { r: 6, fill: "#0ea5e9", stroke: "#0c4a6e" },
         { r: 5, fill: "#0ea5e9", stroke: "#0c4a6e" },
         { r: 4, fill: "#ef4444", stroke: "#7f1d1d" },
@@ -653,7 +653,7 @@ export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, fac
 export function buildTargetSvgMarkup(pattern, options = {}) {
   const pat = deserializeTargetPattern(pattern);
   const size = options.size || 220;
-  const zoomed = options.zoomed !== false;
+  const zoomed = Boolean(options.zoomed);
   const showPins = options.pins !== false;
   const showHeat = Boolean(options.heat);
   const showCenter = options.center !== false;

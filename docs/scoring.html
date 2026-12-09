@@ -2022,7 +2022,7 @@
                 <div class="text-[10px] text-slate-400">Drag any black pin to nudge an arrow if needed</div>
               </div>
               <button type="button" id="tp-zoom-btn" onclick="toggleTargetPatternModalZoom()" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:border-emerald-500/50 transition">
-                Zoom: 5–10
+                Full: 1–10
               </button>
             </div>
 
@@ -2228,7 +2228,7 @@
       clockToZoneIdx,
       getDiagnosticZone,
       isNfaaFace
-    } from './target-pattern.js?v=20261208b';
+    } from './target-pattern.js?v=20261208c';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -7268,7 +7268,7 @@
     }
 
     let expandedJournalTargetKey = null;
-    let journalReconZoom = true;
+    let journalReconZoom = false;
     let journalReconLayers = { pins: true, heat: true, center: true };
 
     function toggleJournalTargetExpand(sessionKey) {
@@ -7343,7 +7343,7 @@
           const safeKey = escapeHtml(sKey).replace(/'/g, "\\'");
 
           const thumbHtml = pat
-            ? `<div onclick="event.stopPropagation(); toggleJournalTargetExpand('${safeKey}')" title="Click to toggle full target reconstruction" class="shrink-0 cursor-pointer rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">${buildTargetSvgMarkup(pat, { size: 54, zoomed: true, pins: true, center: true })}</div>`
+            ? `<div onclick="event.stopPropagation(); toggleJournalTargetExpand('${safeKey}')" title="Click to toggle full target reconstruction" class="shrink-0 cursor-pointer rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">${buildTargetSvgMarkup(pat, { size: 54, zoomed: false, pins: true, center: true })}</div>`
             : '';
 
           const targetBadgesHtml = (pat && tStats)
@@ -8488,7 +8488,7 @@
 
     let tpModalContext = null; // { eventId, participantId, archerName, eventName, source: 'scorecard' | 'analytics', existingPattern }
     let tpModalDraft = null;
-    let tpModalZoomed = true;
+    let tpModalZoomed = false;
     let tpModalDraggingIdx = null;
 
     const TARGET_OVERLAY_PALETTE = ['#6366f1', '#f59e0b', '#0ea5e9', '#ec4899', '#10b981', '#a855f7'];
@@ -8570,7 +8570,7 @@
       const agg = computeTargetStats(allPts);
 
       // Build multi-session overlay SVG
-      const cx = 150, cy = 150, outerPx = 132, maxR = 6.0;
+      const cx = 150, cy = 150, outerPx = 132, maxR = 10.0;
       const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, 'USAA_SINGLE');
       let body = ringsMarkup;
 
@@ -8811,7 +8811,7 @@
         const st = computeTargetStats(pat);
         if (previewEl) {
           previewEl.innerHTML = `
-            ${buildTargetSvgMarkup(pat, { size: 46, zoomed: true, pins: true, center: true })}
+            ${buildTargetSvgMarkup(pat, { size: 46, zoomed: false, pins: true, center: true })}
             <div class="min-w-0">
               <div class="text-xs font-bold text-white">Target Pattern Attached (${st.count} arrows)</div>
               <div class="text-[11px] text-slate-400 truncate">Center: Ring ${st.centerRing} · ${formatClock(st.centerClock)} • Spread: ${st.radius.toFixed(2)}r</div>
@@ -8869,7 +8869,7 @@
 
     function openTargetPatternModal(ctx) {
       tpModalContext = ctx;
-      tpModalZoomed = true;
+      tpModalZoomed = false;
       tpModalDraggingIdx = null;
       const existing = deserializeTargetPattern(ctx.existingPattern);
       tpModalDraft = existing ? JSON.parse(JSON.stringify(existing)) : null;
@@ -8883,7 +8883,7 @@
       const statusEl = document.getElementById('tp-json-status');
       const removeBtn = document.getElementById('btn-remove-tp');
       const zoomBtn = document.getElementById('tp-zoom-btn');
-      if (zoomBtn) zoomBtn.textContent = 'Zoom: 5–10';
+      if (zoomBtn) zoomBtn.textContent = 'Full: 1–10';
 
       if (tpModalDraft) {
         if (inputEl) inputEl.value = JSON.stringify(tpModalDraft, null, 2);
