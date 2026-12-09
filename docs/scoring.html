@@ -8212,6 +8212,9 @@
       onAnalyticsTargetDayChange,
       inspectLatestSavedTarget,
       setAnalyticsDiagHand,
+      setInlineTargetTab,
+      setInlineDiagHand,
+      setInlineDiagZone,
       renderAnalyticsTargetPatternSection,
       toggleJournalTargetExpand,
       toggleJournalReconLayer,
@@ -8734,29 +8737,166 @@
       if (fixEl) fixEl.textContent = z.fix;
     }
 
-    // ---------- INLINE TARGET RECONSTRUCTION (SCORE PAGE + SCORECARD MODAL) ----------
-    function buildInlineTargetReconstructionHtml(pat, { title = 'Target Reconstruction', editOnclick = '', size = 185 } = {}) {
+    // ---------- INLINE TARGET RECONSTRUCTION + DIAGNOSTIC WHEEL (SCORE PAGE + SCORECARD MODAL) ----------
+    const inlineTargetViewState = {}; // cardKey -> { tab: 'target' | 'diagnostic', hand: 'RH' | 'LH', zone: number | null }
+
+    function getInlineTargetState(cardKey, defaultZone = 3) {
+      if (!inlineTargetViewState[cardKey]) {
+        inlineTargetViewState[cardKey] = { tab: 'target', hand: analyticsDiagHand || 'RH', zone: defaultZone };
+      }
+      return inlineTargetViewState[cardKey];
+    }
+
+    function rerenderInlineTargetViews() {
+      renderLeaderboardTargetPatterns();
+      if (activeEventData && window.currentScorecardParticipantId) {
+        const p = (activeEventData.participants || []).find(a => a.id === window.currentScorecardParticipantId);
+        if (p) renderScorecardModalTargetBox(p);
+      }
+    }
+
+    function setInlineTargetTab(cardKey, tab) {
+      const st = getInlineTargetState(cardKey);
+      st.tab = tab === 'diagnostic' ? 'diagnostic' : 'target';
+      rerenderInlineTargetViews();
+    }
+
+    function setInlineDiagHand(cardKey, hand) {
+      const st = getInlineTargetState(cardKey);
+      st.hand = hand === 'LH' ? 'LH' : 'RH';
+      rerenderInlineTargetViews();
+    }
+
+    function setInlineDiagZone(cardKey, zoneIdx) {
+      const st = getInlineTargetState(cardKey);
+      st.zone = Number(zoneIdx) || 0;
+      rerenderInlineTargetViews();
+    }
+
+    function buildInlineDiagnosticWheelHtml(st, { cardKey, hand = 'RH', selectedZone = 3 } = {}) {
+      const safeKey = escapeHtml(cardKey || '').replace(/'/g, "\\'");
+      const hasUserGroup = st && st.count > 0;
+      const userZoneIdx = hasUserGroup ? clockToZoneIdx(st.centerClock) : -1;
+      const cx = 180, cy = 180, outerR = 160, innerR = 44;
+
+      let wedgesSvg = '';
+      for (let i = 0; i < 8; i++) {
+        const startDeg = -90 + (i * 45) - 22.5;
+        const endDeg = startDeg + 45;
+        const a1 = (startDeg * Math.PI) / 180;
+        const a2 = (endDeg * Math.PI) / 180;
+        const x1o = cx + outerR * Math.cos(a1), y1o = cy + outerR * Math.sin(a1);
+        const x2o = cx + outerR * Math.cos(a2), y2o = cy + outerR * Math.sin(a2);
+        const x1i = cx + innerR * Math.cos(a2), y1i = cy + innerR * Math.sin(a2);
+        const x2i = cx + innerR * Math.cos(a1), y2i = cy + innerR * Math.sin(a1);
+        const d = `M ${x1o.toFixed(1)} ${y1o.toFixed(1)} A ${outerR} ${outerR} 0 0 1 ${x2o.toFixed(1)} ${y2o.toFixed(1)} L ${x1i.toFixed(1)} ${y1i.toFixed(1)} A ${innerR} ${innerR} 0 0 0 ${x2i.toFixed(1)} ${y2i.toFixed(1)} Z`;
+
+        const isSel = selectedZone === i;
+        const isMatch = userZoneIdx === i;
+        const fill = isSel
+          ? 'rgba(16, 185, 129, 0.30)'
+          : isMatch
+            ? 'rgba(245, 158, 11, 0.20)'
+            : (i % 2 === 0 ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.06)');
+        const stroke = isSel ? '#10b981' : '#334155';
+        const sw = isSel ? 2.4 : 1.1;
+        const midRad = ((startDeg + 22.5) * Math.PI) / 180;
+        const info = getDiagnosticZone(i, hand);
+
+        wedgesSvg += `
+          <path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" onclick="setInlineDiagZone('${safeKey}', ${i})" class="cursor-pointer transition-colors" />
+          <text x="${(cx + 122 * Math.cos(midRad)).toFixed(1)}" y="${(cy + 122 * Math.sin(midRad) + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="${isSel ? '800' : '700'}" fill="${isSel ? '#ffffff' : '#94a3b8'}" class="pointer-events-none">${escapeHtml(info.short)}</text>
+        `;
+      }
+
+      let markerSvg = '';
+      if (hasUserGroup) {
+        const pxPerRing = (outerR - 14) / 5.5;
+        const clampedR = Math.min(5.2, Math.max(0.6, st.offset));
+        const ang = clockToAngleRad(st.centerClock);
+        const ux = cx + clampedR * pxPerRing * Math.cos(ang);
+        const uy = cy + clampedR * pxPerRing * Math.sin(ang);
+        markerSvg = `
+          <circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="10" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1.8" class="pointer-events-none" />
+          <line x1="${(ux - 6).toFixed(1)}" y1="${uy.toFixed(1)}" x2="${(ux + 6).toFixed(1)}" y2="${uy.toFixed(1)}" stroke="#10b981" stroke-width="2.2" class="pointer-events-none" />
+          <line x1="${ux.toFixed(1)}" y1="${(uy - 6).toFixed(1)}" x2="${ux.toFixed(1)}" y2="${(uy + 6).toFixed(1)}" stroke="#10b981" stroke-width="2.2" class="pointer-events-none" />
+        `;
+      }
+
+      const z = getDiagnosticZone(selectedZone, hand);
+      const isMatchingUser = hasUserGroup && selectedZone === userZoneIdx;
+      const rhCls = hand === 'RH'
+        ? 'px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40'
+        : 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white border border-transparent';
+      const lhCls = hand === 'LH'
+        ? 'px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-amber-300 border border-amber-500/40'
+        : 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white border border-transparent';
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-400">Tap any wedge to inspect causes · Green <strong class="text-emerald-400">+</strong> = this session's center</span>
+            <div class="inline-flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800 shrink-0">
+              <button type="button" onclick="setInlineDiagHand('${safeKey}', 'RH')" class="${rhCls}">RH</button>
+              <button type="button" onclick="setInlineDiagHand('${safeKey}', 'LH')" class="${lhCls}">LH</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-3.5 items-start">
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 360 360" class="w-full max-w-[235px] h-auto select-none" role="img" aria-label="Session shot diagnostic wheel">
+                ${wedgesSvg}
+                <circle cx="${cx}" cy="${cy}" r="88" fill="none" stroke="#ef4444" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 3" class="pointer-events-none" />
+                <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="#facc15" stroke="#854d0e" stroke-width="1.5" class="pointer-events-none" />
+                <circle cx="${cx}" cy="${cy}" r="21" fill="#facc15" stroke="#854d0e" stroke-width="1" class="pointer-events-none" />
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#713f12" class="pointer-events-none">X</text>
+                ${markerSvg}
+              </svg>
+            </div>
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-3 space-y-2.5 text-xs min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-slate-800">
+                <div>
+                  <div class="text-xs font-black text-white">${escapeHtml(z.label)} Impacts (${hand === 'RH' ? 'Right-Handed' : 'Left-Handed'})</div>
+                  <div class="text-[10px] text-slate-400">Clock zone: ${escapeHtml(z.clock)}</div>
+                </div>
+                ${isMatchingUser ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">Matches this shoot</span>` : ''}
+              </div>
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-slate-200">Common Form Causes</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-300">${z.form.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-slate-200">Equipment &amp; Tuning Checks</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-300">${z.equip.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="text-[11px] font-bold text-emerald-300 mb-0.5">Quick Fixes to Try</div>
+                <p class="text-[11px] text-slate-200 leading-relaxed">${escapeHtml(z.fix)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildInlineTargetReconstructionHtml(pat, { cardKey = 'default', title = 'Target Reconstruction', editOnclick = '', size = 185 } = {}) {
       const st = computeTargetStats(pat);
+      const defaultZone = st.count > 0 ? clockToZoneIdx(st.centerClock) : 3;
+      const viewState = getInlineTargetState(cardKey, defaultZone);
+      const safeKey = escapeHtml(cardKey).replace(/'/g, "\\'");
+      const isDiag = viewState.tab === 'diagnostic';
+
       const hvLabel = st.hvRatio > 1.15
         ? `H–L ${st.hvRatio.toFixed(1)}× wider`
         : st.hvRatio < 0.85
           ? `L–R ${(1 / Math.max(0.05, st.hvRatio)).toFixed(1)}× wider`
           : 'Balanced L–R / H–L';
-      return `
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-extrabold text-white flex items-center gap-1.5 min-w-0">
-              <i class="fa-solid fa-crosshairs text-emerald-400 shrink-0"></i>
-              <span class="truncate">${escapeHtml(title)}</span>
-              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">${st.count} arr</span>
-            </div>
-            ${editOnclick ? `
-              <button type="button" onclick="${editOnclick}" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-bold px-2.5 py-1 rounded-lg text-[11px] transition shrink-0 flex items-center gap-1">
-                <i class="fa-solid fa-pen-to-square"></i>
-                <span>Edit</span>
-              </button>
-            ` : ''}
-          </div>
+
+      const tabActive = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-emerald-500/40 transition whitespace-nowrap';
+      const tabIdle = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap';
+
+      const bodyHtml = isDiag
+        ? buildInlineDiagnosticWheelHtml(st, { cardKey, hand: viewState.hand, selectedZone: viewState.zone })
+        : `
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-3.5 items-center">
             <div class="flex justify-center">
               ${buildTargetSvgMarkup(pat, { size, zoomed: true, pins: true, heat: true, center: true, clock: true })}
@@ -8778,6 +8918,28 @@
               ${pat.coaching_note ? `<div class="text-[11px] text-slate-200"><span class="font-bold text-emerald-300">Coaching cue: </span>${escapeHtml(pat.coaching_note)}</div>` : ''}
             </div>
           </div>
+        `;
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-white flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid fa-crosshairs text-emerald-400 shrink-0"></i>
+              <span class="truncate">${escapeHtml(title)}</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0 whitespace-nowrap">${st.count} arr</span>
+            </div>
+            ${editOnclick ? `
+              <button type="button" onclick="${editOnclick}" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-bold px-2.5 py-1 rounded-lg text-[11px] transition shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Edit</span>
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 w-full sm:w-auto">
+            <button type="button" onclick="setInlineTargetTab('${safeKey}', 'target')" class="${!isDiag ? tabActive : tabIdle}">🎯 Target</button>
+            <button type="button" onclick="setInlineTargetTab('${safeKey}', 'diagnostic')" class="${isDiag ? tabActive : tabIdle}">🧭 Diagnostic Wheel</button>
+          </div>
+          ${bodyHtml}
         </div>
       `;
     }
@@ -8809,6 +8971,7 @@
           return `
             <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5">
               ${buildInlineTargetReconstructionHtml(pat, {
+                cardKey: `lb_${ev.id}_${p.id}`,
                 title: participants.length > 1 ? `${p.name} · Target Reconstruction` : 'Target Reconstruction',
                 editOnclick: editCall,
                 size: 195
@@ -8848,8 +9011,10 @@
       const previewEl = document.getElementById('sc-modal-target-preview');
       if (!previewEl) return;
       const pat = deserializeTargetPattern(participant.target_pattern);
+      const evId = (activeEventData && activeEventData.event && activeEventData.event.id) || 'sc';
       if (pat) {
         previewEl.innerHTML = buildInlineTargetReconstructionHtml(pat, {
+          cardKey: `sc_${evId}_${participant.id}`,
           title: 'Target Reconstruction',
           editOnclick: 'openScorecardTargetModal()',
           size: 175
