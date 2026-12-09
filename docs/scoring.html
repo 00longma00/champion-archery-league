@@ -1059,12 +1059,7 @@
 
               <!-- Insight KPIs + Scatter Bars -->
               <div class="space-y-3.5 min-w-0">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <div id="ana-target-center-label" class="text-[11px] text-slate-400">14d Group Center</div>
-                    <div id="ana-target-center" class="text-sm font-black text-white mt-0.5 tabular-nums">—</div>
-                    <div id="ana-target-center-sub" class="text-[11px] text-slate-400 mt-0.5">—</div>
-                  </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
                     <div class="text-[11px] text-slate-400">Group Tightness</div>
                     <div id="ana-target-tightness" class="text-sm font-black text-emerald-400 mt-0.5 tabular-nums">—</div>
@@ -2254,7 +2249,7 @@
       isNfaaFace,
       filterRecentTargetSessions,
       analyzeTargetTrend
-    } from './target-pattern.js?v=20261208d';
+    } from './target-pattern.js?v=20261208e';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -7377,7 +7372,7 @@
                     ${buildTargetSvgMarkup(pat, { size: 44, zoomed: false, pins: true, center: true })}
                   </div>
                   <div class="min-w-0">
-                    <div class="text-[11px] font-bold text-emerald-300 truncate">Center: Ring ${tStats.centerRing} · ${formatClock(tStats.centerClock)}</div>
+                    <div class="text-[11px] font-bold text-emerald-300 truncate">Center: ${formatClock(tStats.centerClock)} (${tStats.offset.toFixed(1)}r off X)</div>
                     <div class="text-[11px] text-slate-400">Spread: <strong class="text-slate-200">${tStats.radius.toFixed(2)}r</strong> · ${tStats.count} arr</div>
                   </div>
                 </div>
@@ -8701,16 +8696,10 @@
       }
 
       // KPIs
-      const cLabel = document.getElementById('ana-target-center-label');
-      const cEl = document.getElementById('ana-target-center');
-      const cSub = document.getElementById('ana-target-center-sub');
       const tEl = document.getElementById('ana-target-tightness');
       const tSub = document.getElementById('ana-target-tightness-sub');
       const dEl = document.getElementById('ana-target-diag');
       const dSub = document.getElementById('ana-target-diag-sub');
-      if (cLabel) cLabel.textContent = isSingleDay ? 'Day Group Center' : '14d Group Center';
-      if (cEl) cEl.textContent = `Ring ${agg.centerRing} · ${formatClock(agg.centerClock)}`;
-      if (cSub) cSub.textContent = `${agg.offset.toFixed(2)} rings off-center (${agg.count} arrows)`;
       if (tEl) tEl.textContent = `${agg.radius.toFixed(2)} rings`;
       if (tSub) tSub.textContent = agg.tightnessLabel;
       if (dEl) dEl.textContent = agg.diagnosis;
@@ -8924,7 +8913,7 @@
               <div class="grid grid-cols-2 gap-2">
                 <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
                   <div class="text-[10px] text-slate-400">Group Center</div>
-                  <div class="text-xs font-black text-white tabular-nums">Ring ${escapeHtml(st.centerRing)} · ${escapeHtml(formatClock(st.centerClock))}</div>
+                  <div class="text-xs font-black text-white tabular-nums">${escapeHtml(formatClock(st.centerClock))}</div>
                   <div class="text-[10px] text-slate-400">${st.offset.toFixed(2)}r off X</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
@@ -9189,7 +9178,7 @@
       };
 
       const st = tpModalDraft ? computeTargetStats(tpModalDraft) : computeTargetStats([]);
-      document.getElementById('tp-stat-center').textContent = st.count ? `Ring ${st.centerRing} · ${formatClock(st.centerClock)}` : '—';
+      document.getElementById('tp-stat-center').textContent = st.count ? formatClock(st.centerClock) : '—';
       document.getElementById('tp-stat-spread').textContent = st.count ? `${st.radius.toFixed(2)}r` : '—';
       document.getElementById('tp-stat-offset').textContent = st.count ? `${st.offset.toFixed(2)}r` : '—';
       document.getElementById('tp-stat-count').textContent = String(st.count);

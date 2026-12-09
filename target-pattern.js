@@ -817,7 +817,7 @@ export function analyzeTargetTrend(sessionItems = [], hand = "RH") {
         ? `${zone.label} Group (${st.offset.toFixed(2)}r off-center)`
         : `Centered Group (${st.tightnessLabel})`,
       detail: isOffset
-        ? `Arrows centered around Ring ${st.centerRing} · ${formatClock(st.centerClock)} (${zone.label}). ${axisCue} Open the Diagnostic Wheel for ${zone.label.toLowerCase()} form & tuning checks.`
+        ? `Arrows centered around ${formatClock(st.centerClock)} (${zone.label}). ${axisCue} Open the Diagnostic Wheel for ${zone.label.toLowerCase()} form & tuning checks.`
         : `Group center is well inside the gold (${st.offset.toFixed(2)}r off X, ${st.radius.toFixed(2)}r spread). ${axisCue}`,
       sessionCount: 1,
       dominantZoneLabel: zone.label,
