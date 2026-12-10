@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  MESSAGE_MAX_CHARS,
+  MESSAGE_AUTHOR_MAX_CHARS,
+  formatMessageCountLabel,
+  validateMessageInput,
+  sortMessages,
+  escapeHtml,
+  formatMessageBodyHtml,
+  formatShortRelativeTime
+} from '../message-board.js';
+
+test('validateMessageInput trims valid input and rejects empty or oversized messages', () => {
+  const clean = validateMessageInput({
+    message: '  Bringing extra arrows tonight!  ',
+    author: '  Weijia Li  '
+  });
+  assert.deepEqual(clean, {
+    message: 'Bringing extra arrows tonight!',
+    author: 'Weijia Li'
+  });
+
+  assert.throws(() => validateMessageInput({ message: '   ' }), /enter a message/i);
+  assert.throws(
+    () => validateMessageInput({ message: 'a'.repeat(MESSAGE_MAX_CHARS + 1) }),
+    new RegExp(`${MESSAGE_MAX_CHARS}`)
+  );
+
+  const longAuthor = validateMessageInput({
+    message: 'See everyone at 6pm',
+    author: 'x'.repeat(MESSAGE_AUTHOR_MAX_CHARS + 15)
+  });
+  assert.equal(longAuthor.author.length, MESSAGE_AUTHOR_MAX_CHARS);
+
+  const anon = validateMessageInput({ message: 'Anonymous hello' });
+  assert.equal(anon.author, '');
+});
+
+test('sortMessages orders pinned posts first, then newest first', () => {
+  const items = [
+    { id: '1', pinned: false, created_at: '2026-12-08T10:00:00Z' },
+    { id: '2', pinned: false, created_at: '2026-12-10T10:00:00Z' },
+    { id: '3', pinned: true, created_at: '2026-12-07T10:00:00Z' },
+    { id: '4', pinned: true, created_at: '2026-12-09T10:00:00Z' }
+  ];
+  assert.deepEqual(sortMessages(items).map(i => i.id), ['4', '3', '2', '1']);
+  assert.deepEqual(sortMessages(null), []);
+});
+
+test('escapeHtml and formatMessageBodyHtml neutralize HTML and preserve newlines', () => {
+  assert.equal(
+    escapeHtml('<script>"a" & \'b\'</script>'),
+    '&lt;script&gt;&quot;a&quot; &amp; &#39;b&#39;&lt;/script&gt;'
+  );
+  assert.equal(
+    formatMessageBodyHtml('Line 1\n<b>Line 2</b>\r\nLine 3'),
+    'Line 1<br>&lt;b&gt;Line 2&lt;/b&gt;<br>Line 3'
+  );
+});
+
+test('formatMessageCountLabel handles singular and plural counts', () => {
+  assert.equal(formatMessageCountLabel(0), '0 messages');
+  assert.equal(formatMessageCountLabel(1), '1 message');
+  assert.equal(formatMessageCountLabel(5), '5 messages');
+});
+
+test('formatShortRelativeTime formats recent and older timestamps', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  assert.equal(formatShortRelativeTime('2026-12-10T11:59:10Z', now), 'just now');
+  assert.equal(formatShortRelativeTime('2026-12-10T11:40:00Z', now), '20m ago');
+  assert.equal(formatShortRelativeTime('2026-12-10T08:00:00Z', now), '4h ago');
+  assert.equal(formatShortRelativeTime('2026-12-07T12:00:00Z', now), '3d ago');
+  assert.equal(formatShortRelativeTime('', now), '');
+});
