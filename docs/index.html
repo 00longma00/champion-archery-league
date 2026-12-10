@@ -289,6 +289,9 @@
       </div>
     </section>
 
+    <!-- League Message Board -->
+    <section id="message-board-card" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl"></section>
+
     <!-- RSVP Form Card -->
     <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 shadow-xl">
       <div class="flex items-center justify-between mb-4">
@@ -504,9 +507,10 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus } from './firebase-adapter.js?v=20261209c';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, setMessageBoardPinned, deleteMessageBoardPost } from './firebase-adapter.js?v=20261210a';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
+  import { initMessageBoard } from './message-board.js?v=20261210a';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -514,6 +518,7 @@
     // Every spelling of an archer ("Long", "Long Ma") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appState = null;
+    let messageBoard = null;
     let currentTab = 'yes';
     let manualAvatarOverride = false;
     let manualBowCategoryOverride = false;
@@ -717,6 +722,7 @@
         appState = await getAppState();
         console.log("Loaded app state:", appState);
         render();
+        if (messageBoard) messageBoard.render();
       } catch (err) {
         console.error('Failed to load state from Firebase:', err);
         alert('Firebase error loading state: ' + (err.message || err));
@@ -1195,11 +1201,30 @@
       syncAvatarToggleNewBadge(false);
       const catSelect = document.getElementById('archer-bow-category');
       if (catSelect) catSelect.value = getBowCategoryForArcher(initialName);
+      messageBoard = initMessageBoard({
+        fetchMessages: getMessageBoardPosts,
+        postMessage: postMessageBoardEntry,
+        togglePinMessage: setMessageBoardPinned,
+        deleteMessage: deleteMessageBoardPost,
+        getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
+        normalizeAuthor: (name) => archerDirectory.display(name),
+        getAvatarForAuthor: (name) => getAvatarForArcher(name)
+      });
       loadState();
       // Refresh every 20 seconds while the page is on screen; a hidden tab reads nothing
       // and catches up as soon as it is shown again.
-      setInterval(() => { if (!document.hidden) loadState(); }, 20000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) loadState(); });
+      setInterval(() => {
+        if (!document.hidden) {
+          loadState();
+          if (messageBoard) messageBoard.refresh({ silent: true });
+        }
+      }, 20000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          loadState();
+          if (messageBoard) messageBoard.refresh({ silent: true });
+        }
+      });
     }
 
     window.toggleAvatarPicker = toggleAvatarPicker;
