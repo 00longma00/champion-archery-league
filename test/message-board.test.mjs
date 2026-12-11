@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {
   MESSAGE_MAX_CHARS,
   MESSAGE_AUTHOR_MAX_CHARS,
+  MESSAGE_REACTIONS,
+  isValidReactionKey,
+  normalizeReactions,
+  reactionToken,
   formatMessageCountLabel,
   validateMessageInput,
   sortMessages,
@@ -73,3 +77,19 @@ test('formatShortRelativeTime formats recent and older timestamps', () => {
   assert.equal(formatShortRelativeTime('2026-12-07T12:00:00Z', now), '3d ago');
   assert.equal(formatShortRelativeTime('', now), '');
 });
+
+test('reaction helpers validate keys, normalize counts, and build stable tokens', () => {
+  assert.equal(MESSAGE_REACTIONS.length, 5);
+  assert.equal(isValidReactionKey('target'), true);
+  assert.equal(isValidReactionKey('thumbs_up'), true);
+  assert.equal(isValidReactionKey('unknown_emoji'), false);
+  assert.equal(isValidReactionKey(''), false);
+
+  assert.deepEqual(
+    normalizeReactions({ thumbs_up: 2, target: 1.9, laugh: 0, heart: -3, unknown: 5 }),
+    { thumbs_up: 2, target: 1 }
+  );
+  assert.deepEqual(normalizeReactions(null), {});
+  assert.equal(reactionToken('msg_1', 'fire'), 'msg_1::fire');
+});
+

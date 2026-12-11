@@ -4,6 +4,51 @@
 export const MESSAGE_MAX_CHARS = 400;
 export const MESSAGE_AUTHOR_MAX_CHARS = 60;
 export const MESSAGE_DEFAULT_VISIBLE = 3;
+export const MESSAGE_REACTIONS_STORAGE_KEY = 'cal_message_reactions_v1';
+export const MESSAGE_REACTIONS = [
+  { key: 'thumbs_up', emoji: '👍', label: 'Thumbs up' },
+  { key: 'target', emoji: '🎯', label: 'Bullseye' },
+  { key: 'laugh', emoji: '😂', label: 'Laugh' },
+  { key: 'heart', emoji: '❤️', label: 'Heart' },
+  { key: 'fire', emoji: '🔥', label: 'Fire' }
+];
+const REACTION_KEY_SET = new Set(MESSAGE_REACTIONS.map(r => r.key));
+
+export function isValidReactionKey(key) {
+  return REACTION_KEY_SET.has(String(key || '').trim());
+}
+
+export function normalizeReactions(raw) {
+  const clean = {};
+  if (!raw || typeof raw !== 'object') return clean;
+  for (const r of MESSAGE_REACTIONS) {
+    const n = Math.floor(Number(raw[r.key]) || 0);
+    if (n > 0) clean[r.key] = n;
+  }
+  return clean;
+}
+
+export function reactionToken(messageId, reactionKey) {
+  return `${String(messageId || '').trim()}::${String(reactionKey || '').trim()}`;
+}
+
+function loadReactedTokens() {
+  try {
+    const raw = localStorage.getItem(MESSAGE_REACTIONS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.filter(Boolean) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveReactedTokens(tokenSet) {
+  try {
+    localStorage.setItem(MESSAGE_REACTIONS_STORAGE_KEY, JSON.stringify(Array.from(tokenSet)));
+  } catch {
+    // Ignore storage quota / private-mode restrictions.
+  }
+}
 
 export function formatMessageCountLabel(count) {
   const n = Math.max(0, Math.floor(Number(count) || 0));
@@ -66,6 +111,7 @@ export function initMessageBoard({
   containerId = 'message-board-card',
   fetchMessages,
   postMessage,
+  toggleReaction,
   togglePinMessage,
   deleteMessage,
   getDefaultAuthor,
@@ -81,7 +127,10 @@ export function initMessageBoard({
   let showAll = false;
   let manageMode = false;
   let submitting = false;
+  let openPickerId = null;
   const inFlightIds = new Set();
+  const reactingTokens = new Set();
+  const reactedTokens = loadReactedTokens();
 
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -254,6 +303,76 @@ export function initMessageBoard({
         </div>
       `;
 
+      const reactions = normalizeReactions(item.reactions);
+      const canReact = typeof toggleReaction === 'function';
+      const activePillsHtml = MESSAGE_REACTIONS
+        .filter(r => (reactions[r.key] || 0) > 0)
+        .map(r => {
+          const tok = reactionToken(item.id, r.key);
+          const reacted = reactedTokens.has(tok);
+          const rBusy = reactingTokens.has(tok);
+          return `
+            <button type="button"
+              data-mb-react="${escapeHtml(item.id)}"
+              data-mb-react-key="${r.key}"
+              ${!canReact || rBusy ? 'disabled' : ''}
+              aria-label="${escapeHtml(r.label)} (${reactions[r.key]})"
+              aria-pressed="${reacted ? 'true' : 'false'}"
+              class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border transition cursor-pointer ${
+                reacted
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                  : 'bg-slate-800/90 text-slate-300 border-slate-700 hover:border-amber-500/40'
+              }">
+              <span>${r.emoji}</span>
+              <span class="tabular-nums">${reactions[r.key]}</span>
+            </button>
+          `;
+        }).join('');
+
+      const pickerOpen = openPickerId === item.id;
+      const pickerTrayHtml = canReact && pickerOpen ? `
+        <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-full px-1.5 py-0.5 shadow-sm">
+          ${MESSAGE_REACTIONS.map(r => {
+            const tok = reactionToken(item.id, r.key);
+            const reacted = reactedTokens.has(tok);
+            const rBusy = reactingTokens.has(tok);
+            return `
+              <button type="button"
+                data-mb-react="${escapeHtml(item.id)}"
+                data-mb-react-key="${r.key}"
+                data-mb-from-picker="1"
+                ${rBusy ? 'disabled' : ''}
+                title="${escapeHtml(r.label)}"
+                aria-label="React with ${escapeHtml(r.label)}"
+                class="w-6 h-6 rounded-full flex items-center justify-center text-xs transition cursor-pointer ${
+                  reacted ? 'bg-amber-500/25 ring-1 ring-amber-500/60' : 'hover:bg-slate-800'
+                }">
+                ${r.emoji}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const reactionsRowHtml = (activePillsHtml || canReact) ? `
+        <div class="flex items-center flex-wrap gap-1.5 mt-2">
+          ${activePillsHtml}
+          ${canReact ? `
+            <button type="button" data-mb-react-picker="${escapeHtml(item.id)}"
+              title="Add reaction" aria-label="Add reaction" aria-expanded="${pickerOpen ? 'true' : 'false'}"
+              class="inline-flex items-center justify-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full border transition cursor-pointer ${
+                pickerOpen
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
+              }">
+              <i class="fa-regular fa-face-smile text-[11px]"></i>
+              <span class="text-[10px] leading-none">+</span>
+            </button>
+          ` : ''}
+          ${pickerTrayHtml}
+        </div>
+      ` : '';
+
       const manageActionsHtml = manageMode ? `
         <div class="flex items-center gap-1.5 mt-2">
           ${typeof togglePinMessage === 'function' ? `
@@ -292,6 +411,7 @@ export function initMessageBoard({
                 ${relTime ? `<span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(relTime)}</span>` : ''}
               </div>
               <p class="text-xs text-slate-200 leading-relaxed break-words mt-1">${formatMessageBodyHtml(item.message)}</p>
+              ${reactionsRowHtml}
               ${manageActionsHtml}
             </div>
           </div>
@@ -387,6 +507,56 @@ export function initMessageBoard({
   });
 
   listEl.addEventListener('click', async (e) => {
+    const pickerBtn = e.target.closest('[data-mb-react-picker]');
+    if (pickerBtn) {
+      const id = pickerBtn.getAttribute('data-mb-react-picker');
+      openPickerId = openPickerId === id ? null : id;
+      renderList();
+      return;
+    }
+
+    const reactBtn = e.target.closest('[data-mb-react]');
+    if (reactBtn && typeof toggleReaction === 'function') {
+      const id = reactBtn.getAttribute('data-mb-react');
+      const key = reactBtn.getAttribute('data-mb-react-key');
+      const fromPicker = reactBtn.getAttribute('data-mb-from-picker') === '1';
+      const target = cachedMessages.find(m => m.id === id);
+      if (!target || !isValidReactionKey(key)) return;
+      const tok = reactionToken(id, key);
+      if (reactingTokens.has(tok)) return;
+
+      const wasReacted = reactedTokens.has(tok);
+      const delta = wasReacted ? -1 : 1;
+      const prevReactions = normalizeReactions(target.reactions);
+      const nextCount = Math.max(0, (prevReactions[key] || 0) + delta);
+
+      reactingTokens.add(tok);
+      if (wasReacted) reactedTokens.delete(tok);
+      else reactedTokens.add(tok);
+      saveReactedTokens(reactedTokens);
+
+      const nextReactions = { ...prevReactions };
+      if (nextCount > 0) nextReactions[key] = nextCount;
+      else delete nextReactions[key];
+      target.reactions = nextReactions;
+      if (fromPicker) openPickerId = null;
+      renderList();
+
+      try {
+        await toggleReaction(id, key, delta);
+      } catch (err) {
+        if (wasReacted) reactedTokens.add(tok);
+        else reactedTokens.delete(tok);
+        saveReactedTokens(reactedTokens);
+        target.reactions = prevReactions;
+        setFeedback(err?.message || 'Could not update reaction.', 'error');
+      } finally {
+        reactingTokens.delete(tok);
+        renderList();
+      }
+      return;
+    }
+
     const pinBtn = e.target.closest('[data-mb-pin]');
     if (pinBtn && typeof togglePinMessage === 'function') {
       const id = pinBtn.getAttribute('data-mb-pin');
