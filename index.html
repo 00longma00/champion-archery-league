@@ -507,10 +507,10 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, setMessageBoardPinned, deleteMessageBoardPost } from './firebase-adapter.js?v=20261210a';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost } from './firebase-adapter.js?v=20261210b';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261210a';
+  import { initMessageBoard } from './message-board.js?v=20261210b';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
@@ -1204,6 +1204,7 @@
       messageBoard = initMessageBoard({
         fetchMessages: getMessageBoardPosts,
         postMessage: postMessageBoardEntry,
+        toggleReaction: reactToMessageBoardPost,
         togglePinMessage: setMessageBoardPinned,
         deleteMessage: deleteMessageBoardPost,
         getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
