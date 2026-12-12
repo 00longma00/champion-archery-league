@@ -1,13 +1,67 @@
 // Bale 0 Secret Easter Egg:
-//   1. Triggered by a hidden punctuation dot in the top Event Banner on index.html.
-//   2. Opens directly into an Angry Birds–style pull-back archery mini-game (goal: 3 Gold 10-ring hits).
-//   3. Winning lets the archer claim ONE out of 3 secret legend avatars (permanent choice).
+//   1. Triggered by a subtle muted ring (◎) in the top Event Banner on index.html.
+//   2. Opens directly into an Angry Birds–style pull-back archery mini-game (goal: 3 Gold 10-ring hits per level).
+//   3. Clearing Level 1 unlocks the 1-of-3 secret legend avatar claim, and players can keep advancing through
+//      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
 import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261212';
 import { SECRET_AVATARS } from './avatar-themes.js?v=20261212';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
+export const BALE0_BEST_LEVEL_STORAGE_KEY = 'cal_bale0_best_level_v1';
 export const BALE0_REQUIRED_TEN_HITS = 3;
+
+const LEVEL_DISTANCES_M = [18, 25, 30, 40, 50, 60, 70, 80, 90];
+
+export function getLevelConfig(level = 1) {
+  const lvl = Math.max(1, Math.floor(Number(level) || 1));
+  const idx = lvl - 1;
+  const distanceMeters = idx < LEVEL_DISTANCES_M.length
+    ? LEVEL_DISTANCES_M[idx]
+    : 90 + (idx - (LEVEL_DISTANCES_M.length - 1)) * 10;
+
+  // Target moves farther right on the 600px canvas and shrinks slightly for realistic distance perspective.
+  const targetX = Math.min(548, Math.round(375 + (1 - Math.pow(0.74, idx)) * 173));
+  const scale = Number(Math.max(0.58, 1 - idx * 0.065).toFixed(3));
+  const targetHalfH = Math.max(30, Math.round(56 * scale));
+  const goldHalfH = Math.max(6.5, Number((12 * scale).toFixed(1)));
+  const maxWind = Number(Math.min(0.085, 0.038 + idx * 0.007).toFixed(4));
+
+  return {
+    level: lvl,
+    distanceMeters,
+    targetX,
+    scale,
+    targetHalfH,
+    goldHalfH,
+    maxWind
+  };
+}
+
+export function getBestLevel(storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return 0;
+  try {
+    const n = Math.floor(Number(store.getItem(BALE0_BEST_LEVEL_STORAGE_KEY)) || 0);
+    return n > 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function recordClearedLevel(level, storage) {
+  const lvl = Math.max(1, Math.floor(Number(level) || 1));
+  const best = Math.max(getBestLevel(storage), lvl);
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (store) {
+    try {
+      store.setItem(BALE0_BEST_LEVEL_STORAGE_KEY, String(best));
+    } catch {
+      // Ignore storage quota / private mode restrictions.
+    }
+  }
+  return best;
+}
 
 export function getClaimedSecretAvatar(storage) {
   const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
@@ -61,6 +115,8 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
 
   let overlay = null;
   let currentView = 'game'; // 'game' | 'claim'
+  let currentLevel = 1;
+  let hasUnlockedReward = Boolean(getClaimedSecretAvatar());
   let selectedConceptId = SECRET_AVATAR_IDS[0];
   let rafId = null;
 
@@ -87,6 +143,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
   function openModal() {
     if (overlay) closeModal();
     currentView = 'game';
+    currentLevel = 1;
 
     overlay = document.createElement('div');
     overlay.id = 'bale0-modal-overlay';
@@ -96,28 +153,35 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     });
 
     document.body.appendChild(overlay);
-    renderGameView();
+    renderGameView(1);
   }
 
   // =========================================================================
-  // VIEW 1: ANGRY BIRDS–STYLE PULL-BACK ARCHERY MINI-GAME
-  // Goal: Land in the Gold 10-Ring 3 times
+  // VIEW 1: ANGRY BIRDS–STYLE PULL-BACK ARCHERY MINI-GAME WITH LEVELS
+  // Goal: Land in the Gold 10-Ring 3 times per level; each level is farther!
   // =========================================================================
-  function renderGameView() {
+  function renderGameView(startLevel = currentLevel) {
     currentView = 'game';
+    currentLevel = Math.max(1, Math.floor(Number(startLevel) || 1));
     if (!overlay) return;
+
+    const bestLvl = getBestLevel();
+
     overlay.innerHTML = `
       <div class="bale0-pop relative w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">🎯 Bale 0 · Secret Range</div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">🎯 Bale 0 · Secret Range</span>
+              <span id="bale0-best-badge" class="${bestLvl > 0 ? '' : 'hidden '}text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Best: Lv ${bestLvl}</span>
+            </div>
             <h2 class="text-base font-black text-slate-900">Pull-Back Archery Challenge</h2>
-            <p class="text-xs text-slate-500">Drag back from the bow and release! Hit the <strong>Gold 10-Ring ${BALE0_REQUIRED_TEN_HITS} times</strong> to claim a secret avatar.</p>
+            <p class="text-xs text-slate-500">Drag back from the bow and release! Hit the <strong>Gold 10-Ring ${BALE0_REQUIRED_TEN_HITS} times</strong> to clear each level.</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="bale0-reset-btn"
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer">
-              ↻ Reset
+              ↻ Restart Lv 1
             </button>
             <button type="button" id="bale0-close" aria-label="Close"
               class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer">
@@ -126,7 +190,11 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-500 font-semibold">Level</span>
+            <span id="bale0-level-readout" class="font-mono font-extrabold text-amber-600">Lv 1 · 18m</span>
+          </div>
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-slate-500 font-semibold">10-Rings</span>
             <div id="bale0-ten-pips" class="flex items-center gap-1">
@@ -153,10 +221,16 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
           <div id="bale0-game-msg" class="text-xs font-semibold text-slate-500 min-h-[20px]">
             Grab the bow on the left, pull back to aim, and release!
           </div>
-          <button type="button" id="bale0-claim-btn"
-            class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
-            🏆 Claim Your Secret Avatar →
-          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="bale0-claim-btn"
+              class="${hasUnlockedReward ? '' : 'hidden '}px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
+              🏆 ${getClaimedSecretAvatar() ? 'Secret Avatar' : 'Claim Secret Avatar'}
+            </button>
+            <button type="button" id="bale0-next-level-btn"
+              class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition">
+              Next Level →
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -164,29 +238,30 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
     const canvas = overlay.querySelector('#bale0-canvas');
     const ctx = canvas.getContext('2d');
+    const levelReadout = overlay.querySelector('#bale0-level-readout');
+    const bestBadge = overlay.querySelector('#bale0-best-badge');
     const windReadout = overlay.querySelector('#bale0-wind-readout');
     const arrowsReadout = overlay.querySelector('#bale0-arrows-readout');
     const tenPips = overlay.querySelector('#bale0-ten-pips');
     const msgEl = overlay.querySelector('#bale0-game-msg');
     const claimBtn = overlay.querySelector('#bale0-claim-btn');
+    const nextLevelBtn = overlay.querySelector('#bale0-next-level-btn');
 
     const W = canvas.width;
     const H = canvas.height;
     const GROUND_Y = H - 34;
-    const BOW_X = 95;
+    const BOW_X = 88;
     const BOW_Y = 205;
     const MAX_PULL = 78;
-    const LAUNCH_POWER = 0.215;
+    const LAUNCH_POWER = 0.228;
     const GRAVITY = 0.26;
-    const TARGET_X = 528;
-    const TARGET_HALF_H = 56;
-    const GOLD_HALF_H = 12;
 
+    let levelCfg = getLevelConfig(currentLevel);
     let targetY = 178;
     let windAccel = 0;
     let tenHits = 0;
     let arrowsShot = 0;
-    let gameWon = false;
+    let levelCleared = false;
     let isDragging = false;
     let pullX = BOW_X;
     let pullY = BOW_Y;
@@ -201,14 +276,17 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     }));
 
     function rollRoundConditions() {
-      windAccel = (Math.random() * 2 - 1) * 0.05;
-      if (Math.abs(windAccel) < 0.01) windAccel = windAccel < 0 ? -0.015 : 0.015;
-      targetY = 135 + Math.random() * 75;
+      windAccel = (Math.random() * 2 - 1) * levelCfg.maxWind;
+      if (Math.abs(windAccel) < 0.008) windAccel = windAccel < 0 ? -0.012 : 0.012;
+      const minY = Math.max(88, 120 + (56 - levelCfg.targetHalfH) * 0.4);
+      const maxY = Math.min(GROUND_Y - levelCfg.targetHalfH - 18, 212);
+      targetY = minY + Math.random() * Math.max(20, maxY - minY);
       const mph = (Math.abs(windAccel) * 95).toFixed(1);
       windReadout.textContent = `${windAccel >= 0 ? '→' : '←'} ${mph} mph`;
     }
 
     function updateHud() {
+      levelReadout.textContent = `Lv ${levelCfg.level} · ${levelCfg.distanceMeters}m`;
       arrowsReadout.textContent = String(arrowsShot);
       const pips = tenPips.children;
       for (let i = 0; i < BALE0_REQUIRED_TEN_HITS; i++) {
@@ -218,10 +296,12 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       }
     }
 
-    function resetGame() {
+    function startLevel(lvl) {
+      currentLevel = Math.max(1, lvl);
+      levelCfg = getLevelConfig(currentLevel);
       tenHits = 0;
       arrowsShot = 0;
-      gameWon = false;
+      levelCleared = false;
       isDragging = false;
       flyingArrow = null;
       stuckArrows = [];
@@ -230,8 +310,11 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       pullY = BOW_Y;
       rollRoundConditions();
       updateHud();
-      claimBtn.classList.add('hidden');
-      msgEl.textContent = 'Grab the bow on the left, pull back to aim, and release!';
+      nextLevelBtn.classList.add('hidden');
+      if (hasUnlockedReward) claimBtn.classList.remove('hidden');
+      msgEl.textContent = currentLevel === 1
+        ? 'Grab the bow on the left, pull back to aim, and release!'
+        : `Level ${levelCfg.level} (${levelCfg.distanceMeters}m) — target moved farther back!`;
     }
 
     function spawnGoldBurst(x, y) {
@@ -270,7 +353,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (gameWon || flyingArrow) return;
+      if (levelCleared || flyingArrow) return;
       const p = getCanvasPos(e);
       if (p.x > W * 0.55) return;
       canvas.setPointerCapture(e.pointerId);
@@ -316,23 +399,23 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.beginPath();
-      ctx.moveTo(-26, 0);
+      ctx.moveTo(-24, 0);
       ctx.lineTo(6, 0);
       ctx.strokeStyle = highlight ? '#facc15' : '#cbd5e1';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(10, 0);
-      ctx.lineTo(3, -3.5);
-      ctx.lineTo(3, 3.5);
+      ctx.lineTo(3, -3.2);
+      ctx.lineTo(3, 3.2);
       ctx.closePath();
       ctx.fillStyle = highlight ? '#d97706' : '#64748b';
       ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(-22, 0);
-      ctx.lineTo(-28, -4.5);
-      ctx.moveTo(-22, 0);
-      ctx.lineTo(-28, 4.5);
+      ctx.moveTo(-20, 0);
+      ctx.lineTo(-26, -4.2);
+      ctx.moveTo(-20, 0);
+      ctx.lineTo(-26, 4.2);
       ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 2;
       ctx.stroke();
@@ -344,6 +427,10 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
         rafId = null;
         return;
       }
+
+      const targetX = levelCfg.targetX;
+      const targetHalfH = levelCfg.targetHalfH;
+      const goldHalfH = levelCfg.goldHalfH;
 
       // Physics
       windStreaks.forEach((s) => {
@@ -372,36 +459,46 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
         a.trail.push({ x: a.x, y: a.y });
         if (a.trail.length > 26) a.trail.shift();
 
-        if (prevX < TARGET_X && a.x >= TARGET_X) {
-          const t = (TARGET_X - prevX) / Math.max(0.001, a.x - prevX);
+        if (prevX < targetX && a.x >= targetX) {
+          const t = (targetX - prevX) / Math.max(0.001, a.x - prevX);
           const hitY = prevY + (a.vy * t);
           const offset = Math.abs(hitY - targetY);
-          if (offset <= TARGET_HALF_H) {
+          if (offset <= targetHalfH) {
             const angle = Math.atan2(a.vy, a.vx);
-            const isTen = offset <= GOLD_HALF_H;
-            stuckArrows.push({ x: TARGET_X, y: hitY, angle, isTen });
+            const isTen = offset <= goldHalfH;
+            stuckArrows.push({ x: targetX, y: hitY, angle, isTen });
             if (stuckArrows.length > 8) stuckArrows.shift();
             flyingArrow = null;
 
             if (isTen) {
               tenHits++;
-              spawnGoldBurst(TARGET_X, hitY);
+              spawnGoldBurst(targetX, hitY);
               updateHud();
               if (tenHits >= BALE0_REQUIRED_TEN_HITS) {
-                gameWon = true;
-                msgEl.innerHTML = `<span class="text-emerald-600 font-bold">🎉 3× Gold 10-Rings landed in ${arrowsShot} arrows!</span>`;
+                levelCleared = true;
+                hasUnlockedReward = true;
+                const newBest = recordClearedLevel(currentLevel);
+                if (bestBadge) {
+                  bestBadge.textContent = `Best: Lv ${newBest}`;
+                  bestBadge.classList.remove('hidden');
+                }
+                const nextCfg = getLevelConfig(currentLevel + 1);
+                msgEl.innerHTML = `<span class="text-emerald-600 font-bold">🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) cleared in ${arrowsShot} arrows!</span>`;
                 claimBtn.classList.remove('hidden');
+                nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
+                nextLevelBtn.classList.remove('hidden');
               } else {
                 msgEl.innerHTML = `<span class="text-amber-600 font-bold">🎯 10-RING! (${tenHits}/${BALE0_REQUIRED_TEN_HITS}) — Target &amp; wind shifted!</span>`;
                 setTimeout(() => {
-                  if (!gameWon && currentView === 'game') {
+                  if (!levelCleared && currentView === 'game') {
                     stuckArrows = [];
                     rollRoundConditions();
                   }
                 }, 700);
               }
             } else {
-              const ringPts = offset <= 23 ? 8 : (offset <= 34 ? 6 : (offset <= 45 ? 4 : 2));
+              const ratio = offset / targetHalfH;
+              const ringPts = ratio <= 0.42 ? 8 : (ratio <= 0.62 ? 6 : (ratio <= 0.82 ? 4 : 2));
               msgEl.textContent = `Hit the ${ringPts}-ring! Aim for the center Gold 10-ring (${tenHits}/${BALE0_REQUIRED_TEN_HITS}).`;
             }
           }
@@ -432,48 +529,56 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
         ctx.stroke();
       });
 
+      // Ground + subtle yardage distance markers
       ctx.fillStyle = '#bbf7d0';
       ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
       ctx.fillStyle = '#22c55e';
       ctx.fillRect(0, GROUND_Y, W, 3);
 
-      // Tripod & Bale
+      ctx.fillStyle = '#15803d';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${levelCfg.distanceMeters}m`, targetX, GROUND_Y + 18);
+
+      // Tripod & Bale (scaled with level distance)
+      const baleW = Math.max(14, Math.round(22 * levelCfg.scale));
       ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = Math.max(2.5, 4 * levelCfg.scale);
       ctx.beginPath();
-      ctx.moveTo(TARGET_X + 10, targetY + 20);
-      ctx.lineTo(TARGET_X - 8, GROUND_Y);
-      ctx.moveTo(TARGET_X + 16, targetY + 20);
-      ctx.lineTo(TARGET_X + 34, GROUND_Y);
+      ctx.moveTo(targetX + baleW * 0.4, targetY + targetHalfH * 0.35);
+      ctx.lineTo(targetX - 8, GROUND_Y);
+      ctx.moveTo(targetX + baleW * 0.7, targetY + targetHalfH * 0.35);
+      ctx.lineTo(targetX + baleW + 8, GROUND_Y);
       ctx.stroke();
 
       ctx.fillStyle = '#d97706';
       ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(TARGET_X + 2, targetY - TARGET_HALF_H - 6, 22, (TARGET_HALF_H + 6) * 2, 5);
+      ctx.roundRect(targetX + 2, targetY - targetHalfH - 5, baleW, (targetHalfH + 5) * 2, 4);
       ctx.fill();
       ctx.stroke();
 
+      const faceW = Math.max(7, Math.round(9 * levelCfg.scale));
       const bands = [
-        { halfH: 56, color: '#f8fafc', stroke: '#94a3b8' },
-        { halfH: 45, color: '#1e293b', stroke: '#475569' },
-        { halfH: 34, color: '#2563eb', stroke: '#1d4ed8' },
-        { halfH: 23, color: '#dc2626', stroke: '#991b1b' },
-        { halfH: 12, color: '#facc15', stroke: '#ca8a04' }
+        { halfH: targetHalfH, color: '#f8fafc', stroke: '#94a3b8' },
+        { halfH: targetHalfH * 0.80, color: '#1e293b', stroke: '#475569' },
+        { halfH: targetHalfH * 0.61, color: '#2563eb', stroke: '#1d4ed8' },
+        { halfH: targetHalfH * 0.41, color: '#dc2626', stroke: '#991b1b' },
+        { halfH: goldHalfH, color: '#facc15', stroke: '#ca8a04' }
       ];
       bands.forEach((b) => {
         ctx.fillStyle = b.color;
         ctx.strokeStyle = b.stroke;
         ctx.lineWidth = 1;
-        ctx.fillRect(TARGET_X - 5, targetY - b.halfH, 9, b.halfH * 2);
-        ctx.strokeRect(TARGET_X - 5, targetY - b.halfH, 9, b.halfH * 2);
+        ctx.fillRect(targetX - faceW * 0.55, targetY - b.halfH, faceW, b.halfH * 2);
+        ctx.strokeRect(targetX - faceW * 0.55, targetY - b.halfH, faceW, b.halfH * 2);
       });
 
       ctx.fillStyle = '#a16207';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('10', TARGET_X + 28, targetY + 4);
+      ctx.fillText('10', targetX + baleW + 6, targetY + 4);
 
       // Bow post
       ctx.strokeStyle = '#64748b';
@@ -525,7 +630,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
           const ang = Math.atan2(dy, dx);
           drawArrow(stringX + 24 * Math.cos(ang), stringY + 24 * Math.sin(ang), ang, true);
         }
-      } else if (!flyingArrow && !gameWon) {
+      } else if (!flyingArrow && !levelCleared) {
         drawArrow(BOW_X + 14, BOW_Y, 0, true);
       }
 
@@ -555,23 +660,24 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       rafId = requestAnimationFrame(stepAndDraw);
     }
 
-    overlay.querySelector('#bale0-reset-btn').addEventListener('click', resetGame);
+    overlay.querySelector('#bale0-reset-btn').addEventListener('click', () => startLevel(1));
+    nextLevelBtn.addEventListener('click', () => startLevel(currentLevel + 1));
     claimBtn.addEventListener('click', () => {
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      renderClaimView();
+      renderClaimView(levelCleared ? currentLevel + 1 : currentLevel);
     });
 
-    resetGame();
+    startLevel(currentLevel);
     rafId = requestAnimationFrame(stepAndDraw);
   }
 
   // =========================================================================
   // VIEW 2: 1-OF-3 SECRET AVATAR CLAIM SCREEN
   // =========================================================================
-  function renderClaimView() {
+  function renderClaimView(continueLevel = currentLevel + 1) {
     currentView = 'claim';
     if (!overlay) return;
 
@@ -579,6 +685,8 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     if (alreadyClaimedId) {
       selectedConceptId = alreadyClaimedId;
     }
+
+    const nextCfg = getLevelConfig(continueLevel);
 
     const cardsHtml = SECRET_AVATAR_IDS.map((id) => {
       const av = SECRET_AVATARS[id];
@@ -626,7 +734,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
           </h2>
           <p class="text-xs text-slate-500">
             ${alreadyClaimedId
-              ? 'You already claimed your 1-of-3 secret avatar. Equip it below and submit your RSVP to show it on the roster!'
+              ? 'You already claimed your 1-of-3 secret avatar. Equip it below or keep pushing to farther distances!'
               : 'Choose carefully — each archer can only claim <strong>one</strong> of the 3 secret legends!'}
           </p>
         </div>
@@ -637,10 +745,10 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
 
         <div id="bale0-claim-feedback" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"></div>
 
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" id="bale0-play-again"
-            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
-            🎯 Play Again
+        <div class="flex items-center justify-end gap-2 pt-1 flex-wrap">
+          <button type="button" id="bale0-keep-playing"
+            class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 cursor-pointer">
+            🎯 Play Level ${nextCfg.level} (${nextCfg.distanceMeters}m)
           </button>
           <button type="button" id="bale0-confirm-claim"
             class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
@@ -651,7 +759,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
-    overlay.querySelector('#bale0-play-again').addEventListener('click', renderGameView);
+    overlay.querySelector('#bale0-keep-playing').addEventListener('click', () => renderGameView(continueLevel));
 
     const confirmBtn = overlay.querySelector('#bale0-confirm-claim');
     const feedbackEl = overlay.querySelector('#bale0-claim-feedback');
@@ -660,7 +768,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       overlay.querySelectorAll('.bale0-avatar-choice').forEach((btn) => {
         btn.addEventListener('click', () => {
           selectedConceptId = btn.dataset.secretId;
-          renderClaimView();
+          renderClaimView(continueLevel);
         });
       });
     }
