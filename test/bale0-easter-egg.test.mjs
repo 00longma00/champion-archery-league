@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   BALE0_CLAIMED_STORAGE_KEY,
   BALE0_REQUIRED_TEN_HITS,
+  applyShotToStreak,
   getLevelConfig,
   getBestLevel,
   recordClearedLevel,
@@ -41,9 +42,37 @@ test('each level moves the target farther away and tracks best cleared level', (
   assert.equal(getBestLevel(storage), 5);
 });
 
-test('mini-game requires 3 Gold 10-ring hits and enforces 1-of-3 secret avatar claim', () => {
-  assert.equal(BALE0_REQUIRED_TEN_HITS, 3);
+test('mini-game requires 10 consecutive Gold 10-ring hits and resets streak on any non-10', () => {
+  assert.equal(BALE0_REQUIRED_TEN_HITS, 10);
 
+  let streak = 0;
+  for (let i = 1; i <= 4; i++) {
+    const res = applyShotToStreak(streak, true);
+    assert.equal(res.streak, i);
+    assert.equal(res.cleared, false);
+    assert.equal(res.broken, false);
+    streak = res.streak;
+  }
+
+  // Non-10 hit or miss resets streak back to 0
+  const broke = applyShotToStreak(streak, false);
+  assert.deepEqual(broke, { streak: 0, cleared: false, broken: true, previousStreak: 4 });
+  streak = broke.streak;
+
+  // Missing at 0 does not flag as broken
+  const missAtZero = applyShotToStreak(streak, false);
+  assert.deepEqual(missAtZero, { streak: 0, cleared: false, broken: false, previousStreak: 0 });
+
+  // 10 consecutive 10s clears the level
+  for (let i = 1; i <= 10; i++) {
+    const res = applyShotToStreak(streak, true);
+    streak = res.streak;
+    assert.equal(res.cleared, i === 10);
+  }
+  assert.equal(streak, 10);
+});
+
+test('archer can claim only ONE out of the 3 secret avatars', () => {
   const storage = createMemoryStorage();
   assert.equal(getClaimedSecretAvatar(storage), null);
 

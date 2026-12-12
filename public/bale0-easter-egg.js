@@ -1,6 +1,6 @@
 // Bale 0 Secret Easter Egg:
 //   1. Triggered by a subtle muted ring (◎) in the top Event Banner on index.html.
-//   2. Opens directly into an Angry Birds–style pull-back archery mini-game (goal: 3 Gold 10-ring hits per level).
+//   2. Opens directly into an Angry Birds–style pull-back archery mini-game (goal: 10 consecutive Gold 10-ring hits per level).
 //   3. Clearing Level 1 unlocks the 1-of-3 secret legend avatar claim, and players can keep advancing through
 //      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
@@ -9,7 +9,16 @@ import { SECRET_AVATARS } from './avatar-themes.js?v=20261212';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
 export const BALE0_BEST_LEVEL_STORAGE_KEY = 'cal_bale0_best_level_v1';
-export const BALE0_REQUIRED_TEN_HITS = 3;
+export const BALE0_REQUIRED_TEN_HITS = 10;
+
+export function applyShotToStreak(currentStreak, isTen, required = BALE0_REQUIRED_TEN_HITS) {
+  const prev = Math.max(0, Math.floor(Number(currentStreak) || 0));
+  if (isTen) {
+    const next = prev + 1;
+    return { streak: next, cleared: next >= required, broken: false, previousStreak: prev };
+  }
+  return { streak: 0, cleared: false, broken: prev > 0, previousStreak: prev };
+}
 
 const LEVEL_DISTANCES_M = [18, 25, 30, 40, 50, 60, 70, 80, 90];
 
@@ -176,7 +185,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
               <span id="bale0-best-badge" class="${bestLvl > 0 ? '' : 'hidden '}text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Best: Lv ${bestLvl}</span>
             </div>
             <h2 class="text-base font-black text-slate-900">Pull-Back Archery Challenge</h2>
-            <p class="text-xs text-slate-500">Drag back from the bow and release! Hit the <strong>Gold 10-Ring ${BALE0_REQUIRED_TEN_HITS} times</strong> to clear each level.</p>
+            <p class="text-xs text-slate-500">Drag back from the bow and release! Hit <strong>${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-Rings</strong> to clear each level.</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="bale0-reset-btn"
@@ -196,12 +205,8 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
             <span id="bale0-level-readout" class="font-mono font-extrabold text-amber-600">Lv 1 · 18m</span>
           </div>
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="text-slate-500 font-semibold">10-Rings</span>
-            <div id="bale0-ten-pips" class="flex items-center gap-1">
-              <span class="w-5 h-5 rounded-full border border-slate-300 bg-white text-slate-400 inline-flex items-center justify-center text-[10px] font-black">10</span>
-              <span class="w-5 h-5 rounded-full border border-slate-300 bg-white text-slate-400 inline-flex items-center justify-center text-[10px] font-black">10</span>
-              <span class="w-5 h-5 rounded-full border border-slate-300 bg-white text-slate-400 inline-flex items-center justify-center text-[10px] font-black">10</span>
-            </div>
+            <span class="text-slate-500 font-semibold">Streak</span>
+            <span id="bale0-streak-readout" class="font-mono font-extrabold text-amber-600">0 / ${BALE0_REQUIRED_TEN_HITS}</span>
           </div>
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-slate-500 font-semibold">Wind</span>
@@ -211,6 +216,10 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
             <span class="text-slate-500 font-semibold">Arrows</span>
             <span id="bale0-arrows-readout" class="font-mono font-extrabold text-slate-900">0</span>
           </div>
+        </div>
+
+        <div id="bale0-ten-pips" class="grid grid-cols-10 gap-1" aria-label="Consecutive 10-ring streak">
+          ${Array.from({ length: BALE0_REQUIRED_TEN_HITS }, () => `<span class="h-2 rounded-full bg-slate-200 border border-slate-300 transition-colors"></span>`).join('')}
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-1.5 overflow-hidden">
@@ -239,6 +248,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     const canvas = overlay.querySelector('#bale0-canvas');
     const ctx = canvas.getContext('2d');
     const levelReadout = overlay.querySelector('#bale0-level-readout');
+    const streakReadout = overlay.querySelector('#bale0-streak-readout');
     const bestBadge = overlay.querySelector('#bale0-best-badge');
     const windReadout = overlay.querySelector('#bale0-wind-readout');
     const arrowsReadout = overlay.querySelector('#bale0-arrows-readout');
@@ -287,12 +297,13 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
 
     function updateHud() {
       levelReadout.textContent = `Lv ${levelCfg.level} · ${levelCfg.distanceMeters}m`;
+      streakReadout.textContent = `${tenHits} / ${BALE0_REQUIRED_TEN_HITS}`;
       arrowsReadout.textContent = String(arrowsShot);
       const pips = tenPips.children;
       for (let i = 0; i < BALE0_REQUIRED_TEN_HITS; i++) {
         pips[i].className = i < tenHits
-          ? 'w-5 h-5 rounded-full bg-yellow-400 border border-amber-600 text-slate-950 inline-flex items-center justify-center text-[10px] font-black shadow-sm'
-          : 'w-5 h-5 rounded-full border border-slate-300 bg-white text-slate-400 inline-flex items-center justify-center text-[10px] font-black';
+          ? 'h-2 rounded-full bg-yellow-400 border border-amber-500 shadow-sm transition-colors'
+          : 'h-2 rounded-full bg-slate-200 border border-slate-300 transition-colors';
       }
     }
 
@@ -470,11 +481,13 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
             if (stuckArrows.length > 8) stuckArrows.shift();
             flyingArrow = null;
 
+            const shot = applyShotToStreak(tenHits, isTen);
+            tenHits = shot.streak;
+            updateHud();
+
             if (isTen) {
-              tenHits++;
               spawnGoldBurst(targetX, hitY);
-              updateHud();
-              if (tenHits >= BALE0_REQUIRED_TEN_HITS) {
+              if (shot.cleared) {
                 levelCleared = true;
                 hasUnlockedReward = true;
                 const newBest = recordClearedLevel(currentLevel);
@@ -483,12 +496,12 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
                   bestBadge.classList.remove('hidden');
                 }
                 const nextCfg = getLevelConfig(currentLevel + 1);
-                msgEl.innerHTML = `<span class="text-emerald-600 font-bold">🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) cleared in ${arrowsShot} arrows!</span>`;
+                msgEl.innerHTML = `<span class="text-emerald-600 font-bold">🎉 ${BALE0_REQUIRED_TEN_HITS} consecutive 10s! Level ${currentLevel} (${levelCfg.distanceMeters}m) cleared in ${arrowsShot} arrows!</span>`;
                 claimBtn.classList.remove('hidden');
                 nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
                 nextLevelBtn.classList.remove('hidden');
               } else {
-                msgEl.innerHTML = `<span class="text-amber-600 font-bold">🎯 10-RING! (${tenHits}/${BALE0_REQUIRED_TEN_HITS}) — Target &amp; wind shifted!</span>`;
+                msgEl.innerHTML = `<span class="text-amber-600 font-bold">🔥 10-RING STREAK: ${tenHits}/${BALE0_REQUIRED_TEN_HITS}! Target &amp; wind shifted!</span>`;
                 setTimeout(() => {
                   if (!levelCleared && currentView === 'game') {
                     stuckArrows = [];
@@ -499,7 +512,9 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
             } else {
               const ratio = offset / targetHalfH;
               const ringPts = ratio <= 0.42 ? 8 : (ratio <= 0.62 ? 6 : (ratio <= 0.82 ? 4 : 2));
-              msgEl.textContent = `Hit the ${ringPts}-ring! Aim for the center Gold 10-ring (${tenHits}/${BALE0_REQUIRED_TEN_HITS}).`;
+              msgEl.innerHTML = shot.broken
+                ? `<span class="text-rose-600 font-bold">Hit the ${ringPts}-ring — streak reset (was ${shot.previousStreak}/${BALE0_REQUIRED_TEN_HITS})! Back to 0/${BALE0_REQUIRED_TEN_HITS}.</span>`
+                : `Hit the ${ringPts}-ring! Need ${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings (0/${BALE0_REQUIRED_TEN_HITS}).`;
             }
           }
         } else if (a.y >= GROUND_Y || a.x > W + 40 || a.x < -40) {
@@ -508,7 +523,12 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
             if (stuckArrows.length > 8) stuckArrows.shift();
           }
           flyingArrow = null;
-          msgEl.textContent = 'Missed the target — pull back and adjust for the wind!';
+          const shot = applyShotToStreak(tenHits, false);
+          tenHits = shot.streak;
+          updateHud();
+          msgEl.innerHTML = shot.broken
+            ? `<span class="text-rose-600 font-bold">Missed — streak reset (was ${shot.previousStreak}/${BALE0_REQUIRED_TEN_HITS})! Back to 0/${BALE0_REQUIRED_TEN_HITS}.</span>`
+            : 'Missed the target — pull back and adjust for the wind!';
         }
       }
 
