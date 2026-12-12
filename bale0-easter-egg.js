@@ -1,46 +1,13 @@
 // Bale 0 Secret Easter Egg:
 //   1. Triggered by a hidden punctuation dot in the top Event Banner on index.html.
-//   2. Opens a completely wordless 6-color sum PIN vault (Red=8, Blue=6, Black=4, White=2; no Gold).
-//   3. Unlocks an Angry Birds–style pull-back archery mini-game (goal: 3 Gold 10-ring hits).
-//   4. Winning lets the archer claim ONE out of 3 secret legend avatars (permanent choice).
+//   2. Opens directly into an Angry Birds–style pull-back archery mini-game (goal: 3 Gold 10-ring hits).
+//   3. Winning lets the archer claim ONE out of 3 secret legend avatars (permanent choice).
 
 import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261212';
 import { SECRET_AVATARS } from './avatar-themes.js?v=20261212';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
-export const BALE0_PUZZLE_LENGTH = 6;
 export const BALE0_REQUIRED_TEN_HITS = 3;
-
-// Non-gold World Archery target colors only (avoids 9-vs-10 ambiguity on Gold).
-export const BALE0_COLOR_DEFS = [
-  { id: 'red',   name: 'Red',   value: 8, bg: '#dc2626', border: '#991b1b' },
-  { id: 'blue',  name: 'Blue',  value: 6, bg: '#2563eb', border: '#1d4ed8' },
-  { id: 'black', name: 'Black', value: 4, bg: '#1e293b', border: '#64748b' },
-  { id: 'white', name: 'White', value: 2, bg: '#f8fafc', border: '#94a3b8' }
-];
-
-export function computeColorSumPin(colors = []) {
-  const total = colors.reduce((sum, item) => sum + (Number(item?.value) || 0), 0);
-  return String(total).padStart(2, '0');
-}
-
-export function generateColorSumPuzzle(random = Math.random) {
-  let colors = [];
-  for (let attempt = 0; attempt < 25; attempt++) {
-    colors = [];
-    for (let i = 0; i < BALE0_PUZZLE_LENGTH; i++) {
-      const idx = Math.min(BALE0_COLOR_DEFS.length - 1, Math.floor(random() * BALE0_COLOR_DEFS.length));
-      colors.push(BALE0_COLOR_DEFS[idx]);
-    }
-    const distinct = new Set(colors.map((c) => c.id)).size;
-    // Always 6 items from 4 colors => guaranteed repeated colors; prefer 3+ distinct colors for variety.
-    if (distinct >= 3) break;
-  }
-  return {
-    colors,
-    answer: computeColorSumPin(colors)
-  };
-}
 
 export function getClaimedSecretAvatar(storage) {
   const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
@@ -79,18 +46,10 @@ function ensureStyles() {
   const style = document.createElement('style');
   style.id = 'bale0-styles';
   style.textContent = `
-    @keyframes bale0-shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
     @keyframes bale0-pop {
       0% { transform: scale(0.95); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .bale0-shake { animation: bale0-shake 0.36s ease-in-out; }
     .bale0-pop { animation: bale0-pop 0.22s ease-out forwards; }
   `;
   document.head.appendChild(style);
@@ -101,9 +60,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
   ensureStyles();
 
   let overlay = null;
-  let currentView = 'vault'; // 'vault' | 'game' | 'claim'
-  let puzzle = generateColorSumPuzzle();
-  let enteredPin = '';
+  let currentView = 'game'; // 'game' | 'claim'
   let selectedConceptId = SECRET_AVATAR_IDS[0];
   let rafId = null;
 
@@ -122,16 +79,6 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     if (!overlay) return;
     if (e.key === 'Escape') {
       closeModal();
-      return;
-    }
-    if (currentView !== 'vault') return;
-    if (e.key >= '0' && e.key <= '9') {
-      e.preventDefault();
-      pushPinDigit(e.key);
-    } else if (e.key === 'Backspace') {
-      e.preventDefault();
-      enteredPin = enteredPin.slice(0, -1);
-      renderVaultPin();
     }
   }
 
@@ -139,9 +86,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
 
   function openModal() {
     if (overlay) closeModal();
-    puzzle = generateColorSumPuzzle();
-    enteredPin = '';
-    currentView = 'vault';
+    currentView = 'game';
 
     overlay = document.createElement('div');
     overlay.id = 'bale0-modal-overlay';
@@ -151,108 +96,11 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     });
 
     document.body.appendChild(overlay);
-    renderVaultView();
+    renderGameView();
   }
 
   // =========================================================================
-  // VIEW 1: COMPLETELY WORDLESS / HINTLESS 6-COLOR SUM PIN VAULT
-  // =========================================================================
-  function renderVaultView() {
-    currentView = 'vault';
-    if (!overlay) return;
-    overlay.innerHTML = `
-      <div class="bale0-pop relative w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5">
-        <button type="button" id="bale0-close" aria-label="Close"
-          class="absolute top-3 right-3 w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer transition">
-          ✕
-        </button>
-
-        <div class="flex items-center justify-center pt-1">
-          <div id="bale0-lock-icon" class="w-11 h-11 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-lg">
-            🔒
-          </div>
-        </div>
-
-        <div id="bale0-color-grid" class="grid grid-cols-3 gap-3.5 max-w-[200px] mx-auto justify-items-center py-1">
-          ${puzzle.colors.map((c) => `
-            <div class="w-11 h-11 rounded-full shadow-sm" style="background:${c.bg}; border: 2px solid ${c.border};"></div>
-          `).join('')}
-        </div>
-
-        <div id="bale0-pin-boxes" class="grid grid-cols-2 gap-3 max-w-[156px] mx-auto">
-          <div class="bale0-pin-slot h-14 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-2xl font-mono font-extrabold text-slate-900 transition"></div>
-          <div class="bale0-pin-slot h-14 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-2xl font-mono font-extrabold text-slate-900 transition"></div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 max-w-[250px] mx-auto">
-          ${['1','2','3','4','5','6','7','8','9'].map((d) => `
-            <button type="button" data-digit="${d}"
-              class="bale0-key py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 font-mono font-bold text-sm text-slate-900 cursor-pointer transition">${d}</button>
-          `).join('')}
-          <button type="button" id="bale0-pin-clear"
-            class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-500 cursor-pointer transition">✕</button>
-          <button type="button" data-digit="0"
-            class="bale0-key py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 font-mono font-bold text-sm text-slate-900 cursor-pointer transition">0</button>
-          <button type="button" id="bale0-pin-back"
-            class="py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-500 cursor-pointer transition">⌫</button>
-        </div>
-      </div>
-    `;
-
-    overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
-    overlay.querySelectorAll('.bale0-key').forEach((btn) => {
-      btn.addEventListener('click', () => pushPinDigit(btn.dataset.digit));
-    });
-    overlay.querySelector('#bale0-pin-clear').addEventListener('click', () => {
-      enteredPin = '';
-      renderVaultPin();
-    });
-    overlay.querySelector('#bale0-pin-back').addEventListener('click', () => {
-      enteredPin = enteredPin.slice(0, -1);
-      renderVaultPin();
-    });
-  }
-
-  function renderVaultPin(flashColor = '') {
-    if (!overlay) return;
-    const slots = overlay.querySelectorAll('.bale0-pin-slot');
-    slots.forEach((slot, i) => {
-      slot.textContent = enteredPin[i] || '';
-      slot.style.borderColor = flashColor || (enteredPin[i] ? '#f59e0b' : '');
-    });
-  }
-
-  function pushPinDigit(d) {
-    if (enteredPin.length >= 2) return;
-    enteredPin += d;
-    renderVaultPin();
-    if (enteredPin.length === 2) {
-      if (enteredPin === puzzle.answer) {
-        const lockEl = overlay?.querySelector('#bale0-lock-icon');
-        if (lockEl) lockEl.textContent = '🔓';
-        renderVaultPin('#22c55e');
-        setTimeout(() => {
-          enteredPin = '';
-          renderGameView();
-        }, 480);
-      } else {
-        renderVaultPin('#ef4444');
-        const boxes = overlay?.querySelector('#bale0-pin-boxes');
-        if (boxes) {
-          boxes.classList.remove('bale0-shake');
-          void boxes.offsetWidth;
-          boxes.classList.add('bale0-shake');
-        }
-        setTimeout(() => {
-          enteredPin = '';
-          renderVaultPin();
-        }, 450);
-      }
-    }
-  }
-
-  // =========================================================================
-  // VIEW 2: ANGRY BIRDS–STYLE PULL-BACK ARCHERY MINI-GAME
+  // VIEW 1: ANGRY BIRDS–STYLE PULL-BACK ARCHERY MINI-GAME
   // Goal: Land in the Gold 10-Ring 3 times
   // =========================================================================
   function renderGameView() {
@@ -721,7 +569,7 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
   }
 
   // =========================================================================
-  // VIEW 3: 1-OF-3 SECRET AVATAR CLAIM SCREEN
+  // VIEW 2: 1-OF-3 SECRET AVATAR CLAIM SCREEN
   // =========================================================================
   function renderClaimView() {
     currentView = 'claim';
@@ -834,7 +682,6 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       confirmBtn.textContent = 'Done';
       confirmBtn.onclick = closeModal;
 
-      // Re-lock the other 2 cards immediately if this was the first claim
       if (res.claimed) {
         overlay.querySelectorAll('.bale0-avatar-choice').forEach((btn) => {
           if (btn.dataset.secretId !== finalId) {

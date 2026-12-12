@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BALE0_COLOR_DEFS,
-  BALE0_PUZZLE_LENGTH,
   BALE0_CLAIMED_STORAGE_KEY,
-  computeColorSumPin,
-  generateColorSumPuzzle,
+  BALE0_REQUIRED_TEN_HITS,
   getClaimedSecretAvatar,
   claimSecretAvatar
 } from '../bale0-easter-egg.js';
@@ -18,33 +15,9 @@ function createMemoryStorage() {
   };
 }
 
-test('color sum puzzle uses 6 non-gold colors and produces exact 2-digit sums', () => {
-  assert.equal(BALE0_PUZZLE_LENGTH, 6);
-  assert.equal(BALE0_COLOR_DEFS.some((c) => c.id === 'gold'), false, 'gold must be excluded to avoid 9-vs-10 ambiguity');
+test('mini-game requires 3 Gold 10-ring hits and enforces 1-of-3 secret avatar claim', () => {
+  assert.equal(BALE0_REQUIRED_TEN_HITS, 3);
 
-  for (let i = 0; i < 40; i++) {
-    const { colors, answer } = generateColorSumPuzzle();
-    assert.equal(colors.length, 6);
-    assert.equal(colors.some((c) => c.id === 'gold'), false);
-    assert.match(answer, /^\d{2}$/);
-    const expected = colors.reduce((sum, c) => sum + c.value, 0);
-    assert.equal(Number(answer), expected);
-    assert.ok(expected >= 12 && expected <= 48);
-  }
-
-  // Deterministic sum check: 2×Red(16) + 2×Blue(12) + 1×Black(4) + 1×White(2) = 34
-  const sample = [
-    BALE0_COLOR_DEFS[0],
-    BALE0_COLOR_DEFS[0],
-    BALE0_COLOR_DEFS[1],
-    BALE0_COLOR_DEFS[1],
-    BALE0_COLOR_DEFS[2],
-    BALE0_COLOR_DEFS[3]
-  ];
-  assert.equal(computeColorSumPin(sample), '34');
-});
-
-test('archer can claim only ONE out of the 3 secret avatars', () => {
   const storage = createMemoryStorage();
   assert.equal(getClaimedSecretAvatar(storage), null);
 
