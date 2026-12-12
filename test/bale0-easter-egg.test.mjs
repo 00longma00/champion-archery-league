@@ -10,7 +10,10 @@ import {
   getBestLevel,
   recordClearedLevel,
   getClaimedSecretAvatar,
-  claimSecretAvatar
+  claimSecretAvatar,
+  loadLocalBale0Progress,
+  saveLocalBale0Progress,
+  mergeBale0Progress
 } from '../bale0-easter-egg.js';
 
 function createMemoryStorage() {
@@ -109,4 +112,38 @@ test('leaderboard sorts by highest level cleared then fewest arrows and detects 
   assert.equal(isBetterBale0Score({ level: 2, arrows: 11 }, { level: 2, arrows: 14 }), true);
   assert.equal(isBetterBale0Score({ level: 2, arrows: 14 }, { level: 2, arrows: 14 }), false);
   assert.equal(isBetterBale0Score({ level: 1, arrows: 10 }, { level: 2, arrows: 25 }), false);
+});
+
+test('hybrid progress saves shot-by-shot locally and merges higher cloud milestones cleanly', () => {
+  const storage = createMemoryStorage();
+  const initial = loadLocalBale0Progress(storage);
+  assert.equal(initial.level, 1);
+  assert.equal(initial.streak, 0);
+  assert.equal(initial.arrows, 0);
+
+  // Save mid-level progress locally
+  saveLocalBale0Progress({ level: 2, streak: 6, arrows: 8, bestLevel: 1, unlockedReward: true }, storage);
+  const resumed = loadLocalBale0Progress(storage);
+  assert.equal(resumed.level, 2);
+  assert.equal(resumed.streak, 6);
+  assert.equal(resumed.arrows, 8);
+  assert.equal(resumed.bestLevel, 1);
+  assert.equal(resumed.unlockedReward, true);
+
+  // Remote cloud progress at same or lower level keeps local mid-level streak intact
+  const keepLocal = mergeBale0Progress(resumed, { currentLevel: 2, bestLevel: 1, claimedAvatar: 'night_owl' });
+  assert.equal(keepLocal.level, 2);
+  assert.equal(keepLocal.streak, 6);
+  assert.equal(keepLocal.arrows, 8);
+  assert.equal(keepLocal.claimedAvatar, 'night_owl');
+  assert.equal(keepLocal.jumpedFromCloud, false);
+
+  // Remote cloud progress at a higher level advances to that level and carries claimed avatar
+  const jumpCloud = mergeBale0Progress(resumed, { currentLevel: 4, bestLevel: 3, claimedAvatar: 'golden_dragon' });
+  assert.equal(jumpCloud.level, 4);
+  assert.equal(jumpCloud.streak, 0);
+  assert.equal(jumpCloud.arrows, 0);
+  assert.equal(jumpCloud.bestLevel, 3);
+  assert.equal(jumpCloud.claimedAvatar, 'golden_dragon');
+  assert.equal(jumpCloud.jumpedFromCloud, true);
 });

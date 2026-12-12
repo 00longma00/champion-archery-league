@@ -137,6 +137,100 @@ export function claimSecretAvatar(avatarId, storage) {
   return { claimed: true, avatarId: cleanId, alreadyClaimed: false };
 }
 
+export const BALE0_PROGRESS_STORAGE_KEY = 'cal_bale0_progress_v1';
+
+export function loadLocalBale0Progress(storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  const bestLevel = getBestLevel(store);
+  const claimedAvatar = getClaimedSecretAvatar(store);
+  const fallback = {
+    level: Math.max(1, bestLevel > 0 ? bestLevel + 1 : 1),
+    streak: 0,
+    arrows: 0,
+    bestLevel,
+    claimedAvatar,
+    unlockedReward: Boolean(bestLevel > 0 || claimedAvatar)
+  };
+  if (!store) return fallback;
+  try {
+    const raw = store.getItem(BALE0_PROGRESS_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const level = Math.max(1, Math.floor(Number(parsed.level) || 1));
+    const streak = Math.max(0, Math.min(BALE0_REQUIRED_TEN_HITS - 1, Math.floor(Number(parsed.streak) || 0)));
+    const arrows = Math.max(0, Math.floor(Number(parsed.arrows) || 0));
+    const mergedBest = Math.max(bestLevel, Math.floor(Number(parsed.bestLevel) || 0));
+    return {
+      level,
+      streak,
+      arrows,
+      bestLevel: mergedBest,
+      claimedAvatar,
+      unlockedReward: Boolean(parsed.unlockedReward || mergedBest > 0 || claimedAvatar)
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveLocalBale0Progress(progress = {}, storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  const clean = {
+    level: Math.max(1, Math.floor(Number(progress.level) || 1)),
+    streak: Math.max(0, Math.min(BALE0_REQUIRED_TEN_HITS - 1, Math.floor(Number(progress.streak) || 0))),
+    arrows: Math.max(0, Math.floor(Number(progress.arrows) || 0)),
+    bestLevel: Math.max(getBestLevel(store), Math.floor(Number(progress.bestLevel) || 0)),
+    unlockedReward: Boolean(progress.unlockedReward)
+  };
+  if (store) {
+    try {
+      store.setItem(BALE0_PROGRESS_STORAGE_KEY, JSON.stringify(clean));
+    } catch {
+      // Ignore storage quota / private mode restrictions.
+    }
+  }
+  return clean;
+}
+
+export function mergeBale0Progress(local = {}, remote = null) {
+  const locLevel = Math.max(1, Math.floor(Number(local?.level) || 1));
+  const locStreak = Math.max(0, Math.min(BALE0_REQUIRED_TEN_HITS - 1, Math.floor(Number(local?.streak) || 0)));
+  const locArrows = Math.max(0, Math.floor(Number(local?.arrows) || 0));
+  const locBest = Math.max(0, Math.floor(Number(local?.bestLevel) || 0));
+  const locClaimed = isSecretAvatar(local?.claimedAvatar) ? local.claimedAvatar : null;
+
+  if (!remote || typeof remote !== 'object') {
+    return {
+      level: locLevel,
+      streak: locStreak,
+      arrows: locArrows,
+      bestLevel: locBest,
+      claimedAvatar: locClaimed,
+      unlockedReward: Boolean(local?.unlockedReward || locBest > 0 || locClaimed),
+      jumpedFromCloud: false
+    };
+  }
+
+  const remLevel = Math.max(1, Math.floor(Number(remote.currentLevel) || 1));
+  const remBest = Math.max(0, Math.floor(Number(remote.bestLevel) || 0));
+  const remClaimed = isSecretAvatar(remote.claimedAvatar) ? remote.claimedAvatar : null;
+
+  const bestLevel = Math.max(locBest, remBest);
+  const claimedAvatar = locClaimed || remClaimed || null;
+  const jumpedFromCloud = remLevel > locLevel;
+
+  return {
+    level: jumpedFromCloud ? remLevel : locLevel,
+    streak: jumpedFromCloud ? 0 : locStreak,
+    arrows: jumpedFromCloud ? 0 : locArrows,
+    bestLevel,
+    claimedAvatar,
+    unlockedReward: Boolean(local?.unlockedReward || bestLevel > 0 || claimedAvatar),
+    jumpedFromCloud
+  };
+}
+
 function ensureStyles() {
   if (typeof document === 'undefined' || document.getElementById('bale0-styles')) return;
   const style = document.createElement('style');
@@ -156,6 +250,8 @@ export function initBale0EasterEgg({
   onClaimAvatar,
   fetchLeaderboard,
   submitScore,
+  fetchProgress,
+  saveProgress,
   getDefaultAuthor,
   getAvatarForAuthor
 } = {}) {
@@ -165,9 +261,27 @@ export function initBale0EasterEgg({
   let overlay = null;
   let currentView = 'game'; // 'game' | 'claim'
   let currentLevel = 1;
-  let hasUnlockedReward = Boolean(getClaimedSecretAvatar());
+  let hasUnlockedReward = Boolean(getClaimedSecretAvatar() || getBestLevel() > 0);
   let selectedConceptId = SECRET_AVATAR_IDS[0];
   let rafId = null;
+
+  function resolvePlayerName() {
+    return typeof getDefaultAuthor === 'function' ? String(getDefaultAuthor() || '').trim() : '';
+  }
+
+  function syncCloudMilestone(levelForCloud, explicitName = '') {
+    if (typeof saveProgress !== 'function') return;
+    const name = String(explicitName || resolvePlayerName() || '').trim();
+    if (!name) return;
+    saveProgress({
+      name,
+      currentLevel: Math.max(1, Math.floor(Number(levelForCloud) || currentLevel)),
+      bestLevel: getBestLevel(),
+      claimedAvatar: getClaimedSecretAvatar()
+    }).catch(() => {
+      // Non-fatal background sync failure; localStorage already holds progress.
+    });
+  }
 
   function closeModal() {
     if (rafId) {
@@ -192,7 +306,10 @@ export function initBale0EasterEgg({
   function openModal() {
     if (overlay) closeModal();
     currentView = 'game';
-    currentLevel = 1;
+
+    const localProg = loadLocalBale0Progress();
+    currentLevel = localProg.level;
+    hasUnlockedReward = localProg.unlockedReward;
 
     overlay = document.createElement('div');
     overlay.id = 'bale0-modal-overlay';
@@ -202,14 +319,46 @@ export function initBale0EasterEgg({
     });
 
     document.body.appendChild(overlay);
-    renderGameView(1);
+    renderGameView(localProg.level, { initialStreak: localProg.streak, initialArrows: localProg.arrows });
+
+    // Background cloud milestone sync (1 read on open if archer name is known)
+    const name = resolvePlayerName();
+    if (name && typeof fetchProgress === 'function') {
+      fetchProgress(name).then((remote) => {
+        if (!remote || !overlay) return;
+        const merged = mergeBale0Progress(loadLocalBale0Progress(), remote);
+        if (merged.bestLevel > getBestLevel()) {
+          recordClearedLevel(merged.bestLevel);
+        }
+        if (merged.claimedAvatar && !getClaimedSecretAvatar()) {
+          claimSecretAvatar(merged.claimedAvatar);
+        }
+        hasUnlockedReward = merged.unlockedReward;
+        saveLocalBale0Progress({
+          level: merged.level,
+          streak: merged.streak,
+          arrows: merged.arrows,
+          bestLevel: merged.bestLevel,
+          unlockedReward: merged.unlockedReward
+        });
+        if (currentView === 'game' && (merged.jumpedFromCloud || merged.bestLevel > localProg.bestLevel)) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          renderGameView(merged.level, { initialStreak: merged.streak, initialArrows: merged.arrows });
+        }
+      }).catch(() => {
+        // Ignore offline/network errors cleanly.
+      });
+    }
   }
 
   // =========================================================================
   // VIEW 1: ANGRY BIRDS–STYLE PULL-BACK ARCHERY MINI-GAME WITH LEVELS
-  // Goal: Land in the Gold 10-Ring 3 times per level; each level is farther!
+  // Goal: Land 10 consecutive Gold 10-Rings per level; each level is farther!
   // =========================================================================
-  function renderGameView(startLevel = currentLevel) {
+  function renderGameView(startLevel = currentLevel, { initialStreak = 0, initialArrows = 0 } = {}) {
     currentView = 'game';
     currentLevel = Math.max(1, Math.floor(Number(startLevel) || 1));
     if (!overlay) return;
@@ -416,6 +565,7 @@ export function initBale0EasterEgg({
           : `You already have an equal or higher score on the board!`;
         lbFeedback.className = 'text-[11px] font-bold text-emerald-700';
         lbFeedback.classList.remove('hidden');
+        syncCloudMilestone(currentLevel + 1, name);
         await loadLeaderboard();
       } catch (err) {
         lbFeedback.textContent = err?.message || 'Could not save score.';
@@ -477,11 +627,21 @@ export function initBale0EasterEgg({
       }
     }
 
-    function startLevel(lvl) {
+    function persistLocalState(lvl = currentLevel, streak = tenHits, arrows = arrowsShot) {
+      saveLocalBale0Progress({
+        level: lvl,
+        streak,
+        arrows,
+        bestLevel: getBestLevel(),
+        unlockedReward: hasUnlockedReward
+      });
+    }
+
+    function startLevel(lvl, { streak = 0, arrows = 0 } = {}) {
       currentLevel = Math.max(1, lvl);
       levelCfg = getLevelConfig(currentLevel);
-      tenHits = 0;
-      arrowsShot = 0;
+      tenHits = Math.max(0, Math.min(BALE0_REQUIRED_TEN_HITS - 1, Math.floor(Number(streak) || 0)));
+      arrowsShot = Math.max(0, Math.floor(Number(arrows) || 0));
       levelCleared = false;
       isDragging = false;
       flyingArrow = null;
@@ -491,14 +651,19 @@ export function initBale0EasterEgg({
       pullY = BOW_Y;
       rollRoundConditions();
       updateHud();
+      persistLocalState(currentLevel, tenHits, arrowsShot);
       canvasWrap.classList.remove('hidden');
       passedPanel.classList.add('hidden');
       footerRow.classList.remove('hidden');
       lbFeedback.classList.add('hidden');
       if (hasUnlockedReward) claimInlineBtn.classList.remove('hidden');
-      msgEl.textContent = currentLevel === 1
-        ? 'Grab the bow on the left, pull back to aim, and release!'
-        : `Level ${levelCfg.level} (${levelCfg.distanceMeters}m) — target moved farther back!`;
+      if (tenHits > 0) {
+        msgEl.innerHTML = `<span class="text-amber-600 font-bold">↻ Resumed Level ${levelCfg.level} (${levelCfg.distanceMeters}m) — Streak ${tenHits}/${BALE0_REQUIRED_TEN_HITS}!</span>`;
+      } else {
+        msgEl.textContent = currentLevel === 1
+          ? 'Grab the bow on the left, pull back to aim, and release!'
+          : `Level ${levelCfg.level} (${levelCfg.distanceMeters}m) — target moved farther back!`;
+      }
     }
 
     function spawnGoldBurst(x, y) {
@@ -669,6 +834,9 @@ export function initBale0EasterEgg({
                   bestBadge.classList.remove('hidden');
                 }
                 const nextCfg = getLevelConfig(currentLevel + 1);
+                // Save next level locally & sync milestone to Firestore so reopening resumes at the next level.
+                persistLocalState(nextCfg.level, 0, 0);
+                syncCloudMilestone(nextCfg.level);
                 passedTitle.textContent = `🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) Cleared!`;
                 passedSub.textContent = `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows`;
                 nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
@@ -677,6 +845,7 @@ export function initBale0EasterEgg({
                 passedPanel.classList.remove('hidden');
                 loadLeaderboard();
               } else {
+                persistLocalState(currentLevel, tenHits, arrowsShot);
                 msgEl.innerHTML = `<span class="text-amber-600 font-bold">🔥 10-RING STREAK: ${tenHits}/${BALE0_REQUIRED_TEN_HITS}! Target &amp; wind shifted!</span>`;
                 setTimeout(() => {
                   if (!levelCleared && currentView === 'game') {
@@ -686,6 +855,7 @@ export function initBale0EasterEgg({
                 }, 700);
               }
             } else {
+              persistLocalState(currentLevel, tenHits, arrowsShot);
               const ratio = offset / targetHalfH;
               const ringPts = ratio <= 0.42 ? 8 : (ratio <= 0.62 ? 6 : (ratio <= 0.82 ? 4 : 2));
               msgEl.innerHTML = shot.broken
@@ -702,6 +872,7 @@ export function initBale0EasterEgg({
           const shot = applyShotToStreak(tenHits, false);
           tenHits = shot.streak;
           updateHud();
+          persistLocalState(currentLevel, tenHits, arrowsShot);
           msgEl.innerHTML = shot.broken
             ? `<span class="text-rose-600 font-bold">Missed — streak reset (was ${shot.previousStreak}/${BALE0_REQUIRED_TEN_HITS})! Back to 0/${BALE0_REQUIRED_TEN_HITS}.</span>`
             : 'Missed the target — pull back and adjust for the wind!';
@@ -868,7 +1039,7 @@ export function initBale0EasterEgg({
     claimBtn.addEventListener('click', openClaimView);
     claimInlineBtn.addEventListener('click', openClaimView);
 
-    startLevel(currentLevel);
+    startLevel(currentLevel, { streak: initialStreak, arrows: initialArrows });
     rafId = requestAnimationFrame(stepAndDraw);
   }
 
@@ -981,6 +1152,7 @@ export function initBale0EasterEgg({
       if (typeof onClaimAvatar === 'function' && finalId) {
         onClaimAvatar(finalId);
       }
+      syncCloudMilestone(continueLevel);
 
       const av = SECRET_AVATARS[finalId];
       feedbackEl.textContent = `${av.emoji} ${av.shortLabel} equipped! Submit or update your RSVP to save it to the league roster.`;

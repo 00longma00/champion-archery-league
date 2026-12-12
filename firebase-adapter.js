@@ -2187,6 +2187,57 @@ export async function submitBale0Score({ name, level, distanceMeters, arrows } =
   return { updated: true, record };
 }
 
+export async function getBale0Progress(name) {
+  const rawName = String(name || "").trim();
+  if (!rawName) return null;
+  const docId = bale0DocIdForName(archerDirectory.display(rawName));
+  const snap = await getDoc(doc(db, "bale0_progress", docId));
+  if (!snap.exists()) return null;
+  const data = snap.data() || {};
+  return {
+    id: data.id || docId,
+    name: String(data.name || archerDirectory.display(rawName)),
+    currentLevel: Math.max(1, Math.floor(Number(data.currentLevel) || 1)),
+    bestLevel: Math.max(0, Math.floor(Number(data.bestLevel) || 0)),
+    claimedAvatar: data.claimedAvatar ? String(data.claimedAvatar) : null,
+    updated_at: String(data.updated_at || "")
+  };
+}
+
+export async function saveBale0Progress({ name, currentLevel, bestLevel, claimedAvatar } = {}) {
+  const rawName = String(name || "").trim();
+  if (!rawName) return null;
+  const displayName = archerDirectory.display(rawName).slice(0, 60);
+  const docId = bale0DocIdForName(displayName);
+  const ref = doc(db, "bale0_progress", docId);
+  const existingSnap = await getDoc(ref);
+  const existing = existingSnap.exists() ? (existingSnap.data() || {}) : {};
+
+  const nextBest = Math.max(
+    Math.max(0, Math.floor(Number(existing.bestLevel) || 0)),
+    Math.max(0, Math.floor(Number(bestLevel) || 0))
+  );
+  const nextCurrent = Math.max(
+    Math.max(1, Math.floor(Number(existing.currentLevel) || 1)),
+    Math.max(1, Math.floor(Number(currentLevel) || 1))
+  );
+  // Preserve existing 1-of-3 secret avatar claim once set.
+  const nextClaimed = existing.claimedAvatar
+    ? String(existing.claimedAvatar)
+    : (claimedAvatar ? String(claimedAvatar) : null);
+
+  const record = {
+    id: docId,
+    name: displayName,
+    currentLevel: nextCurrent,
+    bestLevel: nextBest,
+    claimedAvatar: nextClaimed,
+    updated_at: new Date().toISOString()
+  };
+  await setDoc(ref, record, { merge: true });
+  return record;
+}
+
 
 
 
