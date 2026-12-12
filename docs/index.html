@@ -154,6 +154,31 @@
       box-shadow: 0 1px 3px rgba(220, 38, 38, 0.3);
       animation: holidayBadgePulse 2.2s ease-in-out infinite;
     }
+    @keyframes bale0CatGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.55)); }
+      50% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.95)); }
+    }
+    @keyframes bale0CatShine {
+      0%, 58% { transform: translateX(-26px) skewX(-22deg); opacity: 0; }
+      66% { opacity: 0.95; }
+      88% { transform: translateX(30px) skewX(-22deg); opacity: 0.95; }
+      94%, 100% { transform: translateX(30px) skewX(-22deg); opacity: 0; }
+    }
+    @keyframes bale0CatSparkle {
+      0%, 60%, 100% { opacity: 0; transform: scale(0.4); }
+      76% { opacity: 1; transform: scale(1.15); }
+      88% { opacity: 0; transform: scale(0.4); }
+    }
+    .bale0-shiny-cat {
+      animation: bale0CatGlow 2.8s ease-in-out infinite;
+    }
+    .bale0-shiny-cat .cat-shine-bar {
+      animation: bale0CatShine 3.2s ease-in-out infinite;
+    }
+    .bale0-shiny-cat .cat-sparkle {
+      transform-origin: 19.5px 4.5px;
+      animation: bale0CatSparkle 3.2s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
@@ -264,7 +289,7 @@
           <h2 id="event-date" class="text-2xl font-black text-white mt-1 tracking-tight">Sunday, ...</h2>
           <p id="event-time" class="text-sm text-slate-400 mt-0.5 flex items-center gap-1.5">
             <i class="fa-regular fa-clock text-amber-400"></i>
-            <span class="inline-flex items-center gap-1.5"><span id="event-time-text">Starts 6:00 PM</span><button id="bale0-secret-dot" type="button" aria-label="Bale 0" title="?" style="color:#f59e0b" class="inline-flex items-center justify-center w-6 h-6 opacity-95 hover:opacity-100 hover:scale-125 transition cursor-pointer select-none focus:outline-none"><svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-sm" aria-hidden="true"><path d="M7,9 L6,3.5 L10,6.8 Q12,6.2 14,6.8 L18,3.5 L17,9 C18.4,10.5 18.4,12.5 17.2,14 C18.8,16 18.8,19.2 16.6,21 L7.4,21 C5.2,19.2 5.2,16 6.8,14 C5.6,12.5 5.6,10.5 7,9 Z" fill="currentColor"/><path d="M17.5,19.2 C20.4,19.2 21.5,16.6 20.5,14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="12" y="17.8" text-anchor="middle" font-size="9.5" font-weight="900" font-family="system-ui, sans-serif" fill="#ffffff">?</text></svg></button></span>
+            <span class="inline-flex items-center gap-1.5"><span id="event-time-text">Starts 6:00 PM</span><button id="bale0-secret-dot" type="button" aria-label="Bale 0" title="?" class="bale0-shiny-cat inline-flex items-center justify-center w-6 h-6 hover:scale-125 transition cursor-pointer select-none focus:outline-none"><svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><defs><linearGradient id="bale0-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient><linearGradient id="bale0-shine-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient><clipPath id="bale0-cat-clip"><path d="M7,9 L6,3.5 L10,6.8 Q12,6.2 14,6.8 L18,3.5 L17,9 C18.4,10.5 18.4,12.5 17.2,14 C18.8,16 18.8,19.2 16.6,21 L7.4,21 C5.2,19.2 5.2,16 6.8,14 C5.6,12.5 5.6,10.5 7,9 Z"/></clipPath></defs><path d="M17.5,19.2 C20.4,19.2 21.5,16.6 20.5,14.5" fill="none" stroke="url(#bale0-gold-grad)" stroke-width="1.9" stroke-linecap="round"/><path d="M7,9 L6,3.5 L10,6.8 Q12,6.2 14,6.8 L18,3.5 L17,9 C18.4,10.5 18.4,12.5 17.2,14 C18.8,16 18.8,19.2 16.6,21 L7.4,21 C5.2,19.2 5.2,16 6.8,14 C5.6,12.5 5.6,10.5 7,9 Z" fill="url(#bale0-gold-grad)" stroke="#b45309" stroke-width="0.6" stroke-linejoin="round"/><g clip-path="url(#bale0-cat-clip)"><rect class="cat-shine-bar" x="0" y="0" width="9" height="24" fill="url(#bale0-shine-grad)"/></g><text x="12" y="17.8" text-anchor="middle" font-size="9.5" font-weight="900" font-family="system-ui, sans-serif" fill="#ffffff">?</text><path class="cat-sparkle" d="M19.5,1.5 L20.2,3.8 L22.5,4.5 L20.2,5.2 L19.5,7.5 L18.8,5.2 L16.5,4.5 L18.8,3.8 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="0.3"/></svg></button></span>
           </p>
         </div>
 
