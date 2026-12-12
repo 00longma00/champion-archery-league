@@ -2104,6 +2104,89 @@ export async function deleteMessageBoardPost(id) {
   return { success: true, id: cleanId };
 }
 
+// ============================================================================
+// BALE 0 SECRET MINI-GAME LEADERBOARD
+// ============================================================================
+
+function bale0DocIdForName(name) {
+  const key = archerDirectory.key(name);
+  const slug = String(key || name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return slug || `archer_${Date.now()}`;
+}
+
+export async function getBale0Leaderboard(maxEntries = 15) {
+  const safeLimit = Math.max(1, Math.min(50, Number(maxEntries) || 15));
+  const snap = await getDocs(collection(db, "bale0_leaderboard"));
+  const items = [];
+  snap.forEach(d => {
+    const data = d.data() || {};
+    const level = Math.max(0, Math.floor(Number(data.level) || 0));
+    const arrows = Math.max(1, Math.floor(Number(data.arrows) || 999));
+    if (level <= 0) return;
+    items.push({
+      id: data.id || d.id,
+      name: String(data.name || "").trim() || "Archer",
+      level,
+      distanceMeters: Math.max(18, Math.floor(Number(data.distanceMeters) || 18)),
+      arrows,
+      updated_at: String(data.updated_at || "")
+    });
+  });
+  items.sort((a, b) => {
+    if (b.level !== a.level) return b.level - a.level;
+    if (a.arrows !== b.arrows) return a.arrows - b.arrows;
+    return String(a.updated_at).localeCompare(String(b.updated_at));
+  });
+  return items.slice(0, safeLimit);
+}
+
+export async function submitBale0Score({ name, level, distanceMeters, arrows } = {}) {
+  const rawName = String(name || "").trim();
+  if (!rawName) throw new Error("Please enter your name.");
+  const displayName = archerDirectory.display(rawName).slice(0, 60);
+  const cleanLevel = Math.max(1, Math.floor(Number(level) || 1));
+  const cleanDist = Math.max(18, Math.floor(Number(distanceMeters) || 18));
+  const cleanArrows = Math.max(10, Math.floor(Number(arrows) || 10));
+
+  const docId = bale0DocIdForName(displayName);
+  const ref = doc(db, "bale0_leaderboard", docId);
+  const existingSnap = await getDoc(ref);
+  const existing = existingSnap.exists() ? (existingSnap.data() || {}) : null;
+
+  const prevLevel = existing ? Math.floor(Number(existing.level) || 0) : 0;
+  const prevArrows = existing ? Math.floor(Number(existing.arrows) || 999) : 999;
+  const isBetter = !existing || cleanLevel > prevLevel || (cleanLevel === prevLevel && cleanArrows < prevArrows);
+
+  if (!isBetter) {
+    return {
+      updated: false,
+      record: {
+        id: docId,
+        name: String(existing.name || displayName),
+        level: prevLevel,
+        distanceMeters: Math.floor(Number(existing.distanceMeters) || cleanDist),
+        arrows: prevArrows,
+        updated_at: String(existing.updated_at || "")
+      }
+    };
+  }
+
+  const record = {
+    id: docId,
+    name: displayName,
+    level: cleanLevel,
+    distanceMeters: cleanDist,
+    arrows: cleanArrows,
+    updated_at: new Date().toISOString()
+  };
+  await setDoc(ref, record, { merge: true });
+  return { updated: true, record };
+}
+
 
 
 

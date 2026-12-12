@@ -4,6 +4,8 @@ import {
   BALE0_CLAIMED_STORAGE_KEY,
   BALE0_REQUIRED_TEN_HITS,
   applyShotToStreak,
+  isBetterBale0Score,
+  sortBale0Leaderboard,
   getLevelConfig,
   getBestLevel,
   recordClearedLevel,
@@ -91,4 +93,20 @@ test('archer can claim only ONE out of the 3 secret avatars', () => {
   const second = claimSecretAvatar('golden_dragon', storage);
   assert.deepEqual(second, { claimed: false, avatarId: 'sherwood_fox', alreadyClaimed: true });
   assert.equal(getClaimedSecretAvatar(storage), 'sherwood_fox');
+});
+
+test('leaderboard sorts by highest level cleared then fewest arrows and detects personal bests', () => {
+  const sorted = sortBale0Leaderboard([
+    { name: 'B', level: 2, arrows: 15, updated_at: '2026-12-12T02:00:00Z' },
+    { name: 'A', level: 3, arrows: 14, updated_at: '2026-12-12T03:00:00Z' },
+    { name: 'C', level: 2, arrows: 11, updated_at: '2026-12-12T01:00:00Z' },
+    { name: 'Zero', level: 0, arrows: 10, updated_at: '2026-12-12T00:00:00Z' }
+  ]);
+  assert.deepEqual(sorted.map((r) => r.name), ['A', 'C', 'B']);
+
+  assert.equal(isBetterBale0Score({ level: 1, arrows: 14 }, null), true);
+  assert.equal(isBetterBale0Score({ level: 2, arrows: 20 }, { level: 1, arrows: 10 }), true);
+  assert.equal(isBetterBale0Score({ level: 2, arrows: 11 }, { level: 2, arrows: 14 }), true);
+  assert.equal(isBetterBale0Score({ level: 2, arrows: 14 }, { level: 2, arrows: 14 }), false);
+  assert.equal(isBetterBale0Score({ level: 1, arrows: 10 }, { level: 2, arrows: 25 }), false);
 });

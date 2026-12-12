@@ -20,6 +20,39 @@ export function applyShotToStreak(currentStreak, isTen, required = BALE0_REQUIRE
   return { streak: 0, cleared: false, broken: prev > 0, previousStreak: prev };
 }
 
+export function isBetterBale0Score(candidate, existing) {
+  if (!candidate || (Number(candidate.level) || 0) <= 0) return false;
+  if (!existing) return true;
+  const cLvl = Math.floor(Number(candidate.level) || 0);
+  const eLvl = Math.floor(Number(existing.level) || 0);
+  if (cLvl !== eLvl) return cLvl > eLvl;
+  const cArr = Math.floor(Number(candidate.arrows) || 999);
+  const eArr = Math.floor(Number(existing.arrows) || 999);
+  return cArr < eArr;
+}
+
+export function sortBale0Leaderboard(entries = []) {
+  if (!Array.isArray(entries)) return [];
+  return [...entries]
+    .filter((e) => e && Math.floor(Number(e.level) || 0) > 0)
+    .sort((a, b) => {
+      const lvlDiff = Math.floor(Number(b.level) || 0) - Math.floor(Number(a.level) || 0);
+      if (lvlDiff !== 0) return lvlDiff;
+      const arrDiff = Math.floor(Number(a.arrows) || 999) - Math.floor(Number(b.arrows) || 999);
+      if (arrDiff !== 0) return arrDiff;
+      return String(a.updated_at || '').localeCompare(String(b.updated_at || ''));
+    });
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const LEVEL_DISTANCES_M = [18, 25, 30, 40, 50, 60, 70, 80, 90];
 
 export function getLevelConfig(level = 1) {
@@ -118,7 +151,14 @@ function ensureStyles() {
   document.head.appendChild(style);
 }
 
-export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
+export function initBale0EasterEgg({
+  triggerEl,
+  onClaimAvatar,
+  fetchLeaderboard,
+  submitScore,
+  getDefaultAuthor,
+  getAvatarForAuthor
+} = {}) {
   if (typeof document === 'undefined' || !triggerEl) return null;
   ensureStyles();
 
@@ -222,29 +262,74 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
           ${Array.from({ length: BALE0_REQUIRED_TEN_HITS }, () => `<span class="h-2 rounded-full bg-slate-200 border border-slate-300 transition-colors"></span>`).join('')}
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-1.5 overflow-hidden">
+        <div id="bale0-canvas-wrap" class="rounded-2xl border border-slate-200 bg-slate-50 p-1.5 overflow-hidden">
           <canvas id="bale0-canvas" width="600" height="310" class="w-full h-auto block rounded-xl cursor-grab active:cursor-grabbing touch-none"></canvas>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="bale0-passed-panel" class="hidden rounded-2xl border border-emerald-200 bg-slate-50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div id="bale0-passed-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">🎉 Level 1 (18m) Cleared!</div>
+              <div id="bale0-passed-sub" class="text-xs text-slate-500">10 consecutive Gold 10-rings</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="bale0-claim-btn"
+                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
+                🏆 ${getClaimedSecretAvatar() ? 'Secret Avatar' : 'Claim Secret Avatar'}
+              </button>
+              <button type="button" id="bale0-next-level-btn"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition">
+                Next Level →
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">🏆 Bale 0 Top Scores</span>
+              <span class="text-[11px] text-slate-400 font-semibold">League Leaderboard</span>
+            </div>
+
+            <form id="bale0-lb-form" class="flex flex-wrap items-center gap-1.5">
+              <input id="bale0-lb-name" type="text" maxlength="60" placeholder="Your name"
+                class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-amber-500" />
+              <button type="submit" id="bale0-lb-submit"
+                class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0 transition">
+                Save My Score
+              </button>
+            </form>
+            <div id="bale0-lb-feedback" class="hidden text-[11px] font-bold"></div>
+
+            <div id="bale0-lb-list" class="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 max-h-48 overflow-y-auto">
+              <p class="text-xs text-slate-400 text-center py-3">Loading top scores...</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="bale0-footer-row" class="flex flex-wrap items-center justify-between gap-2">
           <div id="bale0-game-msg" class="text-xs font-semibold text-slate-500 min-h-[20px]">
             Grab the bow on the left, pull back to aim, and release!
           </div>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" id="bale0-claim-btn"
-              class="${hasUnlockedReward ? '' : 'hidden '}px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
-              🏆 ${getClaimedSecretAvatar() ? 'Secret Avatar' : 'Claim Secret Avatar'}
-            </button>
-            <button type="button" id="bale0-next-level-btn"
-              class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition">
-              Next Level →
-            </button>
-          </div>
+          <button type="button" id="bale0-claim-inline-btn"
+            class="${hasUnlockedReward ? '' : 'hidden '}px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition ml-auto">
+            🏆 ${getClaimedSecretAvatar() ? 'Secret Avatar' : 'Claim Secret Avatar'}
+          </button>
         </div>
       </div>
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
+    const canvasWrap = overlay.querySelector('#bale0-canvas-wrap');
+    const passedPanel = overlay.querySelector('#bale0-passed-panel');
+    const passedTitle = overlay.querySelector('#bale0-passed-title');
+    const passedSub = overlay.querySelector('#bale0-passed-sub');
+    const footerRow = overlay.querySelector('#bale0-footer-row');
+    const lbForm = overlay.querySelector('#bale0-lb-form');
+    const lbNameInput = overlay.querySelector('#bale0-lb-name');
+    const lbSubmitBtn = overlay.querySelector('#bale0-lb-submit');
+    const lbFeedback = overlay.querySelector('#bale0-lb-feedback');
+    const lbList = overlay.querySelector('#bale0-lb-list');
+
     const canvas = overlay.querySelector('#bale0-canvas');
     const ctx = canvas.getContext('2d');
     const levelReadout = overlay.querySelector('#bale0-level-readout');
@@ -255,7 +340,92 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
     const tenPips = overlay.querySelector('#bale0-ten-pips');
     const msgEl = overlay.querySelector('#bale0-game-msg');
     const claimBtn = overlay.querySelector('#bale0-claim-btn');
+    const claimInlineBtn = overlay.querySelector('#bale0-claim-inline-btn');
     const nextLevelBtn = overlay.querySelector('#bale0-next-level-btn');
+
+    if (typeof getDefaultAuthor === 'function') {
+      const defName = String(getDefaultAuthor() || '').trim();
+      if (defName) lbNameInput.value = defName;
+    }
+
+    function renderLeaderboardRows(entries) {
+      const sorted = sortBale0Leaderboard(entries);
+      if (sorted.length === 0) {
+        lbList.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">No scores posted yet — be the first on the board!</p>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      lbList.innerHTML = sorted.map((row, idx) => {
+        const rank = medals[idx] || `#${idx + 1}`;
+        const av = typeof getAvatarForAuthor === 'function' ? getAvatarForAuthor(row.name) : null;
+        const avatarMarkup = av && av.svg
+          ? `<div class="w-6 h-6 rounded-full ${av.bgClass || 'bg-slate-100'} border ${av.borderClass || 'border-slate-200'} flex items-center justify-center shrink-0 p-0.5 overflow-hidden">${av.svg}</div>`
+          : `<span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 inline-flex items-center justify-center text-[11px] shrink-0">🏹</span>`;
+        return `
+          <div class="flex items-center justify-between gap-2.5 px-3 py-2 text-xs ${idx === 0 ? 'bg-amber-50/70' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 text-center font-extrabold shrink-0">${rank}</span>
+              ${avatarMarkup}
+              <span class="font-bold text-slate-900 truncate">${escapeHtml(row.name)}</span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-mono font-extrabold text-emerald-600">Lv ${row.level} · ${row.distanceMeters}m</span>
+              <span class="text-slate-400 font-mono">${row.arrows} arr</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadLeaderboard() {
+      if (typeof fetchLeaderboard !== 'function') {
+        lbList.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Leaderboard unavailable offline.</p>';
+        return;
+      }
+      lbList.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Loading top scores...</p>';
+      try {
+        const entries = await fetchLeaderboard();
+        renderLeaderboardRows(entries);
+      } catch (err) {
+        console.error('Failed to load Bale 0 leaderboard:', err);
+        lbList.innerHTML = '<p class="text-xs text-rose-500 text-center py-3">Could not load leaderboard.</p>';
+      }
+    }
+
+    lbForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = lbNameInput.value.trim();
+      if (!name) {
+        lbFeedback.textContent = 'Please enter your name first.';
+        lbFeedback.className = 'text-[11px] font-bold text-rose-600';
+        lbFeedback.classList.remove('hidden');
+        return;
+      }
+      if (typeof submitScore !== 'function') return;
+      lbSubmitBtn.disabled = true;
+      lbSubmitBtn.textContent = 'Saving...';
+      try {
+        const res = await submitScore({
+          name,
+          level: currentLevel,
+          distanceMeters: levelCfg.distanceMeters,
+          arrows: arrowsShot
+        });
+        lbFeedback.textContent = res && res.updated
+          ? `✅ Saved ${name}: Lv ${currentLevel} (${levelCfg.distanceMeters}m) in ${arrowsShot} arrows!`
+          : `You already have an equal or higher score on the board!`;
+        lbFeedback.className = 'text-[11px] font-bold text-emerald-700';
+        lbFeedback.classList.remove('hidden');
+        await loadLeaderboard();
+      } catch (err) {
+        lbFeedback.textContent = err?.message || 'Could not save score.';
+        lbFeedback.className = 'text-[11px] font-bold text-rose-600';
+        lbFeedback.classList.remove('hidden');
+      } finally {
+        lbSubmitBtn.disabled = false;
+        lbSubmitBtn.textContent = 'Save My Score';
+      }
+    });
 
     const W = canvas.width;
     const H = canvas.height;
@@ -321,8 +491,11 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
       pullY = BOW_Y;
       rollRoundConditions();
       updateHud();
-      nextLevelBtn.classList.add('hidden');
-      if (hasUnlockedReward) claimBtn.classList.remove('hidden');
+      canvasWrap.classList.remove('hidden');
+      passedPanel.classList.add('hidden');
+      footerRow.classList.remove('hidden');
+      lbFeedback.classList.add('hidden');
+      if (hasUnlockedReward) claimInlineBtn.classList.remove('hidden');
       msgEl.textContent = currentLevel === 1
         ? 'Grab the bow on the left, pull back to aim, and release!'
         : `Level ${levelCfg.level} (${levelCfg.distanceMeters}m) — target moved farther back!`;
@@ -496,10 +669,13 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
                   bestBadge.classList.remove('hidden');
                 }
                 const nextCfg = getLevelConfig(currentLevel + 1);
-                msgEl.innerHTML = `<span class="text-emerald-600 font-bold">🎉 ${BALE0_REQUIRED_TEN_HITS} consecutive 10s! Level ${currentLevel} (${levelCfg.distanceMeters}m) cleared in ${arrowsShot} arrows!</span>`;
-                claimBtn.classList.remove('hidden');
+                passedTitle.textContent = `🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) Cleared!`;
+                passedSub.textContent = `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows`;
                 nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
-                nextLevelBtn.classList.remove('hidden');
+                canvasWrap.classList.add('hidden');
+                footerRow.classList.add('hidden');
+                passedPanel.classList.remove('hidden');
+                loadLeaderboard();
               } else {
                 msgEl.innerHTML = `<span class="text-amber-600 font-bold">🔥 10-RING STREAK: ${tenHits}/${BALE0_REQUIRED_TEN_HITS}! Target &amp; wind shifted!</span>`;
                 setTimeout(() => {
@@ -682,13 +858,15 @@ export function initBale0EasterEgg({ triggerEl, onClaimAvatar } = {}) {
 
     overlay.querySelector('#bale0-reset-btn').addEventListener('click', () => startLevel(1));
     nextLevelBtn.addEventListener('click', () => startLevel(currentLevel + 1));
-    claimBtn.addEventListener('click', () => {
+    const openClaimView = () => {
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
       renderClaimView(levelCleared ? currentLevel + 1 : currentLevel);
-    });
+    };
+    claimBtn.addEventListener('click', openClaimView);
+    claimInlineBtn.addEventListener('click', openClaimView);
 
     startLevel(currentLevel);
     rafId = requestAnimationFrame(stepAndDraw);

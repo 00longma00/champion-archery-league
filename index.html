@@ -264,7 +264,7 @@
           <h2 id="event-date" class="text-2xl font-black text-white mt-1 tracking-tight">Sunday, ...</h2>
           <p id="event-time" class="text-sm text-slate-400 mt-0.5 flex items-center gap-1.5">
             <i class="fa-regular fa-clock text-amber-400"></i>
-            <span><span id="event-time-text">Starts 6:00 PM</span> <button id="bale0-secret-dot" type="button" aria-label="◎" class="inline-flex items-center justify-center align-baseline w-5 h-5 -mx-1 text-xs text-inherit opacity-75 hover:opacity-100 hover:text-amber-500 transition cursor-default select-none focus:outline-none">◎</button></span>
+            <span class="inline-flex items-center gap-1.5"><span id="event-time-text">Starts 6:00 PM</span><button id="bale0-secret-dot" type="button" aria-label="Bale 0" title="?" class="inline-flex items-center justify-center w-6 h-6 text-inherit opacity-70 hover:opacity-100 hover:scale-125 transition cursor-pointer select-none focus:outline-none"><svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path d="M7,9 L6,3.5 L10,6.8 Q12,6.2 14,6.8 L18,3.5 L17,9 C18.4,10.5 18.4,12.5 17.2,14 C18.8,16 18.8,19.2 16.6,21 L7.4,21 C5.2,19.2 5.2,16 6.8,14 C5.6,12.5 5.6,10.5 7,9 Z" fill="currentColor"/><path d="M17.5,19.2 C20.4,19.2 21.5,16.6 20.5,14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="12" y="17.8" text-anchor="middle" font-size="9.5" font-weight="900" font-family="system-ui, sans-serif" fill="#ffffff">?</text></svg></button></span>
           </p>
         </div>
 
@@ -508,7 +508,7 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost } from './firebase-adapter.js?v=20261210b';
+  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score } from './firebase-adapter.js?v=20261212e';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
   import { initMessageBoard } from './message-board.js?v=20261212a';
@@ -516,7 +516,7 @@
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261212';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261212';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
-  import { initBale0EasterEgg, getClaimedSecretAvatar } from './bale0-easter-egg.js?v=20261212d';
+  import { initBale0EasterEgg, getClaimedSecretAvatar } from './bale0-easter-egg.js?v=20261212e';
   import {
     injectLoadingStyles,
     topProgress,
@@ -1292,7 +1292,11 @@
         triggerEl: document.getElementById('bale0-secret-dot'),
         onClaimAvatar: (avatarId) => {
           selectAvatar(avatarId, true);
-        }
+        },
+        fetchLeaderboard: () => getBale0Leaderboard(15),
+        submitScore: (entry) => submitBale0Score(entry),
+        getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
+        getAvatarForAuthor: (name) => getAvatarForArcher(name)
       });
 
       const cachedState = readCache('rsvp_app_state');
