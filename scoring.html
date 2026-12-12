@@ -2184,6 +2184,15 @@
     import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261212';
     import { applySiteTheme } from './site-themes.js?v=20261209a';
     import {
+      injectLoadingStyles,
+      topProgress,
+      setSyncPill,
+      readCache,
+      writeCache,
+      buildHubEventsSkeletonHtml,
+      animateReveal
+    } from './loading-ui.js?v=20261212a';
+    import {
       normalizeBaleCapacities,
       baleCapacity,
       toggleBaleCapacity,
@@ -2975,6 +2984,9 @@
     }
 
     async function loadEventsHub() {
+      let usedCache = false;
+      let showedSkeleton = false;
+      topProgress.start();
       try {
         const params = new URLSearchParams(window.location.search);
         const modeParam = params.get('mode');
@@ -2993,6 +3005,24 @@
 
         applyModeUIChrome();
 
+        const hubCacheKey = (appMode === 'private' && activePrivateHub)
+          ? `hub_private_${activePrivateHub.id}`
+          : 'hub_public';
+        const cachedHub = readCache(hubCacheKey);
+        const listEl = document.getElementById('events-list-container');
+        const countEl = document.getElementById('hub-event-count');
+
+        if (cachedHub && Array.isArray(cachedHub.events) && cachedHub.events.length > 0) {
+          usedCache = true;
+          hubData = { ...cachedHub };
+          renderEventsHub();
+          setSyncPill(true, 'Syncing latest...');
+        } else if (listEl && (!hubData || !Array.isArray(hubData.events) || hubData.events.length === 0)) {
+          showedSkeleton = true;
+          listEl.innerHTML = buildHubEventsSkeletonHtml(4);
+          if (countEl) countEl.innerHTML = '<span class="inline-block h-3 w-14 rounded cal-skel align-middle"></span>';
+        }
+
         if (appMode === 'private' && activePrivateHub) {
           console.log("Loading private hub from Firebase...", activePrivateHub.id);
           hubData = await getPrivateScoringEventsHub(
@@ -3004,7 +3034,16 @@
           console.log("Loading events hub from Firebase...");
           hubData = await getScoringEventsHub({ pageSize: hubInitialLoadCount() });
         }
+
+        writeCache(hubCacheKey, {
+          events: hubData.events || [],
+          rsvpImport: hubData.rsvpImport || null,
+          hasMore: Boolean(hubData.hasMore)
+        });
         renderEventsHub();
+        if (showedSkeleton && listEl) {
+          animateReveal(listEl);
+        }
 
         if (appMode === 'private' && (viewParam === 'analytics' || viewParam === 'insights')) {
           await showAnalyticsPage(false);
@@ -3021,7 +3060,12 @@
         }
       } catch (err) {
         console.error('Failed to load scoring events hub:', err);
-        alert('Firebase error loading scoring events: ' + (err.message || err));
+        if (!usedCache) {
+          alert('Firebase error loading scoring events: ' + (err.message || err));
+        }
+      } finally {
+        topProgress.done();
+        if (usedCache) setSyncPill(false);
       }
     }
 
@@ -3131,6 +3175,9 @@
       if (hubLoadingMore) await hubLoadingMore.catch(() => {});
       if (!hubData || typeof hubData.loadMore !== 'function') return;
       const countEl = document.getElementById('hub-event-count');
+      const listEl = document.getElementById('events-list-container');
+      topProgress.start();
+      if (listEl) listEl.classList.add('cal-view-loading');
       hubLoadingMore = (async () => {
         while (hubData.hasMore && (hubData.events || []).length < count) {
           if (countEl) countEl.textContent = 'Loading…';
@@ -3146,6 +3193,8 @@
         console.error('Could not load more sessions:', err);
       } finally {
         hubLoadingMore = null;
+        if (listEl) listEl.classList.remove('cal-view-loading');
+        topProgress.done();
       }
     }
 
@@ -4556,6 +4605,10 @@
     // WORKSPACE LOADING & TAB SWITCHING
     // ========================================================================
     async function openEventWorkspace(eventId, requestedTab = null, pushHistory = true) {
+      const hubEl = document.getElementById('view-hub');
+      topProgress.start();
+      setSyncPill(true, 'Opening scorecard...');
+      if (hubEl && !hubEl.classList.contains('hidden')) hubEl.classList.add('cal-view-loading');
       try {
         // The first load comes from the live listener, which then keeps the page current.
         const json = await startLiveEvent(eventId);
@@ -4614,8 +4667,13 @@
         } catch (e) {}
 
         showActiveEventView(initialTab);
+        animateReveal(document.getElementById('view-event'));
       } catch (err) {
         console.error('Error opening event:', err);
+      } finally {
+        if (hubEl) hubEl.classList.remove('cal-view-loading');
+        setSyncPill(false);
+        topProgress.done();
       }
     }
 
@@ -6927,6 +6985,10 @@
         window.history.pushState({ mode: 'private', view: 'analytics' }, '', `${window.location.pathname}?mode=private&view=analytics`);
       }
 
+      const analyticsViewEl = document.getElementById('view-analytics');
+      topProgress.start();
+      setSyncPill(true, 'Loading analytics...');
+      if (analyticsViewEl) analyticsViewEl.classList.add('cal-view-loading');
       try {
         analyticsRawData = await getPrivateAnalyticsData(
           activePrivateHub.id,
@@ -6934,8 +6996,13 @@
         );
         renderAnalyticsArcherTabs();
         renderAnalyticsDashboard();
+        if (analyticsViewEl) animateReveal(analyticsViewEl);
       } catch (err) {
         console.error('Failed to load analytics:', err);
+      } finally {
+        if (analyticsViewEl) analyticsViewEl.classList.remove('cal-view-loading');
+        setSyncPill(false);
+        topProgress.done();
       }
     }
 
@@ -9360,6 +9427,7 @@
     }
 
     function bootScoringPage() {
+      injectLoadingStyles();
       applySiteTheme();
       initBackupStatus({ fetchBackupStatus: getBackupStatus });
       initFeatureRequests({

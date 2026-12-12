@@ -511,12 +511,22 @@
   import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost } from './firebase-adapter.js?v=20261210b';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261210b';
+  import { initMessageBoard } from './message-board.js?v=20261212a';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261212';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261212';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
   import { initBale0EasterEgg, getClaimedSecretAvatar } from './bale0-easter-egg.js?v=20261212d';
+  import {
+    injectLoadingStyles,
+    topProgress,
+    setSyncPill,
+    readCache,
+    writeCache,
+    buildRosterSkeletonHtml,
+    animateReveal,
+    flashUpdated
+  } from './loading-ui.js?v=20261212a';
     // Every spelling of an archer ("Long", "Long Ma") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appState = null;
@@ -721,17 +731,74 @@
       document.getElementById('archer-name').focus();
     }
 
-    // Firebase direct state loading
-    async function loadState() {
+    function showInitialSkeletons() {
+      const eventDateEl = document.getElementById('event-date');
+      if (eventDateEl) {
+        eventDateEl.innerHTML = '<span class="inline-block h-7 w-48 rounded-lg cal-skel align-middle"></span>';
+      }
+      const countdownEl = document.getElementById('countdown-badge');
+      if (countdownEl) {
+        countdownEl.innerHTML = '<span class="inline-block h-3 w-14 rounded cal-skel align-middle"></span>';
+      }
+      const statusBadge = document.getElementById('status-badge');
+      if (statusBadge) {
+        statusBadge.className = 'px-3.5 py-1.5 rounded-full font-bold text-xs flex items-center gap-2 bg-slate-100 border border-slate-200';
+        statusBadge.innerHTML = '<span class="inline-block h-3.5 w-24 rounded-full cal-skel"></span>';
+      }
+      const countYesEl = document.getElementById('count-yes');
+      if (countYesEl) countYesEl.innerHTML = '<span class="inline-block h-6 w-8 rounded cal-skel align-middle"></span>';
+      const countNoEl = document.getElementById('count-no');
+      if (countNoEl) countNoEl.innerHTML = '<span class="inline-block h-6 w-8 rounded cal-skel align-middle"></span>';
+      const rosterEl = document.getElementById('roster-list');
+      if (rosterEl) rosterEl.innerHTML = buildRosterSkeletonHtml(4);
+    }
+
+    // Firebase direct state loading (with SWR cache + loading transitions)
+    async function loadState({ silent = false, fromCache = false } = {}) {
+      const hadLiveState = Boolean(appState) && !fromCache;
+      const prevYes = appState && Array.isArray(appState.rsvps)
+        ? appState.rsvps.filter(r => r.status === 'YES').length
+        : null;
+      const prevNo = appState && Array.isArray(appState.rsvps)
+        ? appState.rsvps.filter(r => r.status === 'NO').length
+        : null;
+
+      if (!silent) {
+        topProgress.start();
+        if (fromCache) setSyncPill(true, 'Syncing latest...');
+      }
       try {
         console.log("Loading app state from Firebase...");
-        appState = await getAppState();
-        console.log("Loaded app state:", appState);
+        const freshState = await getAppState();
+        console.log("Loaded app state:", freshState);
+        appState = freshState;
+        writeCache('rsvp_app_state', appState);
         render();
         if (messageBoard) messageBoard.render();
+
+        if (!hadLiveState && !fromCache) {
+          animateReveal(document.getElementById('banner-card'));
+          animateReveal(document.getElementById('roster-list'));
+        } else if (fromCache) {
+          const nextYes = (appState.rsvps || []).filter(r => r.status === 'YES').length;
+          const nextNo = (appState.rsvps || []).filter(r => r.status === 'NO').length;
+          if (prevYes !== null && nextYes !== prevYes) {
+            flashUpdated(document.getElementById('count-yes')?.parentElement);
+          }
+          if (prevNo !== null && nextNo !== prevNo) {
+            flashUpdated(document.getElementById('count-no')?.parentElement);
+          }
+        }
       } catch (err) {
         console.error('Failed to load state from Firebase:', err);
-        alert('Firebase error loading state: ' + (err.message || err));
+        if (!silent && !appState) {
+          alert('Firebase error loading state: ' + (err.message || err));
+        }
+      } finally {
+        if (!silent) {
+          topProgress.done();
+          if (fromCache) setSyncPill(false);
+        }
       }
     }
 
@@ -1186,6 +1253,7 @@
     }
 
     function init() {
+      injectLoadingStyles();
       applySiteTheme();
       initBackupStatus({ fetchBackupStatus: getBackupStatus });
       initFeatureRequests({
@@ -1226,18 +1294,27 @@
           selectAvatar(avatarId, true);
         }
       });
-      loadState();
+
+      const cachedState = readCache('rsvp_app_state');
+      if (cachedState && cachedState.upcomingSunday) {
+        appState = cachedState;
+        render();
+        loadState({ fromCache: true });
+      } else {
+        showInitialSkeletons();
+        loadState({ fromCache: false });
+      }
       // Refresh every 20 seconds while the page is on screen; a hidden tab reads nothing
       // and catches up as soon as it is shown again.
       setInterval(() => {
         if (!document.hidden) {
-          loadState();
+          loadState({ silent: true });
           if (messageBoard) messageBoard.refresh({ silent: true });
         }
       }, 20000);
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
-          loadState();
+          loadState({ silent: true });
           if (messageBoard) messageBoard.refresh({ silent: true });
         }
       });

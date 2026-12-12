@@ -1,6 +1,13 @@
 // League Message Board UI + validation/sorting helpers.
 // Rendered directly under the League Status banner on the RSVP page.
 
+import {
+  buildMessageBoardSkeletonHtml,
+  readCache,
+  writeCache,
+  animateReveal
+} from './loading-ui.js?v=20261212a';
+
 export const MESSAGE_MAX_CHARS = 400;
 export const MESSAGE_AUTHOR_MAX_CHARS = 60;
 export const MESSAGE_DEFAULT_VISIBLE = 3;
@@ -273,7 +280,7 @@ export function initMessageBoard({
     syncManageButton();
 
     if (!hasLoaded) {
-      listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-3">Loading messages...</p>';
+      listEl.innerHTML = buildMessageBoardSkeletonHtml(2);
       footerEl.classList.add('hidden');
       return;
     }
@@ -431,11 +438,14 @@ export function initMessageBoard({
 
   async function refresh({ silent = false } = {}) {
     if (typeof fetchMessages !== 'function') return;
+    const wasLoaded = hasLoaded;
     try {
       const items = await fetchMessages();
       cachedMessages = Array.isArray(items) ? items : [];
       hasLoaded = true;
+      writeCache('message_board_posts', cachedMessages);
       renderList();
+      if (!wasLoaded) animateReveal(listEl);
     } catch (err) {
       if (!silent && !hasLoaded) {
         listEl.innerHTML = `<p class="text-xs text-rose-400 text-center py-3">Could not load messages: ${escapeHtml(err?.message || 'Unknown error')}</p>`;
@@ -598,6 +608,12 @@ export function initMessageBoard({
     }
   });
 
-  refresh();
+  const cachedInitial = readCache('message_board_posts');
+  if (Array.isArray(cachedInitial)) {
+    cachedMessages = cachedInitial;
+    hasLoaded = true;
+  }
+  renderList();
+  refresh({ silent: Boolean(cachedInitial) });
   return { refresh, render: renderList };
 }
