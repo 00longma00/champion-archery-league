@@ -4,17 +4,20 @@ import {
   ACTIVE_AVATAR_THEME,
   PRESET_AVATAR_IDS,
   HOLIDAY_AVATAR_IDS,
+  SECRET_AVATAR_IDS,
   ALL_PRESET_AVATAR_IDS,
   leastUsedAvatar,
   planArcherAvatars,
   rosterAvatarsByArcher,
   isPresetAvatar,
-  isHolidayIconAvatar
+  isHolidayIconAvatar,
+  isSecretAvatar
 } from '../archer-avatars.js';
 import {
   CLASSIC_PET_AVATARS,
   CHRISTMAS_PET_AVATARS,
   HOLIDAY_ICON_AVATARS,
+  SECRET_AVATARS,
   DEFAULT_NEUTRAL_AVATAR,
   getActiveThemePack,
   getThemeAvatars,
@@ -126,7 +129,8 @@ test('Christmas theme pack is active and preserves all 18 original classic pets 
 
 test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, and are not auto-assigned', () => {
   assert.equal(HOLIDAY_AVATAR_IDS.length, 9);
-  assert.equal(ALL_PRESET_AVATAR_IDS.length, 27);
+  assert.equal(SECRET_AVATAR_IDS.length, 3);
+  assert.equal(ALL_PRESET_AVATAR_IDS.length, 30);
 
   const christmasPack = getActiveThemePack('christmas');
   assert.ok(christmasPack.extraTab, 'christmas pack exposes a separate holiday tab');
@@ -161,5 +165,33 @@ test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, 
   assert.equal(plan.get('long ma').source, 'picked');
 
   assert.equal(resolvePresetAvatar('unknown_id'), DEFAULT_NEUTRAL_AVATAR);
+});
+
+test('3 secret legend avatars are valid picks, render in every theme, and are never auto-assigned', () => {
+  const defaultCatalog = getThemeAvatars('default');
+  const christmasCatalog = getThemeAvatars('christmas');
+
+  for (const id of SECRET_AVATAR_IDS) {
+    assert.equal(isPresetAvatar(id), true);
+    assert.equal(isSecretAvatar(id), true);
+    assert.equal(isHolidayIconAvatar(id), false);
+    assert.ok(SECRET_AVATARS[id], `${id} exists in SECRET_AVATARS`);
+    assert.match(SECRET_AVATARS[id].svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.equal(defaultCatalog[id].id, id);
+    assert.equal(christmasCatalog[id].id, id);
+  }
+
+  for (let i = 0; i < 50; i++) {
+    const picked = leastUsedAvatar(SECRET_AVATAR_IDS);
+    assert.ok(PRESET_AVATAR_IDS.includes(picked));
+    assert.equal(isSecretAvatar(picked), false);
+  }
+
+  const plan = planArcherAvatars({
+    roster: [{ name: 'Long Ma', avatarId: 'sherwood_fox' }],
+    pastEntries: [{ name: 'Long', avatar_id: 'bengal_cat', date: '2026-10-24' }]
+  });
+  assert.equal(plan.get('long ma').avatarId, 'sherwood_fox');
+  assert.equal(plan.get('long ma').source, 'picked');
 });
 

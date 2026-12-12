@@ -19,8 +19,9 @@ import { deriveHubKey, generateSaltHex, sha256Hex, HUB_KEY_VERSION } from "./hub
 import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
-import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261130";
+import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261212";
 import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209c";
+import { validateMessageInput, sortMessages, isValidReactionKey, normalizeReactions } from "./message-board.js?v=20261210b";
 import {
   chunk,
   parseArrows,
@@ -2032,6 +2033,77 @@ export async function updateFeatureRequestStatus(id, status) {
   });
   return { success: true, id: cleanId, status: cleanStatus };
 }
+
+// ============================================================================
+// LEAGUE MESSAGE BOARD (FIRESTORE-BACKED, USES EXISTING OPEN COLLECTION RULE)
+// ============================================================================
+export async function getMessageBoardPosts(maxPosts = 30) {
+  const safeLimit = Math.max(1, Math.min(100, Number(maxPosts) || 30));
+  const q = query(
+    collection(db, "message_board"),
+    orderBy("created_at", "desc"),
+    limit(safeLimit)
+  );
+  const snap = await getDocs(q);
+  const items = [];
+  snap.forEach(d => {
+    const data = d.data() || {};
+    items.push({
+      id: data.id || d.id,
+      message: String(data.message || ""),
+      author: String(data.author || ""),
+      pinned: Boolean(data.pinned),
+      reactions: normalizeReactions(data.reactions),
+      created_at: String(data.created_at || "")
+    });
+  });
+  return sortMessages(items);
+}
+
+export async function postMessageBoardEntry({ message, author = "" }) {
+  const clean = validateMessageInput({ message, author });
+  const now = new Date().toISOString();
+  const id = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const record = {
+    id,
+    message: clean.message,
+    author: clean.author,
+    pinned: false,
+    reactions: {},
+    created_at: now
+  };
+  await setDoc(doc(db, "message_board", id), record);
+  return record;
+}
+
+export async function reactToMessageBoardPost(id, reactionKey, delta = 1) {
+  const cleanId = String(id || "").trim();
+  const cleanKey = String(reactionKey || "").trim();
+  const step = delta === -1 ? -1 : 1;
+  if (!cleanId) throw new Error("Missing message id.");
+  if (!isValidReactionKey(cleanKey)) throw new Error("Invalid reaction.");
+  await updateDoc(doc(db, "message_board", cleanId), {
+    [`reactions.${cleanKey}`]: increment(step)
+  });
+  return { success: true, id: cleanId, reactionKey: cleanKey, delta: step };
+}
+
+export async function setMessageBoardPinned(id, pinned) {
+  const cleanId = String(id || "").trim();
+  if (!cleanId) throw new Error("Missing message id.");
+  await updateDoc(doc(db, "message_board", cleanId), {
+    pinned: Boolean(pinned)
+  });
+  return { success: true, id: cleanId, pinned: Boolean(pinned) };
+}
+
+export async function deleteMessageBoardPost(id) {
+  const cleanId = String(id || "").trim();
+  if (!cleanId) throw new Error("Missing message id.");
+  await deleteDoc(doc(db, "message_board", cleanId));
+  return { success: true, id: cleanId };
+}
+
 
 
 

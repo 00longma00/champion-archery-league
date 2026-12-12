@@ -7,7 +7,7 @@
 // archer-avatars.js switches every archer's badge cleanly and reversibly without
 // touching Firestore records.
 
-import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261130';
+import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261212';
 
 export const CLASSIC_PET_AVATARS = {
   tabby_cat: {
@@ -1192,6 +1192,112 @@ export const DEFAULT_NEUTRAL_AVATAR = {
   </svg>`
 };
 
+export const SECRET_AVATARS = {
+  sherwood_fox: {
+    id: 'sherwood_fox',
+    shortLabel: 'Sherwood Fox',
+    species: 'Secret Legend',
+    emoji: '🦊',
+    title: 'Sherwood Fox Outlaw',
+    traits: 'Feathered cap • Gold recurve • Bale 0 Champion',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-amber-500/15',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    textClass: 'text-amber-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="42" fill="#f59e0b" fill-opacity="0.12"/>
+      <path d="M22 76 Q8 64 16 50 Q24 56 26 68 Z" fill="#ea580c"/>
+      <path d="M16 50 Q21 53 23 58 Q17 59 14 55 Z" fill="#fef3c7"/>
+      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#ea580c"/>
+      <ellipse cx="47" cy="76" rx="9" ry="10" fill="#fef3c7"/>
+      <polygon points="27,42 23,16 44,29" fill="#ea580c"/>
+      <polygon points="29,38 26,21 40,30" fill="#1e293b"/>
+      <polygon points="48,29 67,16 64,42" fill="#ea580c"/>
+      <polygon points="51,30 64,21 62,38" fill="#1e293b"/>
+      <circle cx="46" cy="47" r="20" fill="#f97316"/>
+      <path d="M27 50 Q36 58 46 58 Q56 58 65 50 Q58 65 46 66 Q34 65 27 50 Z" fill="#fef3c7"/>
+      <path d="M24 34 Q46 18 68 32 L61 21 Q44 12 28 24 Z" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
+      <path d="M58 24 Q70 10 76 14 Q68 22 61 27 Z" fill="#ef4444"/>
+      <path d="M34 45 L42 46" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="55" cy="45" r="3.5" fill="#0f172a"/>
+      <circle cx="56" cy="43.8" r="1.2" fill="#fff"/>
+      <polygon points="46,52 43,49 49,49" fill="#0f172a"/>
+      <path d="M42 55 Q46 58 50 55" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M72 16 C83 28, 83 72, 72 84" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+      <polyline points="72,16 38,54 72,84" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+      <line x1="36" y1="54" x2="90" y2="54" stroke="#facc15" stroke-width="3"/>
+      <polygon points="95,54 86,49 88,54 86,59" fill="#16a34a"/>
+      <path d="M38 54 L32 50 M38 54 L32 58" stroke="#ef4444" stroke-width="2.2"/>
+    </svg>`
+  },
+  golden_dragon: {
+    id: 'golden_dragon',
+    shortLabel: 'Golden Dragon',
+    species: 'Secret Legend',
+    emoji: '🐉',
+    title: 'Golden Dragon Archer',
+    traits: 'Mythic gold • Flame arrow • Bale 0 Champion',
+    borderClass: 'border-yellow-400',
+    bgClass: 'bg-yellow-500/15',
+    badgeClass: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+    textClass: 'text-yellow-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="42" fill="#facc15" fill-opacity="0.14"/>
+      <path d="M28 58 Q10 42 16 28 Q26 38 34 48 Z" fill="#ca8a04"/>
+      <path d="M60 58 Q74 44 68 32 Q60 40 56 48 Z" fill="#ca8a04"/>
+      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#eab308"/>
+      <ellipse cx="47" cy="76" rx="9" ry="10" fill="#fef08a"/>
+      <path d="M33 32 Q24 18 30 14 Q36 22 39 30 Z" fill="#fef08a" stroke="#a16207" stroke-width="1"/>
+      <path d="M55 30 Q62 18 68 16 Q64 25 58 33 Z" fill="#fef08a" stroke="#a16207" stroke-width="1"/>
+      <circle cx="46" cy="46" r="19" fill="#facc15"/>
+      <circle cx="38" cy="44" r="3.6" fill="#0f172a"/>
+      <circle cx="39" cy="42.8" r="1.2" fill="#fff"/>
+      <circle cx="54" cy="44" r="3.6" fill="#0f172a"/>
+      <circle cx="55" cy="42.8" r="1.2" fill="#fff"/>
+      <path d="M41 53 Q46 57 51 53" stroke="#854d0e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="43" cy="49" r="1.2" fill="#854d0e"/>
+      <circle cx="49" cy="49" r="1.2" fill="#854d0e"/>
+      <path d="M72 16 C83 28, 83 72, 72 84" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+      <polyline points="72,16 38,54 72,84" fill="none" stroke="#fef08a" stroke-width="1.5"/>
+      <line x1="36" y1="54" x2="90" y2="54" stroke="#f8fafc" stroke-width="3"/>
+      <polygon points="96,54 85,48 88,54 85,60" fill="#f97316"/>
+      <path d="M38 54 L32 50 M38 54 L32 58" stroke="#facc15" stroke-width="2.2"/>
+    </svg>`
+  },
+  night_owl: {
+    id: 'night_owl',
+    shortLabel: 'Night Owl',
+    species: 'Secret Legend',
+    emoji: '🦉',
+    title: 'Night Owl Sharpshooter',
+    traits: 'Gold monocle • Starlight bow • Bale 0 Champion',
+    borderClass: 'border-indigo-400',
+    bgClass: 'bg-indigo-500/15',
+    badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    textClass: 'text-indigo-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="42" fill="#6366f1" fill-opacity="0.14"/>
+      <ellipse cx="46" cy="74" rx="19" ry="16" fill="#4338ca"/>
+      <ellipse cx="46" cy="76" rx="11" ry="11" fill="#e0e7ff"/>
+      <polygon points="28,36 24,18 40,28" fill="#312e81"/>
+      <polygon points="52,28 68,18 64,36" fill="#312e81"/>
+      <circle cx="46" cy="46" r="20" fill="#4f46e5"/>
+      <circle cx="38" cy="45" r="7" fill="#fef9c3"/>
+      <circle cx="38" cy="45" r="3.4" fill="#0f172a"/>
+      <circle cx="39" cy="43.8" r="1.2" fill="#fff"/>
+      <circle cx="54" cy="45" r="7" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+      <circle cx="54" cy="45" r="3.4" fill="#0f172a"/>
+      <circle cx="55" cy="43.8" r="1.2" fill="#fff"/>
+      <polygon points="46,54 42.5,48.5 49.5,48.5" fill="#f59e0b"/>
+      <path d="M72 16 C83 28, 83 72, 72 84" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <polyline points="72,16 38,54 72,84" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+      <line x1="36" y1="54" x2="90" y2="54" stroke="#e0f2fe" stroke-width="3"/>
+      <polygon points="95,54 86,49 88,54 86,59" fill="#facc15"/>
+      <path d="M38 54 L32 50 M38 54 L32 58" stroke="#818cf8" stroke-width="2.2"/>
+    </svg>`
+  }
+};
+
 export const AVATAR_THEME_PACKS = {
   default: {
     id: 'default',
@@ -1226,12 +1332,13 @@ export function getActiveThemePack(themeName = ACTIVE_AVATAR_THEME) {
 }
 
 // Lookup map for every valid avatar ID under the requested theme pack.
-// Always includes HOLIDAY_ICON_AVATARS so historical or previously-picked holiday
-// icons still render cleanly even after reverting ACTIVE_AVATAR_THEME to 'default'.
+// Always includes HOLIDAY_ICON_AVATARS and SECRET_AVATARS so historical,
+// seasonal, or unlocked secret badges render cleanly in any theme.
 export function getThemeAvatars(themeName = ACTIVE_AVATAR_THEME) {
   const pack = getActiveThemePack(themeName);
   return {
     ...HOLIDAY_ICON_AVATARS,
+    ...SECRET_AVATARS,
     ...pack.pets
   };
 }

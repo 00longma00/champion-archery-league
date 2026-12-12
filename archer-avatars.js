@@ -26,7 +26,11 @@ export const HOLIDAY_AVATAR_IDS = [
   'christmas_tree', 'winter_penguin', 'polar_bear', 'nutcracker_soldier'
 ];
 
-export const ALL_PRESET_AVATAR_IDS = [...PRESET_AVATAR_IDS, ...HOLIDAY_AVATAR_IDS];
+export const SECRET_AVATAR_IDS = [
+  'sherwood_fox', 'golden_dragon', 'night_owl'
+];
+
+export const ALL_PRESET_AVATAR_IDS = [...PRESET_AVATAR_IDS, ...HOLIDAY_AVATAR_IDS, ...SECRET_AVATAR_IDS];
 
 export function isPresetAvatar(id) {
   return ALL_PRESET_AVATAR_IDS.includes(id);
@@ -34,6 +38,10 @@ export function isPresetAvatar(id) {
 
 export function isHolidayIconAvatar(id) {
   return HOLIDAY_AVATAR_IDS.includes(id);
+}
+
+export function isSecretAvatar(id) {
+  return SECRET_AVATAR_IDS.includes(id);
 }
 
 // A preset nobody (or the fewest archers) wears, picked at random among those tied,

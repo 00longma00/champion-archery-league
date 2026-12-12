@@ -263,7 +263,8 @@
           </div>
           <h2 id="event-date" class="text-2xl font-black text-white mt-1 tracking-tight">Sunday, ...</h2>
           <p id="event-time" class="text-sm text-slate-400 mt-0.5 flex items-center gap-1.5">
-            <i class="fa-regular fa-clock text-amber-400"></i> Starts 6:00 PM
+            <i class="fa-regular fa-clock text-amber-400"></i>
+            <span><span id="event-time-text">Starts 6:00 PM</span><button id="bale0-secret-dot" type="button" aria-label="." class="inline-flex items-center justify-center align-baseline w-5 h-5 -mx-1.5 text-inherit font-inherit cursor-default select-none focus:outline-none">.</button></span>
           </p>
         </div>
 
@@ -512,9 +513,10 @@
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
   import { initMessageBoard } from './message-board.js?v=20261210b';
   import { archerDirectory } from './archer-names.js';
-  import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261130';
-  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261130b';
+  import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261212';
+  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261212';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
+  import { initBale0EasterEgg, getClaimedSecretAvatar } from './bale0-easter-egg.js?v=20261212';
     // Every spelling of an archer ("Long", "Long Ma") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appState = null;
@@ -646,22 +648,26 @@
           : (ACTIVE_THEME_PACK.petHeading || 'Choose your badge');
       }
 
-      const idsToRender = showingExtra ? extraTab.ids : PRESET_AVATAR_IDS;
+      const claimedSecretId = getClaimedSecretAvatar() || (isSecretAvatar(currentId) ? currentId : null);
+      const idsToRender = showingExtra
+        ? extraTab.ids
+        : (claimedSecretId ? [claimedSecretId, ...PRESET_AVATAR_IDS] : PRESET_AVATAR_IDS);
       const pickerContainer = document.getElementById('avatar-picker-buttons');
       if (pickerContainer) {
         pickerContainer.innerHTML = idsToRender.filter(key => PET_AVATARS[key]).map(key => {
           const av = PET_AVATARS[key];
           const isSelected = key === currentId;
+          const isSecret = isSecretAvatar(key);
           const shortLabel = av.shortLabel || (av.id === 'devon_rex_cat' ? 'Devon Rex' : av.title.split(' ')[0]);
           return `
             <button type="button" onclick="selectAvatar('${av.id}', true)"
-              class="flex items-center gap-2 p-2 rounded-xl border text-left transition ${isSelected ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
+              class="flex items-center gap-2 p-2 rounded-xl border text-left transition ${isSelected ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400 shadow-sm' : (isSecret ? 'bg-amber-50/40 border-amber-300 hover:border-amber-400' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50')}">
               <div class="w-8 h-8 rounded-full ${av.bgClass} border ${av.borderClass} flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
                 ${av.svg}
               </div>
               <div class="min-w-0">
                 <div class="text-[11px] font-bold text-slate-900 truncate">${av.emoji} ${shortLabel}</div>
-                ${(av.species && av.species !== "Cat Archer" && av.species !== "Dog Archer" && av.species !== "New Archer") ? `<div class="text-[9px] text-slate-500 truncate">${av.species}</div>` : ""}
+                ${isSecret ? '<div class="text-[9px] font-bold text-amber-700 truncate">✨ Secret Unlocked</div>' : ((av.species && av.species !== "Cat Archer" && av.species !== "Dog Archer" && av.species !== "New Archer") ? `<div class="text-[9px] text-slate-500 truncate">${av.species}</div>` : "")}
               </div>
             </button>
           `;
@@ -737,7 +743,10 @@
       const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
       const formattedDate = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
       document.getElementById('event-date').textContent = formattedDate;
-      document.getElementById('event-time').innerHTML = `<i class="fa-regular fa-clock text-amber-400"></i> Starts ${appState.config.leagueTime || '6:00 PM'}`;
+      const eventTimeText = document.getElementById('event-time-text');
+      if (eventTimeText) {
+        eventTimeText.textContent = `Starts ${appState.config.leagueTime || '6:00 PM'}`;
+      }
 
       // Tally Counts
       const rsvps = appState.rsvps || [];
@@ -1210,6 +1219,12 @@
         getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
         normalizeAuthor: (name) => archerDirectory.display(name),
         getAvatarForAuthor: (name) => getAvatarForArcher(name)
+      });
+      initBale0EasterEgg({
+        triggerEl: document.getElementById('bale0-secret-dot'),
+        onClaimAvatar: (avatarId) => {
+          selectAvatar(avatarId, true);
+        }
       });
       loadState();
       // Refresh every 20 seconds while the page is on screen; a hidden tab reads nothing
