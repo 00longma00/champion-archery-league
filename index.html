@@ -541,7 +541,7 @@
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261212';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261212';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
-  import { initBale0EasterEgg, getClaimedSecretAvatar } from './bale0-easter-egg.js?v=20261212f';
+  import { initBale0EasterEgg, getClaimedSecretAvatar } from './bale0-easter-egg.js?v=20261212g';
   import {
     injectLoadingStyles,
     topProgress,
@@ -1323,6 +1323,7 @@
         fetchProgress: (name) => getBale0Progress(name),
         saveProgress: (progress) => saveBale0Progress(progress),
         getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
+        getArcherNames: () => (appState && appState.archers || []).map(a => archerDirectory.display(a.name)),
         getAvatarForAuthor: (name) => getAvatarForArcher(name)
       });
 

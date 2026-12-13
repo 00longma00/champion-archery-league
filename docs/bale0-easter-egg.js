@@ -231,6 +231,35 @@ export function mergeBale0Progress(local = {}, remote = null) {
   };
 }
 
+export const BALE0_ARCHER_NAME_STORAGE_KEY = 'cal_bale0_archer_name_v1';
+
+export function getSavedBale0ArcherName(storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return '';
+  try {
+    return String(store.getItem(BALE0_ARCHER_NAME_STORAGE_KEY) || '').trim().slice(0, 60);
+  } catch {
+    return '';
+  }
+}
+
+export function saveBale0ArcherName(name, storage) {
+  const clean = String(name || '').trim().slice(0, 60);
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (store) {
+    try {
+      if (clean) {
+        store.setItem(BALE0_ARCHER_NAME_STORAGE_KEY, clean);
+      } else {
+        store.removeItem(BALE0_ARCHER_NAME_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota / private mode restrictions.
+    }
+  }
+  return clean;
+}
+
 function ensureStyles() {
   if (typeof document === 'undefined' || document.getElementById('bale0-styles')) return;
   const style = document.createElement('style');
@@ -253,6 +282,7 @@ export function initBale0EasterEgg({
   fetchProgress,
   saveProgress,
   getDefaultAuthor,
+  getArcherNames,
   getAvatarForAuthor
 } = {}) {
   if (typeof document === 'undefined' || !triggerEl) return null;
@@ -261,12 +291,17 @@ export function initBale0EasterEgg({
   let overlay = null;
   let currentView = 'game'; // 'game' | 'claim'
   let currentLevel = 1;
-  let hasUnlockedReward = Boolean(getClaimedSecretAvatar() || getBestLevel() > 0);
+  let activeArcherName = '';
+  let activeBestLevel = getBestLevel();
+  let hasUnlockedReward = Boolean(getClaimedSecretAvatar() || activeBestLevel > 0);
   let selectedConceptId = SECRET_AVATAR_IDS[0];
   let rafId = null;
 
   function resolvePlayerName() {
-    return typeof getDefaultAuthor === 'function' ? String(getDefaultAuthor() || '').trim() : '';
+    if (activeArcherName) return activeArcherName;
+    const rsvpName = typeof getDefaultAuthor === 'function' ? String(getDefaultAuthor() || '').trim() : '';
+    if (rsvpName) return rsvpName;
+    return getSavedBale0ArcherName();
   }
 
   function syncCloudMilestone(levelForCloud, explicitName = '') {
@@ -276,7 +311,7 @@ export function initBale0EasterEgg({
     saveProgress({
       name,
       currentLevel: Math.max(1, Math.floor(Number(levelForCloud) || currentLevel)),
-      bestLevel: getBestLevel(),
+      bestLevel: Math.max(activeBestLevel, getBestLevel()),
       claimedAvatar: getClaimedSecretAvatar()
     }).catch(() => {
       // Non-fatal background sync failure; localStorage already holds progress.
@@ -303,12 +338,71 @@ export function initBale0EasterEgg({
 
   document.addEventListener('keydown', handleKeyDown);
 
+  async function pullCloudProgressForArcher(name, { resetOnSwitch = false } = {}) {
+    const clean = String(name || '').trim();
+    if (!clean || typeof fetchProgress !== 'function') return null;
+    try {
+      const remote = await fetchProgress(clean);
+      if (!overlay) return null;
+      if (!remote) {
+        if (resetOnSwitch) {
+          activeBestLevel = 0;
+          hasUnlockedReward = Boolean(getClaimedSecretAvatar());
+          saveLocalBale0Progress({ level: 1, streak: 0, arrows: 0, bestLevel: 0, unlockedReward: hasUnlockedReward });
+          if (currentView === 'game') {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            renderGameView(1, { initialStreak: 0, initialArrows: 0, syncBanner: `Ready as ${clean} — starting at Lv 1 (18m)` });
+          }
+        }
+        return null;
+      }
+
+      const baseLocal = resetOnSwitch
+        ? { level: 1, streak: 0, arrows: 0, bestLevel: 0, claimedAvatar: getClaimedSecretAvatar(), unlockedReward: false }
+        : loadLocalBale0Progress();
+      const merged = mergeBale0Progress(baseLocal, remote);
+      activeBestLevel = merged.bestLevel;
+      if (merged.bestLevel > getBestLevel()) {
+        recordClearedLevel(merged.bestLevel);
+      }
+      if (merged.claimedAvatar && !getClaimedSecretAvatar()) {
+        claimSecretAvatar(merged.claimedAvatar);
+      }
+      hasUnlockedReward = merged.unlockedReward;
+      saveLocalBale0Progress({
+        level: merged.level,
+        streak: merged.streak,
+        arrows: merged.arrows,
+        bestLevel: merged.bestLevel,
+        unlockedReward: merged.unlockedReward
+      });
+      if (currentView === 'game' && (resetOnSwitch || merged.jumpedFromCloud || merged.bestLevel > baseLocal.bestLevel)) {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        const cfg = getLevelConfig(merged.level);
+        renderGameView(merged.level, {
+          initialStreak: merged.streak,
+          initialArrows: merged.arrows,
+          syncBanner: merged.bestLevel > 0
+            ? `✓ Synced ${clean}: Cleared up to Lv ${merged.bestLevel} — ready for Lv ${cfg.level} (${cfg.distanceMeters}m)`
+            : `✓ Synced ${clean}`
+        });
+      }
+      return merged;
+    } catch {
+      return null;
+    }
+  }
+
   function openModal() {
     if (overlay) closeModal();
     currentView = 'game';
 
+    activeArcherName = resolvePlayerName();
+    if (activeArcherName) saveBale0ArcherName(activeArcherName);
+
     const localProg = loadLocalBale0Progress();
     currentLevel = localProg.level;
+    activeBestLevel = localProg.bestLevel;
     hasUnlockedReward = localProg.unlockedReward;
 
     overlay = document.createElement('div');
@@ -321,36 +415,8 @@ export function initBale0EasterEgg({
     document.body.appendChild(overlay);
     renderGameView(localProg.level, { initialStreak: localProg.streak, initialArrows: localProg.arrows });
 
-    // Background cloud milestone sync (1 read on open if archer name is known)
-    const name = resolvePlayerName();
-    if (name && typeof fetchProgress === 'function') {
-      fetchProgress(name).then((remote) => {
-        if (!remote || !overlay) return;
-        const merged = mergeBale0Progress(loadLocalBale0Progress(), remote);
-        if (merged.bestLevel > getBestLevel()) {
-          recordClearedLevel(merged.bestLevel);
-        }
-        if (merged.claimedAvatar && !getClaimedSecretAvatar()) {
-          claimSecretAvatar(merged.claimedAvatar);
-        }
-        hasUnlockedReward = merged.unlockedReward;
-        saveLocalBale0Progress({
-          level: merged.level,
-          streak: merged.streak,
-          arrows: merged.arrows,
-          bestLevel: merged.bestLevel,
-          unlockedReward: merged.unlockedReward
-        });
-        if (currentView === 'game' && (merged.jumpedFromCloud || merged.bestLevel > localProg.bestLevel)) {
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-          renderGameView(merged.level, { initialStreak: merged.streak, initialArrows: merged.arrows });
-        }
-      }).catch(() => {
-        // Ignore offline/network errors cleanly.
-      });
+    if (activeArcherName) {
+      pullCloudProgressForArcher(activeArcherName, { resetOnSwitch: false });
     }
   }
 
@@ -358,12 +424,27 @@ export function initBale0EasterEgg({
   // VIEW 1: ANGRY BIRDS–STYLE PULL-BACK ARCHERY MINI-GAME WITH LEVELS
   // Goal: Land 10 consecutive Gold 10-Rings per level; each level is farther!
   // =========================================================================
-  function renderGameView(startLevel = currentLevel, { initialStreak = 0, initialArrows = 0 } = {}) {
+  function renderGameView(startLevel = currentLevel, { initialStreak = 0, initialArrows = 0, syncBanner = '' } = {}) {
     currentView = 'game';
     currentLevel = Math.max(1, Math.floor(Number(startLevel) || 1));
     if (!overlay) return;
 
-    const bestLvl = getBestLevel();
+    const bestLvl = Math.max(activeBestLevel, getBestLevel());
+    const rosterNames = typeof getArcherNames === 'function'
+      ? Array.from(new Set((getArcherNames() || []).map((n) => String(n || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b))
+      : [];
+    const currentPlayerName = resolvePlayerName();
+    const isInRoster = Boolean(currentPlayerName && rosterNames.some((n) => n.toLowerCase() === currentPlayerName.toLowerCase()));
+    const matchedRosterName = isInRoster
+      ? rosterNames.find((n) => n.toLowerCase() === currentPlayerName.toLowerCase())
+      : '';
+    const isGuestMode = Boolean(currentPlayerName && !isInRoster);
+
+    const archerOptionsHtml = [
+      `<option value="">— Select your name —</option>`,
+      ...rosterNames.map((n) => `<option value="${escapeHtml(n)}"${n === matchedRosterName ? ' selected' : ''}>${escapeHtml(n)}</option>`),
+      `<option value="__guest__"${isGuestMode ? ' selected' : ''}>+ Other / Guest...</option>`
+    ].join('');
 
     overlay.innerHTML = `
       <div class="bale0-pop relative w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3">
@@ -379,7 +460,7 @@ export function initBale0EasterEgg({
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="bale0-reset-btn"
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer">
-              ↻ Restart Lv 1
+              ↻ Reset Shot
             </button>
             <button type="button" id="bale0-close" aria-label="Close"
               class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer">
@@ -387,6 +468,29 @@ export function initBale0EasterEgg({
             </button>
           </div>
         </div>
+
+        <!-- Archer Profile Selector (auto-syncs progress & auto-saves scores) -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="bale0-archer-select" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">Archer</label>
+            <select id="bale0-archer-select"
+              class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500 cursor-pointer">
+              ${archerOptionsHtml}
+            </select>
+            <div id="bale0-guest-wrap" class="${isGuestMode ? 'flex' : 'hidden'} items-center gap-1.5 flex-1 min-w-[150px]">
+              <input id="bale0-guest-input" type="text" maxlength="60" value="${isGuestMode ? escapeHtml(currentPlayerName) : ''}" placeholder="Enter your name"
+                class="flex-1 min-w-[100px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
+              <button type="button" id="bale0-guest-apply"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+                Set
+              </button>
+            </div>
+          </div>
+          <div id="bale0-sync-banner" class="${syncBanner ? '' : 'hidden '}text-[11px] font-semibold text-emerald-700">${escapeHtml(syncBanner)}</div>
+        </div>
+
+        <!-- Unlocked Level Selector Strip -->
+        <div id="bale0-level-strip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap"></div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
@@ -439,12 +543,12 @@ export function initBale0EasterEgg({
               <span class="text-[11px] text-slate-400 font-semibold">League Leaderboard</span>
             </div>
 
-            <form id="bale0-lb-form" class="flex flex-wrap items-center gap-1.5">
-              <input id="bale0-lb-name" type="text" maxlength="60" placeholder="Your name"
+            <form id="bale0-lb-form" class="hidden flex flex-wrap items-center gap-1.5">
+              <input id="bale0-lb-name" type="text" maxlength="60" placeholder="Enter your name to save score"
                 class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-amber-500" />
               <button type="submit" id="bale0-lb-submit"
                 class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0 transition">
-                Save My Score
+                Save Score
               </button>
             </form>
             <div id="bale0-lb-feedback" class="hidden text-[11px] font-bold"></div>
@@ -468,6 +572,13 @@ export function initBale0EasterEgg({
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
+    const archerSelect = overlay.querySelector('#bale0-archer-select');
+    const guestWrap = overlay.querySelector('#bale0-guest-wrap');
+    const guestInput = overlay.querySelector('#bale0-guest-input');
+    const guestApplyBtn = overlay.querySelector('#bale0-guest-apply');
+    const syncBannerEl = overlay.querySelector('#bale0-sync-banner');
+    const levelStripEl = overlay.querySelector('#bale0-level-strip');
+
     const canvasWrap = overlay.querySelector('#bale0-canvas-wrap');
     const passedPanel = overlay.querySelector('#bale0-passed-panel');
     const passedTitle = overlay.querySelector('#bale0-passed-title');
@@ -492,9 +603,117 @@ export function initBale0EasterEgg({
     const claimInlineBtn = overlay.querySelector('#bale0-claim-inline-btn');
     const nextLevelBtn = overlay.querySelector('#bale0-next-level-btn');
 
-    if (typeof getDefaultAuthor === 'function') {
-      const defName = String(getDefaultAuthor() || '').trim();
-      if (defName) lbNameInput.value = defName;
+    if (currentPlayerName) {
+      lbNameInput.value = currentPlayerName;
+    }
+
+    function applySelectedArcher(name) {
+      const clean = String(name || '').trim().slice(0, 60);
+      activeArcherName = clean;
+      saveBale0ArcherName(clean);
+      lbNameInput.value = clean;
+      if (clean) {
+        syncBannerEl.textContent = `Loading progress for ${clean}...`;
+        syncBannerEl.classList.remove('hidden');
+        pullCloudProgressForArcher(clean, { resetOnSwitch: true });
+      } else {
+        syncBannerEl.classList.add('hidden');
+      }
+    }
+
+    archerSelect.addEventListener('change', () => {
+      const val = archerSelect.value;
+      if (val === '__guest__') {
+        guestWrap.classList.remove('hidden');
+        guestWrap.classList.add('flex');
+        guestInput.focus();
+      } else {
+        guestWrap.classList.add('hidden');
+        guestWrap.classList.remove('flex');
+        applySelectedArcher(val);
+      }
+    });
+
+    guestApplyBtn.addEventListener('click', () => {
+      const customName = guestInput.value.trim();
+      if (customName) applySelectedArcher(customName);
+    });
+    guestInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const customName = guestInput.value.trim();
+        if (customName) applySelectedArcher(customName);
+      }
+    });
+
+    function renderLevelStrip() {
+      const best = Math.max(activeBestLevel, getBestLevel());
+      const maxUnlocked = best + 1;
+      const count = Math.max(4, maxUnlocked + 1);
+      levelStripEl.innerHTML = Array.from({ length: count }, (_, idx) => {
+        const lvl = idx + 1;
+        const cfg = getLevelConfig(lvl);
+        const cleared = lvl <= best;
+        const locked = lvl > maxUnlocked;
+        const isCurrent = lvl === currentLevel;
+        if (locked) {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-400 opacity-55 cursor-not-allowed">🔒 Lv ${lvl} · ${cfg.distanceMeters}m</span>`;
+        }
+        return `
+          <button type="button" data-jump-level="${lvl}"
+            class="bale0-level-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer ${
+              isCurrent
+                ? 'border-amber-500 bg-amber-100 text-amber-950 ring-1 ring-amber-400'
+                : (cleared
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:border-emerald-500'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-amber-400')
+            }">
+            <span>${cleared ? '✓' : '▶'} Lv ${lvl} · ${cfg.distanceMeters}m</span>
+          </button>
+        `;
+      }).join('');
+
+      levelStripEl.querySelectorAll('.bale0-level-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetLvl = Number(btn.dataset.jumpLevel);
+          if (targetLvl >= 1) startLevel(targetLvl);
+        });
+      });
+    }
+
+    async function autoSaveClearedScore(clearedLevel, clearedDist, arrowsUsed) {
+      const name = resolvePlayerName();
+      if (!name || typeof submitScore !== 'function') {
+        lbForm.classList.remove('hidden');
+        lbFeedback.textContent = 'Select or enter your name to save this score to the leaderboard.';
+        lbFeedback.className = 'text-[11px] font-bold text-amber-700';
+        lbFeedback.classList.remove('hidden');
+        await loadLeaderboard();
+        return;
+      }
+
+      lbForm.classList.add('hidden');
+      lbFeedback.textContent = `Auto-saving score for ${name}...`;
+      lbFeedback.className = 'text-[11px] font-bold text-slate-500';
+      lbFeedback.classList.remove('hidden');
+
+      try {
+        const res = await submitScore({
+          name,
+          level: clearedLevel,
+          distanceMeters: clearedDist,
+          arrows: arrowsUsed
+        });
+        lbFeedback.textContent = res && res.updated
+          ? `✅ Auto-saved for ${name}: Lv ${clearedLevel} (${clearedDist}m) in ${arrowsUsed} arrows!`
+          : `✅ Cleared as ${name} (your personal best on the board is already higher!)`;
+        lbFeedback.className = 'text-[11px] font-bold text-emerald-700';
+      } catch (err) {
+        lbForm.classList.remove('hidden');
+        lbFeedback.textContent = err?.message || 'Auto-save failed — click Save Score to retry.';
+        lbFeedback.className = 'text-[11px] font-bold text-rose-600';
+      }
+      await loadLeaderboard();
     }
 
     function renderLeaderboardRows(entries) {
@@ -560,6 +779,9 @@ export function initBale0EasterEgg({
           distanceMeters: levelCfg.distanceMeters,
           arrows: arrowsShot
         });
+        activeArcherName = name;
+        saveBale0ArcherName(name);
+        lbForm.classList.add('hidden');
         lbFeedback.textContent = res && res.updated
           ? `✅ Saved ${name}: Lv ${currentLevel} (${levelCfg.distanceMeters}m) in ${arrowsShot} arrows!`
           : `You already have an equal or higher score on the board!`;
@@ -651,6 +873,7 @@ export function initBale0EasterEgg({
       pullY = BOW_Y;
       rollRoundConditions();
       updateHud();
+      renderLevelStrip();
       persistLocalState(currentLevel, tenHits, arrowsShot);
       canvasWrap.classList.remove('hidden');
       passedPanel.classList.add('hidden');
@@ -829,21 +1052,23 @@ export function initBale0EasterEgg({
                 levelCleared = true;
                 hasUnlockedReward = true;
                 const newBest = recordClearedLevel(currentLevel);
+                activeBestLevel = Math.max(activeBestLevel, newBest);
                 if (bestBadge) {
-                  bestBadge.textContent = `Best: Lv ${newBest}`;
+                  bestBadge.textContent = `Best: Lv ${activeBestLevel}`;
                   bestBadge.classList.remove('hidden');
                 }
                 const nextCfg = getLevelConfig(currentLevel + 1);
                 // Save next level locally & sync milestone to Firestore so reopening resumes at the next level.
                 persistLocalState(nextCfg.level, 0, 0);
                 syncCloudMilestone(nextCfg.level);
+                renderLevelStrip();
                 passedTitle.textContent = `🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) Cleared!`;
                 passedSub.textContent = `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows`;
                 nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
                 canvasWrap.classList.add('hidden');
                 footerRow.classList.add('hidden');
                 passedPanel.classList.remove('hidden');
-                loadLeaderboard();
+                autoSaveClearedScore(currentLevel, levelCfg.distanceMeters, arrowsShot);
               } else {
                 persistLocalState(currentLevel, tenHits, arrowsShot);
                 msgEl.innerHTML = `<span class="text-amber-600 font-bold">🔥 10-RING STREAK: ${tenHits}/${BALE0_REQUIRED_TEN_HITS}! Target &amp; wind shifted!</span>`;
@@ -1027,7 +1252,7 @@ export function initBale0EasterEgg({
       rafId = requestAnimationFrame(stepAndDraw);
     }
 
-    overlay.querySelector('#bale0-reset-btn').addEventListener('click', () => startLevel(1));
+    overlay.querySelector('#bale0-reset-btn').addEventListener('click', () => startLevel(currentLevel));
     nextLevelBtn.addEventListener('click', () => startLevel(currentLevel + 1));
     const openClaimView = () => {
       if (rafId) {

@@ -13,14 +13,17 @@ import {
   claimSecretAvatar,
   loadLocalBale0Progress,
   saveLocalBale0Progress,
-  mergeBale0Progress
+  mergeBale0Progress,
+  getSavedBale0ArcherName,
+  saveBale0ArcherName
 } from '../bale0-easter-egg.js';
 
 function createMemoryStorage() {
   const map = new Map();
   return {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
-    setItem: (k, v) => map.set(k, String(v))
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k)
   };
 }
 
@@ -146,4 +149,13 @@ test('hybrid progress saves shot-by-shot locally and merges higher cloud milesto
   assert.equal(jumpCloud.bestLevel, 3);
   assert.equal(jumpCloud.claimedAvatar, 'golden_dragon');
   assert.equal(jumpCloud.jumpedFromCloud, true);
+});
+
+test('selected archer name persists locally for auto-sync and auto-save', () => {
+  const storage = createMemoryStorage();
+  assert.equal(getSavedBale0ArcherName(storage), '');
+  assert.equal(saveBale0ArcherName('  Long Ma  ', storage), 'Long Ma');
+  assert.equal(getSavedBale0ArcherName(storage), 'Long Ma');
+  assert.equal(saveBale0ArcherName('', storage), '');
+  assert.equal(getSavedBale0ArcherName(storage), '');
 });
