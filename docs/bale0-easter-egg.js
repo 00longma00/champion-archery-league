@@ -447,8 +447,8 @@ export function initBale0EasterEgg({
     ].join('');
 
     overlay.innerHTML = `
-      <div class="bale0-pop relative w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-start justify-between gap-2">
+      <div class="bale0-pop relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">🎯 Bale 0 · Secret Range</span>
@@ -493,8 +493,8 @@ export function initBale0EasterEgg({
           <div id="bale0-sync-banner" class="${syncBanner ? '' : 'hidden '}text-[11px] font-semibold text-emerald-700">${escapeHtml(syncBanner)}</div>
         </div>
 
-        <!-- Unlocked Level Selector Strip -->
-        <div id="bale0-level-strip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap"></div>
+        <!-- Unlocked Level Selector Grid (no horizontal scrollbar) -->
+        <div id="bale0-level-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
@@ -700,13 +700,13 @@ export function initBale0EasterEgg({
         const locked = lvl > maxUnlocked;
         const isCurrent = lvl === currentLevel;
         if (locked) {
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-400 opacity-55 cursor-not-allowed">🔒 Lv ${lvl} · ${cfg.distanceMeters}m</span>`;
+          return `<span class="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-400 opacity-55 cursor-not-allowed">🔒 Lv ${lvl} · ${cfg.distanceMeters}m</span>`;
         }
         return `
           <button type="button" data-jump-level="${lvl}"
-            class="bale0-level-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer ${
+            class="bale0-level-chip flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-mono font-bold transition cursor-pointer ${
               isCurrent
-                ? 'border-amber-500 bg-amber-100 text-amber-950 ring-1 ring-amber-400'
+                ? 'border-amber-500 bg-amber-100 text-amber-950 ring-1 ring-amber-400 shadow-sm'
                 : (cleared
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:border-emerald-500'
                     : 'border-slate-300 bg-white text-slate-700 hover:border-amber-400')
