@@ -458,6 +458,10 @@ export function initBale0EasterEgg({
             <p class="text-xs text-slate-500">Drag back from the bow and release! Hit <strong>${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-Rings</strong> to clear each level.</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="bale0-lb-toggle-btn"
+              class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer transition">
+              🏆 Top Scores
+            </button>
             <button type="button" id="bale0-reset-btn"
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer">
               ↻ Reset Shot
@@ -520,7 +524,7 @@ export function initBale0EasterEgg({
         </div>
 
         <div id="bale0-passed-panel" class="hidden rounded-2xl border border-emerald-200 bg-slate-50 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="bale0-cleared-banner" class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div>
               <div id="bale0-passed-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">🎉 Level 1 (18m) Cleared!</div>
               <div id="bale0-passed-sub" class="text-xs text-slate-500">10 consecutive Gold 10-rings</div>
@@ -537,10 +541,13 @@ export function initBale0EasterEgg({
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">🏆 Bale 0 Top Scores</span>
-              <span class="text-[11px] text-slate-400 font-semibold">League Leaderboard</span>
+              <button type="button" id="bale0-lb-back-btn"
+                class="hidden text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+                ← Back to Range
+              </button>
             </div>
 
             <form id="bale0-lb-form" class="hidden flex flex-wrap items-center gap-1.5">
@@ -553,7 +560,7 @@ export function initBale0EasterEgg({
             </form>
             <div id="bale0-lb-feedback" class="hidden text-[11px] font-bold"></div>
 
-            <div id="bale0-lb-list" class="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 max-h-48 overflow-y-auto">
+            <div id="bale0-lb-list" class="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 max-h-56 overflow-y-auto">
               <p class="text-xs text-slate-400 text-center py-3">Loading top scores...</p>
             </div>
           </div>
@@ -572,6 +579,9 @@ export function initBale0EasterEgg({
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
+    const lbToggleBtn = overlay.querySelector('#bale0-lb-toggle-btn');
+    const clearedBanner = overlay.querySelector('#bale0-cleared-banner');
+    const lbBackBtn = overlay.querySelector('#bale0-lb-back-btn');
     const archerSelect = overlay.querySelector('#bale0-archer-select');
     const guestWrap = overlay.querySelector('#bale0-guest-wrap');
     const guestInput = overlay.querySelector('#bale0-guest-input');
@@ -602,6 +612,39 @@ export function initBale0EasterEgg({
     const claimBtn = overlay.querySelector('#bale0-claim-btn');
     const claimInlineBtn = overlay.querySelector('#bale0-claim-inline-btn');
     const nextLevelBtn = overlay.querySelector('#bale0-next-level-btn');
+
+    let browsingLeaderboard = false;
+
+    function setLeaderboardPeek(show) {
+      browsingLeaderboard = Boolean(show);
+      if (browsingLeaderboard) {
+        canvasWrap.classList.add('hidden');
+        footerRow.classList.add('hidden');
+        clearedBanner.classList.add('hidden');
+        lbForm.classList.add('hidden');
+        lbFeedback.classList.add('hidden');
+        lbBackBtn.classList.remove('hidden');
+        passedPanel.classList.remove('hidden');
+        lbToggleBtn.textContent = '🎯 Play';
+        loadLeaderboard();
+      } else {
+        passedPanel.classList.add('hidden');
+        lbBackBtn.classList.add('hidden');
+        canvasWrap.classList.remove('hidden');
+        footerRow.classList.remove('hidden');
+        lbToggleBtn.textContent = '🏆 Top Scores';
+      }
+    }
+
+    lbToggleBtn.addEventListener('click', () => {
+      if (levelCleared) {
+        // Already showing post-level leaderboard; let button return to next level or toggle back
+        setLeaderboardPeek(false);
+        return;
+      }
+      setLeaderboardPeek(!browsingLeaderboard);
+    });
+    lbBackBtn.addEventListener('click', () => setLeaderboardPeek(false));
 
     if (currentPlayerName) {
       lbNameInput.value = currentPlayerName;
@@ -875,6 +918,9 @@ export function initBale0EasterEgg({
       updateHud();
       renderLevelStrip();
       persistLocalState(currentLevel, tenHits, arrowsShot);
+      browsingLeaderboard = false;
+      lbToggleBtn.textContent = '🏆 Top Scores';
+      lbBackBtn.classList.add('hidden');
       canvasWrap.classList.remove('hidden');
       passedPanel.classList.add('hidden');
       footerRow.classList.remove('hidden');
@@ -1065,6 +1111,10 @@ export function initBale0EasterEgg({
                 passedTitle.textContent = `🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) Cleared!`;
                 passedSub.textContent = `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows`;
                 nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
+                browsingLeaderboard = false;
+                lbToggleBtn.textContent = '🏆 Top Scores';
+                clearedBanner.classList.remove('hidden');
+                lbBackBtn.classList.add('hidden');
                 canvasWrap.classList.add('hidden');
                 footerRow.classList.add('hidden');
                 passedPanel.classList.remove('hidden');
