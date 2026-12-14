@@ -95,8 +95,47 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+export function isSafeMessageHref(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return false;
+  // Allow relative page links (e.g. target-guide.html, scoring.html?mode=private#target-guide)
+  if (/^[a-zA-Z0-9._/-]+(?:\?[a-zA-Z0-9._=&%-]*)?(?:#[a-zA-Z0-9._-]*)?$/.test(url)) {
+    return !url.startsWith('//') && !url.includes('..');
+  }
+  // Allow hash anchors (#section)
+  if (/^#[a-zA-Z0-9._-]+$/.test(url)) return true;
+  // Allow explicit https:// or http:// links
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function formatMessageBodyHtml(str) {
-  return escapeHtml(str).replace(/\r?\n/g, '<br>');
+  const text = String(str ?? '');
+  const linkPattern = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let out = '';
+  let lastIndex = 0;
+  let match;
+
+  while ((match = linkPattern.exec(text)) !== null) {
+    out += escapeHtml(text.slice(lastIndex, match.index));
+    const label = match[1];
+    const href = match[2];
+    if (isSafeMessageHref(href)) {
+      const isExternal = /^https?:\/\//i.test(href);
+      const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      out += `<a href="${escapeHtml(href)}"${targetAttrs} class="font-bold text-amber-400 hover:underline">${escapeHtml(label)}</a>`;
+    } else {
+      out += escapeHtml(match[0]);
+    }
+    lastIndex = match.index + match[0].length;
+  }
+
+  out += escapeHtml(text.slice(lastIndex));
+  return out.replace(/\r?\n/g, '<br>');
 }
 
 export function formatShortRelativeTime(isoString, nowMs = Date.now()) {

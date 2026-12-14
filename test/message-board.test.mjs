@@ -11,6 +11,7 @@ import {
   validateMessageInput,
   sortMessages,
   escapeHtml,
+  isSafeMessageHref,
   formatMessageBodyHtml,
   formatShortRelativeTime
 } from '../message-board.js';
@@ -92,4 +93,34 @@ test('reaction helpers validate keys, normalize counts, and build stable tokens'
   assert.deepEqual(normalizeReactions(null), {});
   assert.equal(reactionToken('msg_1', 'fire'), 'msg_1::fire');
 });
+
+test('isSafeMessageHref and formatMessageBodyHtml render safe links and block unsafe schemes', () => {
+  assert.equal(isSafeMessageHref('target-guide.html'), true);
+  assert.equal(isSafeMessageHref('scoring.html?mode=private#target-guide'), true);
+  assert.equal(isSafeMessageHref('#section-1'), true);
+  assert.equal(isSafeMessageHref('https://example.com/guide'), true);
+  assert.equal(isSafeMessageHref('javascript:alert(1)'), false);
+  assert.equal(isSafeMessageHref('data:text/html,hi'), false);
+  assert.equal(isSafeMessageHref('//evil.com/phish'), false);
+  assert.equal(isSafeMessageHref('../secret.html'), false);
+
+  const relHtml = formatMessageBodyHtml('Read [Target Guide](target-guide.html) now');
+  assert.equal(
+    relHtml,
+    'Read <a href="target-guide.html" class="font-bold text-amber-400 hover:underline">Target Guide</a> now'
+  );
+
+  const extHtml = formatMessageBodyHtml('Visit [Site](https://example.com)');
+  assert.equal(
+    extHtml,
+    'Visit <a href="https://example.com" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-400 hover:underline">Site</a>'
+  );
+
+  const xssHtml = formatMessageBodyHtml('Bad [click](javascript:alert(1)) & [<img src=x>](target-guide.html)');
+  assert.equal(
+    xssHtml,
+    'Bad [click](javascript:alert(1)) &amp; <a href="target-guide.html" class="font-bold text-amber-400 hover:underline">&lt;img src=x&gt;</a>'
+  );
+});
+
 
