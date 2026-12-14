@@ -412,6 +412,10 @@ export function saveBale0ArcherName(name, storage) {
   return clean;
 }
 
+export function buildSilhouetteSvg(svgMarkup) {
+  return String(svgMarkup || '').replace(/<circle\s+cx="50"\s+cy="50"\s+r="(?:3[89]|4\d)"[^>]*\/>/g, '');
+}
+
 function ensureStyles() {
   if (typeof document === 'undefined' || document.getElementById('bale0-styles')) return;
   const style = document.createElement('style');
@@ -445,6 +449,11 @@ function ensureStyles() {
       background-size: 300% 300%;
       animation: bale0-foil 2.5s linear infinite;
       box-shadow: 0 0 16px rgba(168, 85, 247, 0.65);
+    }
+    .bale0-silhouette svg {
+      filter: brightness(0) opacity(0.32);
+      pointer-events: none;
+      user-select: none;
     }
   `;
   document.head.appendChild(style);
@@ -1619,18 +1628,33 @@ export function initBale0EasterEgg({
         const isLockedOut = !unlocked || Boolean(claimedId && !isClaimedCard);
         const isSelected = unlocked && !claimedId && chosenId === id;
 
+        if (!unlocked) {
+          return `
+            <button type="button" data-tier-id="${tier.id}" disabled
+              class="bale0-avatar-choice text-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50/90 cursor-not-allowed space-y-2">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl p-[3px] bg-slate-200">
+                <div class="bale0-silhouette w-full h-full rounded-[13px] bg-slate-100 p-1 flex items-center justify-center overflow-hidden">
+                  ${buildSilhouetteSvg(av.svg)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-400 tracking-widest leading-tight">???</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">🔒 Locked</div>
+              </div>
+            </button>
+          `;
+        }
+
         return `
           <button type="button" data-tier-id="${tier.id}" data-secret-id="${id}" ${isLockedOut ? 'disabled' : ''}
             class="bale0-avatar-choice text-center p-3 rounded-2xl border-2 transition space-y-2 ${
-              !unlocked
-                ? 'border-slate-200 bg-slate-50/80 opacity-55 cursor-not-allowed'
-                : (isClaimedCard
-                    ? 'border-emerald-500 bg-emerald-50/60 shadow-sm cursor-default'
-                    : (isLockedOut
-                        ? 'border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed'
-                        : (isSelected
-                            ? 'border-amber-500 bg-amber-50/80 shadow-sm ring-1 ring-amber-400 cursor-pointer'
-                            : 'border-slate-200 bg-white hover:border-amber-300 cursor-pointer')))
+              isClaimedCard
+                ? 'border-emerald-500 bg-emerald-50/60 shadow-sm cursor-default'
+                : (isLockedOut
+                    ? 'border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed'
+                    : (isSelected
+                        ? 'border-amber-500 bg-amber-50/80 shadow-sm ring-1 ring-amber-400 cursor-pointer'
+                        : 'border-slate-200 bg-white hover:border-amber-300 cursor-pointer'))
             }">
             <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl p-[3px] ${tier.frameClass}">
               <div class="w-full h-full rounded-[13px] ${av.bgClass} p-1 flex items-center justify-center overflow-hidden">
@@ -1640,7 +1664,7 @@ export function initBale0EasterEgg({
             <div>
               <div class="text-xs font-extrabold text-slate-900 leading-tight">${av.emoji} ${av.shortLabel}</div>
               <div class="text-[10px] text-slate-500 mt-0.5 leading-tight">
-                ${isClaimedCard ? '✓ Claimed' : (!unlocked ? '🔒 Locked' : (isLockedOut ? '🔒 Locked' : av.traits.split(' • ')[0]))}
+                ${isClaimedCard ? '✓ Claimed' : (isLockedOut ? '🔒 Locked' : av.traits.split(' • ')[0])}
               </div>
             </div>
           </button>

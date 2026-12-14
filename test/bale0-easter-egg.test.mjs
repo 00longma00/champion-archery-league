@@ -10,6 +10,7 @@ import {
   getClaimedTiers,
   claimTierAvatar,
   getAllClaimedSecretAvatars,
+  buildSilhouetteSvg,
   applyShotToStreak,
   isBetterBale0Score,
   sortBale0Leaderboard,
@@ -226,4 +227,13 @@ test('selected archer name persists locally for auto-sync and auto-save', () => 
   assert.equal(getSavedBale0ArcherName(storage), 'Long Ma');
   assert.equal(saveBale0ArcherName('', storage), '');
   assert.equal(getSavedBale0ArcherName(storage), '');
+});
+
+test('buildSilhouetteSvg strips full-bleed backdrop circles while preserving creature shape', () => {
+  const sample = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="url(#bg)"/><circle cx="50" cy="50" r="39" fill="none" stroke="#fff"/><circle cx="46" cy="46" r="17" fill="#f59e0b"/><polygon points="36,24 46,19 56,24" fill="#fde047"/></svg>`;
+  const out = buildSilhouetteSvg(sample);
+  assert.equal(out.includes('r="45"'), false);
+  assert.equal(out.includes('r="39"'), false);
+  assert.equal(out.includes('r="17"'), true);
+  assert.equal(out.includes('<polygon'), true);
 });
