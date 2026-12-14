@@ -7,7 +7,7 @@
 // archer-avatars.js switches every archer's badge cleanly and reversibly without
 // touching Firestore records.
 
-import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261212';
+import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261214';
 
 export const CLASSIC_PET_AVATARS = {
   tabby_cat: {
@@ -1294,6 +1294,368 @@ export const SECRET_AVATARS = {
       <line x1="36" y1="54" x2="90" y2="54" stroke="#e0f2fe" stroke-width="3"/>
       <polygon points="95,54 86,49 88,54 86,59" fill="#facc15"/>
       <path d="M38 54 L32 50 M38 54 L32 58" stroke="#818cf8" stroke-width="2.2"/>
+    </svg>`
+  },
+  bandit_raccoon: {
+    id: 'bandit_raccoon',
+    shortLabel: 'Bandit Raccoon',
+    species: 'Bale 0 Initiate',
+    emoji: '🦝',
+    title: 'Bandit Raccoon Rookie',
+    traits: 'First Bale 0 shot • Maple twig bow',
+    borderClass: 'border-emerald-400',
+    bgClass: 'bg-emerald-500/15',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    textClass: 'text-emerald-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="42" fill="#10b981" fill-opacity="0.1"/>
+      <path d="M22 76 Q10 66 16 54" fill="none" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M14 60 L20 62 M16 68 L22 69" stroke="#1e293b" stroke-width="2.5"/>
+      <ellipse cx="46" cy="76" rx="17" ry="13" fill="#64748b"/>
+      <ellipse cx="47" cy="76" rx="9" ry="9" fill="#e2e8f0"/>
+      <circle cx="31" cy="31" r="7" fill="#475569"/>
+      <circle cx="31" cy="31" r="3.5" fill="#cbd5e1"/>
+      <circle cx="61" cy="31" r="7" fill="#475569"/>
+      <circle cx="61" cy="31" r="3.5" fill="#cbd5e1"/>
+      <circle cx="46" cy="47" r="19" fill="#94a3b8"/>
+      <path d="M29 44 Q37 39 46 44 Q55 39 63 44 Q60 52 52 50 Q46 48 40 50 Q32 52 29 44 Z" fill="#1e293b"/>
+      <circle cx="38" cy="45" r="3" fill="#f8fafc"/>
+      <circle cx="38.6" cy="44.5" r="1.6" fill="#0f172a"/>
+      <circle cx="54" cy="45" r="3" fill="#f8fafc"/>
+      <circle cx="54.6" cy="44.5" r="1.6" fill="#0f172a"/>
+      <ellipse cx="46" cy="54" rx="7" ry="5" fill="#f1f5f9"/>
+      <polygon points="46,53 43.5,50.5 48.5,50.5" fill="#0f172a"/>
+      <path d="M72 18 C81 30, 81 70, 72 82" fill="none" stroke="#92400e" stroke-width="3.8" stroke-linecap="round"/>
+      <polyline points="72,18 40,54 72,82" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+      <line x1="38" y1="54" x2="88" y2="54" stroke="#d97706" stroke-width="2.6"/>
+      <polygon points="93,54 85,49.5 87,54 85,58.5" fill="#10b981"/>
+    </svg>`
+  },
+  solar_lion: {
+    id: 'solar_lion',
+    shortLabel: 'Solar Sovereign',
+    species: 'Mythic · Lv 5',
+    emoji: '🦁',
+    title: 'Solar Sovereign Lion',
+    traits: 'Sunburst mane • Royal crown • Lv 5 Mythic',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-amber-500/20',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/45',
+    textClass: 'text-amber-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="43" fill="#f59e0b" fill-opacity="0.18"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#facc15" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polygon points="46,16 52,25 62,19 62,30 72,30 66,40 74,48 65,54 69,64 58,64 55,74 46,67 37,74 34,64 23,64 27,54 18,48 26,40 20,30 30,30 30,19 40,25" fill="#c2410c"/>
+      <ellipse cx="46" cy="77" rx="17" ry="13" fill="#d97706"/>
+      <ellipse cx="46" cy="77" rx="9" ry="9" fill="#fef3c7"/>
+      <polygon points="36,24 39,13 46,19 53,13 56,24" fill="#fde047" stroke="#a16207" stroke-width="1"/>
+      <circle cx="46" cy="46" r="17" fill="#f59e0b"/>
+      <circle cx="39" cy="44" r="3.3" fill="#0f172a"/>
+      <circle cx="40" cy="42.8" r="1.2" fill="#fff"/>
+      <circle cx="53" cy="44" r="3.3" fill="#0f172a"/>
+      <circle cx="54" cy="42.8" r="1.2" fill="#fff"/>
+      <ellipse cx="46" cy="52" rx="7" ry="5" fill="#fef3c7"/>
+      <polygon points="46,51.5 43,48.5 49,48.5" fill="#7c2d12"/>
+      <path d="M42 54 Q46 57 50 54" stroke="#7c2d12" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M72 15 C84 28, 84 72, 72 85" fill="none" stroke="#fde047" stroke-width="4.2" stroke-linecap="round"/>
+      <polyline points="72,15 39,54 72,85" fill="none" stroke="#fef08a" stroke-width="1.5"/>
+      <line x1="37" y1="54" x2="90" y2="54" stroke="#fef08a" stroke-width="3"/>
+      <polygon points="96,54 85,48 88,54 85,60" fill="#f97316"/>
+      <path d="M39 54 L32 49 M39 54 L32 59" stroke="#ef4444" stroke-width="2.4"/>
+    </svg>`
+  },
+  gilded_griffin: {
+    id: 'gilded_griffin',
+    shortLabel: 'Gilded Griffin',
+    species: 'Mythic · Lv 5',
+    emoji: '🦅',
+    title: 'Gilded Griffin Archer',
+    traits: 'Golden wings • Armor crest • Lv 5 Mythic',
+    borderClass: 'border-yellow-400',
+    bgClass: 'bg-yellow-500/20',
+    badgeClass: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/45',
+    textClass: 'text-yellow-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="43" fill="#eab308" fill-opacity="0.18"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#fde047" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M34 62 Q10 46 14 22 Q26 34 34 44 Q26 28 32 22 Q38 34 40 46 Z" fill="#ca8a04"/>
+      <path d="M34 60 Q18 48 20 34 Q28 42 36 50 Z" fill="#fef08a"/>
+      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#b45309"/>
+      <ellipse cx="46" cy="76" rx="10" ry="10" fill="#fde047"/>
+      <polygon points="31,34 25,18 40,28" fill="#fef08a"/>
+      <polygon points="61,34 67,18 52,28" fill="#fef08a"/>
+      <circle cx="46" cy="45" r="18" fill="#fef9c3"/>
+      <path d="M30 39 Q46 33 62 39" fill="none" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="38.5" cy="44" r="3.4" fill="#0f172a"/>
+      <circle cx="39.5" cy="42.8" r="1.2" fill="#38bdf8"/>
+      <circle cx="53.5" cy="44" r="3.4" fill="#0f172a"/>
+      <circle cx="54.5" cy="42.8" r="1.2" fill="#38bdf8"/>
+      <polygon points="46,55 41,47.5 51,47.5" fill="#f59e0b" stroke="#b45309" stroke-width="0.9"/>
+      <path d="M72 15 C84 28, 84 72, 72 85" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
+      <polyline points="72,15 39,54 72,85" fill="none" stroke="#e0f2fe" stroke-width="1.5"/>
+      <line x1="37" y1="54" x2="90" y2="54" stroke="#38bdf8" stroke-width="3"/>
+      <polygon points="96,54 85,48 88,54 85,60" fill="#fde047"/>
+      <path d="M39 54 L32 49 M39 54 L32 59" stroke="#f59e0b" stroke-width="2.4"/>
+    </svg>`
+  },
+  imperial_wolf: {
+    id: 'imperial_wolf',
+    shortLabel: 'Imperial Wolf',
+    species: 'Mythic · Lv 5',
+    emoji: '🐺',
+    title: 'Imperial Gold Wolf',
+    traits: 'Gilded armor • Halo sigil • Lv 5 Mythic',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-amber-500/20',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/45',
+    textClass: 'text-amber-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="43" fill="#facc15" fill-opacity="0.16"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <ellipse cx="46" cy="76" rx="19" ry="14" fill="#334155"/>
+      <path d="M28 70 Q46 62 64 70 L60 80 Q46 74 32 80 Z" fill="#f59e0b"/>
+      <polygon points="28,42 24,14 43,29" fill="#475569"/>
+      <polygon points="30,38 27,20 40,30" fill="#fde047"/>
+      <polygon points="49,29 68,14 64,42" fill="#475569"/>
+      <polygon points="52,30 65,20 62,38" fill="#fde047"/>
+      <circle cx="46" cy="47" r="19" fill="#64748b"/>
+      <path d="M29 50 Q46 64 63 50 Q58 65 46 66 Q34 65 29 50 Z" fill="#f8fafc"/>
+      <polygon points="46,31 49,36 46,41 43,36" fill="#fde047"/>
+      <circle cx="38" cy="45" r="3.4" fill="#fde047"/>
+      <circle cx="38.5" cy="45" r="1.6" fill="#0f172a"/>
+      <circle cx="54" cy="45" r="3.4" fill="#fde047"/>
+      <circle cx="54.5" cy="45" r="1.6" fill="#0f172a"/>
+      <polygon points="46,53 43,49.5 49,49.5" fill="#0f172a"/>
+      <path d="M72 15 C84 28, 84 72, 72 85" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
+      <polyline points="72,15 39,54 72,85" fill="none" stroke="#fef08a" stroke-width="1.5"/>
+      <line x1="37" y1="54" x2="90" y2="54" stroke="#f8fafc" stroke-width="3"/>
+      <polygon points="96,54 85,48 88,54 85,60" fill="#facc15"/>
+      <path d="M39 54 L32 49 M39 54 L32 59" stroke="#f59e0b" stroke-width="2.4"/>
+    </svg>`
+  },
+  ember_phoenix: {
+    id: 'ember_phoenix',
+    shortLabel: 'Ember Phoenix',
+    species: 'Celestial · Lv 10',
+    emoji: '🔥',
+    title: 'Ember Phoenix Guardian',
+    traits: 'Blazing wings • Solar halo • Lv 10 Celestial',
+    borderClass: 'border-rose-400',
+    bgClass: 'bg-rose-500/20',
+    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/45',
+    textClass: 'text-rose-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="44" fill="#f43f5e" fill-opacity="0.16"/>
+      <circle cx="46" cy="36" r="24" fill="none" stroke="#fde047" stroke-width="1.8" stroke-opacity="0.85"/>
+      <path d="M34 62 Q8 48 12 22 Q24 34 32 42 Q22 24 28 16 Q36 30 40 44 Z" fill="#ef4444"/>
+      <path d="M34 62 Q15 50 18 32 Q28 42 36 52 Z" fill="#facc15"/>
+      <path d="M40 82 Q24 90 18 82 Q30 78 38 74 Z" fill="#f97316"/>
+      <ellipse cx="46" cy="72" rx="15" ry="15" fill="#dc2626"/>
+      <ellipse cx="46" cy="72" rx="8" ry="10" fill="#fde047"/>
+      <path d="M42 29 Q36 14 44 10 Q47 18 46 28 Z" fill="#facc15"/>
+      <path d="M48 29 Q54 14 60 14 Q55 22 51 29 Z" fill="#fb923c"/>
+      <circle cx="46" cy="44" r="16" fill="#ef4444"/>
+      <circle cx="39" cy="42" r="3.4" fill="#fef08a"/>
+      <circle cx="39.5" cy="42" r="1.5" fill="#0f172a"/>
+      <circle cx="53" cy="42" r="3.4" fill="#fef08a"/>
+      <circle cx="53.5" cy="42" r="1.5" fill="#0f172a"/>
+      <polygon points="46,52 42,46 50,46" fill="#facc15"/>
+      <path d="M72 14 C85 28, 85 72, 72 86" fill="none" stroke="#fde047" stroke-width="4.2" stroke-linecap="round"/>
+      <polyline points="72,14 40,54 72,86" fill="none" stroke="#fff7ed" stroke-width="1.6"/>
+      <line x1="38" y1="54" x2="90" y2="54" stroke="#fde047" stroke-width="3.2"/>
+      <polygon points="97,54 85,47 89,54 85,61" fill="#ef4444"/>
+    </svg>`
+  },
+  lunar_stag: {
+    id: 'lunar_stag',
+    shortLabel: 'Lunar Stag',
+    species: 'Celestial · Lv 10',
+    emoji: '🦌',
+    title: 'Lunar Stag Guardian',
+    traits: 'Moonlit antlers • Aurora bow • Lv 10 Celestial',
+    borderClass: 'border-sky-400',
+    bgClass: 'bg-indigo-500/20',
+    badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/45',
+    textClass: 'text-sky-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="44" fill="#312e81" fill-opacity="0.22"/>
+      <path d="M48 11 A16 16 0 1 0 60 36 A13 13 0 1 1 48 11 Z" fill="#fde047" fill-opacity="0.85"/>
+      <path d="M36 33 Q24 22 22 12 M29 24 L20 24 M33 28 L32 16" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M56 33 Q68 22 70 12 M63 24 L72 24 M59 28 L60 16" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="46" cy="76" rx="17" ry="14" fill="#6366f1"/>
+      <ellipse cx="46" cy="76" rx="9" ry="10" fill="#e0f2fe"/>
+      <ellipse cx="46" cy="48" rx="16" ry="18" fill="#818cf8"/>
+      <circle cx="39" cy="46" r="3.2" fill="#fef08a"/>
+      <circle cx="39.5" cy="46" r="1.4" fill="#0f172a"/>
+      <circle cx="53" cy="46" r="3.2" fill="#fef08a"/>
+      <circle cx="53.5" cy="46" r="1.4" fill="#0f172a"/>
+      <polygon points="46,56 42.5,52 49.5,52" fill="#0f172a"/>
+      <path d="M72 14 C85 28, 85 72, 72 86" fill="none" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round"/>
+      <polyline points="72,14 40,54 72,86" fill="none" stroke="#e0f2fe" stroke-width="1.6"/>
+      <line x1="38" y1="54" x2="90" y2="54" stroke="#e0f2fe" stroke-width="3"/>
+      <polygon points="97,54 85,47 89,54 85,61" fill="#fde047"/>
+      <path d="M40 54 L33 49 M40 54 L33 59" stroke="#a855f7" stroke-width="2.4"/>
+    </svg>`
+  },
+  starlight_pegasus: {
+    id: 'starlight_pegasus',
+    shortLabel: 'Starlight Pegasus',
+    species: 'Celestial · Lv 10',
+    emoji: '🦄',
+    title: 'Starlight Pegasus Guardian',
+    traits: 'Nebula mane • Pearl wings • Lv 10 Celestial',
+    borderClass: 'border-pink-400',
+    bgClass: 'bg-purple-500/20',
+    badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-500/45',
+    textClass: 'text-pink-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="44" fill="#a855f7" fill-opacity="0.16"/>
+      <path d="M35 64 Q8 50 12 24 Q25 36 35 48 Z" fill="#f8fafc" stroke="#c084fc" stroke-width="1.4"/>
+      <path d="M35 64 Q16 54 18 38 Q28 46 36 54 Z" fill="#e0f2fe"/>
+      <ellipse cx="46" cy="76" rx="17" ry="14" fill="#f8fafc"/>
+      <path d="M30 34 Q20 44 26 60 Q36 56 36 44 Z" fill="#ec4899"/>
+      <path d="M32 30 Q26 38 30 50 Q38 46 38 36 Z" fill="#38bdf8"/>
+      <polygon points="46,11 42,29 50,29" fill="#fde047" stroke="#f59e0b" stroke-width="0.9"/>
+      <circle cx="46" cy="46" r="17" fill="#ffffff"/>
+      <circle cx="39" cy="44" r="3.3" fill="#0f172a"/>
+      <circle cx="40" cy="42.8" r="1.3" fill="#f472b6"/>
+      <circle cx="53" cy="44" r="3.3" fill="#0f172a"/>
+      <circle cx="54" cy="42.8" r="1.3" fill="#38bdf8"/>
+      <ellipse cx="46" cy="53" rx="6.5" ry="4" fill="#fce7f3"/>
+      <path d="M72 14 C85 28, 85 72, 72 86" fill="none" stroke="#f472b6" stroke-width="4.2" stroke-linecap="round"/>
+      <polyline points="72,14 40,54 72,86" fill="none" stroke="#fef08a" stroke-width="1.6"/>
+      <line x1="38" y1="54" x2="90" y2="54" stroke="#f8fafc" stroke-width="3"/>
+      <polygon points="97,54 85,47 89,54 85,61" fill="#38bdf8"/>
+      <path d="M40 54 L33 49 M40 54 L33 59" stroke="#f472b6" stroke-width="2.4"/>
+    </svg>`
+  },
+  astral_kitsune: {
+    id: 'astral_kitsune',
+    shortLabel: 'Astral Kitsune',
+    species: 'Apex · Lv 15 Max',
+    emoji: '✨',
+    title: 'Astral Kitsune Grandmaster',
+    traits: '9-tail cosmic fox • Floating crown • Lv 15 Apex',
+    borderClass: 'border-fuchsia-400',
+    bgClass: 'bg-purple-500/25',
+    badgeClass: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/50',
+    textClass: 'text-fuchsia-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-k-bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#a855f7" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+        </radialGradient>
+        <linearGradient id="b0-k-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-k-bg)"/>
+      <path d="M18 22 L19.5 25 L22.5 26.5 L19.5 28 L18 31 L16.5 28 L13.5 26.5 L16.5 25 Z" fill="#fef08a"/>
+      <path d="M84 20 L85 22.5 L87.5 23.5 L85 24.5 L84 27 L83 24.5 L80.5 23.5 L83 22.5 Z" fill="#38bdf8"/>
+      <path d="M36 74 Q10 74 10 54 Q22 58 32 66 Z" fill="#fef9c3"/>
+      <path d="M36 70 Q12 58 18 38 Q28 48 35 60 Z" fill="#fde047"/>
+      <path d="M38 78 Q16 88 22 72 Q30 72 38 74 Z" fill="#f472b6"/>
+      <ellipse cx="46" cy="75" rx="16" ry="13" fill="#ffffff"/>
+      <polygon points="36,21 39,11 46,17 53,11 56,21" fill="#facc15" stroke="#ffffff" stroke-width="1"/>
+      <polygon points="29,43 24,20 43,31" fill="#ffffff"/>
+      <polygon points="30,39 27,25 40,32" fill="#f472b6"/>
+      <polygon points="49,31 68,20 63,43" fill="#ffffff"/>
+      <polygon points="52,32 65,25 62,39" fill="#38bdf8"/>
+      <circle cx="46" cy="47" r="18" fill="#ffffff"/>
+      <polygon points="46,33 49,37 46,41 43,37" fill="#a855f7" stroke="#facc15" stroke-width="0.8"/>
+      <circle cx="38" cy="46" r="3.4" fill="#0f172a"/><circle cx="38.8" cy="45" r="1.4" fill="#38bdf8"/>
+      <circle cx="54" cy="46" r="3.4" fill="#0f172a"/><circle cx="54.8" cy="45" r="1.4" fill="#f472b6"/>
+      <polygon points="46,53 43.5,50 48.5,50" fill="#f59e0b"/>
+      <path d="M72 13 C86 27, 86 73, 72 87" fill="none" stroke="url(#b0-k-bow)" stroke-width="4.5" stroke-linecap="round"/>
+      <polyline points="72,13 38,54 72,87" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+      <line x1="36" y1="54" x2="91" y2="54" stroke="#ffffff" stroke-width="3.2"/>
+      <polygon points="98,54 86,47 90,54 86,61" fill="#facc15"/>
+      <path d="M38 54 L31 49 M38 54 L31 59" stroke="#38bdf8" stroke-width="2.4"/>
+    </svg>`
+  },
+  cosmic_white_tiger: {
+    id: 'cosmic_white_tiger',
+    shortLabel: 'Cosmic Tiger',
+    species: 'Apex · Lv 15 Max',
+    emoji: '🐯',
+    title: 'Cosmic White Tiger Grandmaster',
+    traits: 'Celestial Byakko • Crown halo • Lv 15 Apex',
+    borderClass: 'border-cyan-400',
+    bgClass: 'bg-sky-500/25',
+    badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50',
+    textClass: 'text-cyan-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-t-bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+        </radialGradient>
+        <linearGradient id="b0-t-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-t-bg)"/>
+      <circle cx="46" cy="46" r="34" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3"/>
+      <path d="M18 24 L19.5 27 L22.5 28.5 L19.5 30 L18 33 L16.5 30 L13.5 28.5 L16.5 27 Z" fill="#38bdf8"/>
+      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#f8fafc"/>
+      <path d="M32 72 L40 74 M52 74 L60 72" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+      <polygon points="36,21 39,11 46,17 53,11 56,21" fill="#fde047" stroke="#38bdf8" stroke-width="1"/>
+      <circle cx="30" cy="32" r="7" fill="#ffffff"/>
+      <circle cx="30" cy="32" r="3.5" fill="#38bdf8"/>
+      <circle cx="62" cy="32" r="7" fill="#ffffff"/>
+      <circle cx="62" cy="32" r="3.5" fill="#38bdf8"/>
+      <circle cx="46" cy="47" r="19" fill="#ffffff"/>
+      <path d="M41 31 L46 36 L51 31 M29 45 L35 46 M57 46 L63 45" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <circle cx="38" cy="46" r="3.5" fill="#0f172a"/><circle cx="38.8" cy="45" r="1.4" fill="#fde047"/>
+      <circle cx="54" cy="46" r="3.5" fill="#0f172a"/><circle cx="54.8" cy="45" r="1.4" fill="#fde047"/>
+      <polygon points="46,53 43,49.5 49,49.5" fill="#38bdf8"/>
+      <path d="M42 56 Q46 59 50 56" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M72 13 C86 27, 86 73, 72 87" fill="none" stroke="url(#b0-t-bow)" stroke-width="4.5" stroke-linecap="round"/>
+      <polyline points="72,13 38,54 72,87" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+      <line x1="36" y1="54" x2="91" y2="54" stroke="#ffffff" stroke-width="3.2"/>
+      <polygon points="98,54 86,47 90,54 86,61" fill="#38bdf8"/>
+      <path d="M38 54 L31 49 M38 54 L31 59" stroke="#facc15" stroke-width="2.4"/>
+    </svg>`
+  },
+  prism_wyrm: {
+    id: 'prism_wyrm',
+    shortLabel: 'Prism Wyrm',
+    species: 'Apex · Lv 15 Max',
+    emoji: '💎',
+    title: 'Eternal Prism Wyrm',
+    traits: 'Diamond-gold dragon • Twin halo • Lv 15 Apex',
+    borderClass: 'border-pink-400',
+    bgClass: 'bg-fuchsia-500/25',
+    badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-500/50',
+    textClass: 'text-pink-400',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-p-bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f472b6" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.94"/>
+        </radialGradient>
+        <linearGradient id="b0-p-body" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-p-bg)"/>
+      <circle cx="46" cy="46" r="35" fill="none" stroke="#fde047" stroke-width="1.4" stroke-opacity="0.75"/>
+      <path d="M26 58 Q8 40 14 22 Q26 34 34 46 Z" fill="#a855f7"/>
+      <path d="M62 58 Q76 42 70 26 Q62 36 58 46 Z" fill="#38bdf8"/>
+      <ellipse cx="46" cy="76" rx="18" ry="14" fill="url(#b0-p-body)"/>
+      <path d="M33 31 Q22 14 30 10 Q37 20 40 29 Z" fill="#fde047" stroke="#ffffff" stroke-width="0.9"/>
+      <path d="M55 29 Q62 14 70 12 Q65 22 59 31 Z" fill="#fde047" stroke="#ffffff" stroke-width="0.9"/>
+      <circle cx="46" cy="46" r="19" fill="url(#b0-p-body)"/>
+      <polygon points="46,32 50,37 46,42 42,37" fill="#ffffff"/>
+      <circle cx="38" cy="45" r="3.6" fill="#0f172a"/><circle cx="39" cy="44" r="1.4" fill="#38bdf8"/>
+      <circle cx="54" cy="45" r="3.6" fill="#0f172a"/><circle cx="55" cy="44" r="1.4" fill="#f472b6"/>
+      <path d="M41 54 Q46 58 51 54" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M72 13 C86 27, 86 73, 72 87" fill="none" stroke="url(#b0-p-body)" stroke-width="4.5" stroke-linecap="round"/>
+      <polyline points="72,13 38,54 72,87" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+      <line x1="36" y1="54" x2="91" y2="54" stroke="#fef08a" stroke-width="3.2"/>
+      <polygon points="98,54 86,47 90,54 86,61" fill="#f472b6"/>
+      <path d="M38 54 L31 49 M38 54 L31 59" stroke="#38bdf8" stroke-width="2.4"/>
     </svg>`
   }
 };

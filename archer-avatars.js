@@ -27,7 +27,14 @@ export const HOLIDAY_AVATAR_IDS = [
 ];
 
 export const SECRET_AVATAR_IDS = [
-  'sherwood_fox', 'golden_dragon', 'night_owl'
+  // First Try (Initiate) + legacy Bale 0 badges
+  'bandit_raccoon', 'sherwood_fox', 'night_owl', 'golden_dragon',
+  // Level 5 (Mythic)
+  'solar_lion', 'gilded_griffin', 'imperial_wolf',
+  // Level 10 (Celestial)
+  'ember_phoenix', 'lunar_stag', 'starlight_pegasus',
+  // Level 15 (Apex Max)
+  'astral_kitsune', 'cosmic_white_tiger', 'prism_wyrm'
 ];
 
 export const ALL_PRESET_AVATAR_IDS = [...PRESET_AVATAR_IDS, ...HOLIDAY_AVATAR_IDS, ...SECRET_AVATAR_IDS];

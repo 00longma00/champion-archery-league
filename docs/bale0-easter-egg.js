@@ -4,12 +4,68 @@
 //   3. Clearing Level 1 unlocks the 1-of-3 secret legend avatar claim, and players can keep advancing through
 //      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
-import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261212';
-import { SECRET_AVATARS } from './avatar-themes.js?v=20261212';
+import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261214';
+import { SECRET_AVATARS } from './avatar-themes.js?v=20261214';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
+export const BALE0_CLAIMED_TIERS_STORAGE_KEY = 'cal_bale0_claimed_tiers_v1';
 export const BALE0_BEST_LEVEL_STORAGE_KEY = 'cal_bale0_best_level_v1';
 export const BALE0_REQUIRED_TEN_HITS = 10;
+
+export const BALE0_REWARD_TIERS = [
+  {
+    id: 'first_try',
+    label: 'First Try',
+    rarity: 'Initiate',
+    minLevel: 0,
+    options: ['bandit_raccoon', 'sherwood_fox', 'night_owl'],
+    pillClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    frameClass: 'bale0-frame-initiate'
+  },
+  {
+    id: 'lv5',
+    label: 'Level 5',
+    rarity: 'Mythic',
+    minLevel: 5,
+    options: ['solar_lion', 'gilded_griffin', 'imperial_wolf'],
+    pillClass: 'bg-amber-100 text-amber-800 border-amber-300',
+    frameClass: 'bale0-frame-mythic'
+  },
+  {
+    id: 'lv10',
+    label: 'Level 10',
+    rarity: 'Celestial',
+    minLevel: 10,
+    options: ['ember_phoenix', 'lunar_stag', 'starlight_pegasus'],
+    pillClass: 'bg-rose-100 text-rose-800 border-rose-300',
+    frameClass: 'bale0-frame-celestial'
+  },
+  {
+    id: 'lv15',
+    label: 'Level 15',
+    rarity: 'Apex · Max',
+    minLevel: 15,
+    options: ['astral_kitsune', 'cosmic_white_tiger', 'prism_wyrm'],
+    pillClass: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300',
+    frameClass: 'bale0-frame-apex'
+  }
+];
+
+export function isRewardTierUnlocked(tier, { hasTried = false, bestLevel = 0 } = {}) {
+  if (!tier) return false;
+  const best = Math.max(0, Math.floor(Number(bestLevel) || 0));
+  if (tier.minLevel === 0) return Boolean(hasTried || best > 0);
+  return best >= tier.minLevel;
+}
+
+export function getUnlockedRewardTiers({ hasTried = false, bestLevel = 0 } = {}) {
+  return BALE0_REWARD_TIERS.filter((tier) => isRewardTierUnlocked(tier, { hasTried, bestLevel }));
+}
+
+export function countUnclaimedRewardTiers({ hasTried = false, bestLevel = 0, claimedTiers = {} } = {}) {
+  const claimed = claimedTiers && typeof claimedTiers === 'object' ? claimedTiers : {};
+  return getUnlockedRewardTiers({ hasTried, bestLevel }).filter((tier) => !claimed[tier.id]).length;
+}
 
 export function applyShotToStreak(currentStreak, isTen, required = BALE0_REQUIRED_TEN_HITS) {
   const prev = Math.max(0, Math.floor(Number(currentStreak) || 0));
@@ -137,19 +193,97 @@ export function claimSecretAvatar(avatarId, storage) {
   return { claimed: true, avatarId: cleanId, alreadyClaimed: false };
 }
 
+export function getClaimedTiers(storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  const result = {};
+  if (store) {
+    try {
+      const raw = store.getItem(BALE0_CLAIMED_TIERS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') {
+        for (const tier of BALE0_REWARD_TIERS) {
+          const val = String(parsed[tier.id] || '').trim();
+          if (val && tier.options.includes(val)) {
+            result[tier.id] = val;
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed JSON.
+    }
+  }
+  // Migrate legacy single claim into first_try if it's one of the First Try options.
+  const legacy = getClaimedSecretAvatar(store);
+  if (legacy && !result.first_try && BALE0_REWARD_TIERS[0].options.includes(legacy)) {
+    result.first_try = legacy;
+  }
+  return result;
+}
+
+export function saveClaimedTiers(tiersMap = {}, storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  const clean = {};
+  for (const tier of BALE0_REWARD_TIERS) {
+    const val = String(tiersMap[tier.id] || '').trim();
+    if (val && tier.options.includes(val)) {
+      clean[tier.id] = val;
+    }
+  }
+  if (store) {
+    try {
+      store.setItem(BALE0_CLAIMED_TIERS_STORAGE_KEY, JSON.stringify(clean));
+    } catch {
+      // Ignore storage quota / private mode restrictions.
+    }
+  }
+  return clean;
+}
+
+export function claimTierAvatar(tierId, avatarId, storage) {
+  const tier = BALE0_REWARD_TIERS.find((t) => t.id === tierId);
+  const cleanId = String(avatarId || '').trim();
+  if (!tier || !tier.options.includes(cleanId)) {
+    return { claimed: false, tierId: tier ? tier.id : null, avatarId: null, alreadyClaimed: false };
+  }
+  const current = getClaimedTiers(storage);
+  if (current[tier.id]) {
+    return { claimed: false, tierId: tier.id, avatarId: current[tier.id], alreadyClaimed: true };
+  }
+  const next = { ...current, [tier.id]: cleanId };
+  saveClaimedTiers(next, storage);
+  return { claimed: true, tierId: tier.id, avatarId: cleanId, alreadyClaimed: false };
+}
+
+export function getAllClaimedSecretAvatars(storage) {
+  const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
+  const tiers = getClaimedTiers(store);
+  const ordered = [];
+  // Show highest-prestige claimed badges first (Apex -> Celestial -> Mythic -> Initiate -> legacy)
+  for (const tier of [...BALE0_REWARD_TIERS].reverse()) {
+    const id = tiers[tier.id];
+    if (id && !ordered.includes(id)) ordered.push(id);
+  }
+  const legacy = getClaimedSecretAvatar(store);
+  if (legacy && !ordered.includes(legacy)) ordered.push(legacy);
+  return ordered;
+}
+
 export const BALE0_PROGRESS_STORAGE_KEY = 'cal_bale0_progress_v1';
 
 export function loadLocalBale0Progress(storage) {
   const store = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
   const bestLevel = getBestLevel(store);
   const claimedAvatar = getClaimedSecretAvatar(store);
+  const claimedTiers = getClaimedTiers(store);
   const fallback = {
     level: Math.max(1, bestLevel > 0 ? bestLevel + 1 : 1),
     streak: 0,
     arrows: 0,
     bestLevel,
+    hasTried: Boolean(bestLevel > 0 || claimedAvatar || Object.keys(claimedTiers).length > 0),
     claimedAvatar,
-    unlockedReward: Boolean(bestLevel > 0 || claimedAvatar)
+    claimedTiers,
+    unlockedReward: Boolean(bestLevel > 0 || claimedAvatar || Object.keys(claimedTiers).length > 0)
   };
   if (!store) return fallback;
   try {
@@ -161,13 +295,16 @@ export function loadLocalBale0Progress(storage) {
     const streak = Math.max(0, Math.min(BALE0_REQUIRED_TEN_HITS - 1, Math.floor(Number(parsed.streak) || 0)));
     const arrows = Math.max(0, Math.floor(Number(parsed.arrows) || 0));
     const mergedBest = Math.max(bestLevel, Math.floor(Number(parsed.bestLevel) || 0));
+    const hasTried = Boolean(parsed.hasTried || arrows > 0 || streak > 0 || mergedBest > 0 || claimedAvatar || Object.keys(claimedTiers).length > 0);
     return {
       level,
       streak,
       arrows,
       bestLevel: mergedBest,
+      hasTried,
       claimedAvatar,
-      unlockedReward: Boolean(parsed.unlockedReward || mergedBest > 0 || claimedAvatar)
+      claimedTiers,
+      unlockedReward: Boolean(hasTried || parsed.unlockedReward || mergedBest > 0 || claimedAvatar)
     };
   } catch {
     return fallback;
@@ -181,7 +318,8 @@ export function saveLocalBale0Progress(progress = {}, storage) {
     streak: Math.max(0, Math.min(BALE0_REQUIRED_TEN_HITS - 1, Math.floor(Number(progress.streak) || 0))),
     arrows: Math.max(0, Math.floor(Number(progress.arrows) || 0)),
     bestLevel: Math.max(getBestLevel(store), Math.floor(Number(progress.bestLevel) || 0)),
-    unlockedReward: Boolean(progress.unlockedReward)
+    hasTried: Boolean(progress.hasTried),
+    unlockedReward: Boolean(progress.unlockedReward || progress.hasTried)
   };
   if (store) {
     try {
@@ -199,6 +337,8 @@ export function mergeBale0Progress(local = {}, remote = null) {
   const locArrows = Math.max(0, Math.floor(Number(local?.arrows) || 0));
   const locBest = Math.max(0, Math.floor(Number(local?.bestLevel) || 0));
   const locClaimed = isSecretAvatar(local?.claimedAvatar) ? local.claimedAvatar : null;
+  const locTiers = local?.claimedTiers && typeof local.claimedTiers === 'object' ? { ...local.claimedTiers } : {};
+  const locHasTried = Boolean(local?.hasTried || locBest > 0 || locClaimed || Object.keys(locTiers).length > 0);
 
   if (!remote || typeof remote !== 'object') {
     return {
@@ -206,8 +346,10 @@ export function mergeBale0Progress(local = {}, remote = null) {
       streak: locStreak,
       arrows: locArrows,
       bestLevel: locBest,
+      hasTried: locHasTried,
       claimedAvatar: locClaimed,
-      unlockedReward: Boolean(local?.unlockedReward || locBest > 0 || locClaimed),
+      claimedTiers: locTiers,
+      unlockedReward: Boolean(locHasTried || local?.unlockedReward || locBest > 0 || locClaimed),
       jumpedFromCloud: false
     };
   }
@@ -215,9 +357,17 @@ export function mergeBale0Progress(local = {}, remote = null) {
   const remLevel = Math.max(1, Math.floor(Number(remote.currentLevel) || 1));
   const remBest = Math.max(0, Math.floor(Number(remote.bestLevel) || 0));
   const remClaimed = isSecretAvatar(remote.claimedAvatar) ? remote.claimedAvatar : null;
+  const remTiers = remote.claimedTiers && typeof remote.claimedTiers === 'object' ? remote.claimedTiers : {};
+
+  const mergedTiers = {};
+  for (const tier of BALE0_REWARD_TIERS) {
+    const val = remTiers[tier.id] || locTiers[tier.id];
+    if (val && tier.options.includes(val)) mergedTiers[tier.id] = val;
+  }
 
   const bestLevel = Math.max(locBest, remBest);
-  const claimedAvatar = locClaimed || remClaimed || null;
+  const claimedAvatar = remClaimed || locClaimed || null;
+  const hasTried = Boolean(locHasTried || remote.hasTried || bestLevel > 0 || claimedAvatar || Object.keys(mergedTiers).length > 0);
   const jumpedFromCloud = remLevel > locLevel;
 
   return {
@@ -225,8 +375,10 @@ export function mergeBale0Progress(local = {}, remote = null) {
     streak: jumpedFromCloud ? 0 : locStreak,
     arrows: jumpedFromCloud ? 0 : locArrows,
     bestLevel,
+    hasTried,
     claimedAvatar,
-    unlockedReward: Boolean(local?.unlockedReward || bestLevel > 0 || claimedAvatar),
+    claimedTiers: mergedTiers,
+    unlockedReward: Boolean(hasTried || local?.unlockedReward || bestLevel > 0 || claimedAvatar),
     jumpedFromCloud
   };
 }
@@ -269,7 +421,31 @@ function ensureStyles() {
       0% { transform: scale(0.95); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
+    @keyframes bale0-foil {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
     .bale0-pop { animation: bale0-pop 0.22s ease-out forwards; }
+    .bale0-frame-initiate { background: #34d399; }
+    .bale0-frame-mythic {
+      background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a, #b45309);
+      background-size: 250% 250%;
+      animation: bale0-foil 3.4s ease infinite;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+    .bale0-frame-celestial {
+      background: linear-gradient(135deg, #fb7185, #f97316, #fde047, #a855f7, #38bdf8);
+      background-size: 280% 280%;
+      animation: bale0-foil 3s ease infinite;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.55);
+    }
+    .bale0-frame-apex {
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #f472b6, #facc15, #34d399, #38bdf8);
+      background-size: 300% 300%;
+      animation: bale0-foil 2.5s linear infinite;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.65);
+    }
   `;
   document.head.appendChild(style);
 }
@@ -293,8 +469,11 @@ export function initBale0EasterEgg({
   let currentLevel = 1;
   let activeArcherName = '';
   let activeBestLevel = getBestLevel();
-  let hasUnlockedReward = Boolean(getClaimedSecretAvatar() || activeBestLevel > 0);
-  let selectedConceptId = SECRET_AVATAR_IDS[0];
+  let activeClaimedTiers = getClaimedTiers();
+  let activeHasTried = Boolean(getClaimedSecretAvatar() || activeBestLevel > 0 || Object.keys(activeClaimedTiers).length > 0);
+  let hasUnlockedReward = activeHasTried;
+  const selectedTierChoices = {};
+  let claimFeedbackMsg = '';
   let rafId = null;
 
   function resolvePlayerName() {
@@ -308,11 +487,20 @@ export function initBale0EasterEgg({
     if (typeof saveProgress !== 'function') return;
     const name = String(explicitName || resolvePlayerName() || '').trim();
     if (!name) return;
+    const best = Math.max(activeBestLevel, getBestLevel());
+    const fallbackClaimed = getClaimedSecretAvatar()
+      || activeClaimedTiers.lv15
+      || activeClaimedTiers.lv10
+      || activeClaimedTiers.lv5
+      || activeClaimedTiers.first_try
+      || null;
     saveProgress({
       name,
       currentLevel: Math.max(1, Math.floor(Number(levelForCloud) || currentLevel)),
-      bestLevel: Math.max(activeBestLevel, getBestLevel()),
-      claimedAvatar: getClaimedSecretAvatar()
+      bestLevel: best,
+      hasTried: Boolean(activeHasTried || best > 0 || Object.keys(activeClaimedTiers).length > 0),
+      claimedAvatar: fallbackClaimed,
+      claimedTiers: activeClaimedTiers
     }).catch(() => {
       // Non-fatal background sync failure; localStorage already holds progress.
     });
@@ -347,45 +535,64 @@ export function initBale0EasterEgg({
       if (!remote) {
         if (resetOnSwitch) {
           activeBestLevel = 0;
-          hasUnlockedReward = Boolean(getClaimedSecretAvatar());
-          saveLocalBale0Progress({ level: 1, streak: 0, arrows: 0, bestLevel: 0, unlockedReward: hasUnlockedReward });
+          activeHasTried = false;
+          activeClaimedTiers = {};
+          hasUnlockedReward = false;
+          saveClaimedTiers({});
+          saveLocalBale0Progress({ level: 1, streak: 0, arrows: 0, bestLevel: 0, hasTried: false, unlockedReward: false });
           if (currentView === 'game') {
             if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
             renderGameView(1, { initialStreak: 0, initialArrows: 0, syncBanner: `Ready as ${clean} — starting at Lv 1 (18m)` });
+          } else if (currentView === 'claim') {
+            renderClaimView(currentLevel);
           }
         }
         return null;
       }
 
       const baseLocal = resetOnSwitch
-        ? { level: 1, streak: 0, arrows: 0, bestLevel: 0, claimedAvatar: getClaimedSecretAvatar(), unlockedReward: false }
+        ? { level: 1, streak: 0, arrows: 0, bestLevel: 0, hasTried: false, claimedAvatar: null, claimedTiers: {}, unlockedReward: false }
         : loadLocalBale0Progress();
       const merged = mergeBale0Progress(baseLocal, remote);
       activeBestLevel = merged.bestLevel;
+      activeHasTried = merged.hasTried;
+      activeClaimedTiers = merged.claimedTiers || {};
       if (merged.bestLevel > getBestLevel()) {
         recordClearedLevel(merged.bestLevel);
       }
       if (merged.claimedAvatar && !getClaimedSecretAvatar()) {
         claimSecretAvatar(merged.claimedAvatar);
       }
+      saveClaimedTiers(activeClaimedTiers);
       hasUnlockedReward = merged.unlockedReward;
       saveLocalBale0Progress({
         level: merged.level,
         streak: merged.streak,
         arrows: merged.arrows,
         bestLevel: merged.bestLevel,
+        hasTried: merged.hasTried,
         unlockedReward: merged.unlockedReward
       });
-      if (currentView === 'game' && (resetOnSwitch || merged.jumpedFromCloud || merged.bestLevel > baseLocal.bestLevel)) {
+      const rewardsChanged = merged.hasTried !== baseLocal.hasTried
+        || Object.keys(activeClaimedTiers).length !== Object.keys(baseLocal.claimedTiers || {}).length;
+      if (currentView === 'game' && (resetOnSwitch || merged.jumpedFromCloud || merged.bestLevel > baseLocal.bestLevel || rewardsChanged)) {
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         const cfg = getLevelConfig(merged.level);
+        const unclaimedCount = countUnclaimedRewardTiers({
+          hasTried: activeHasTried,
+          bestLevel: activeBestLevel,
+          claimedTiers: activeClaimedTiers
+        });
+        const rewardNote = unclaimedCount > 0 ? ` · 🎁 ${unclaimedCount} unclaimed reward${unclaimedCount > 1 ? 's' : ''}!` : '';
         renderGameView(merged.level, {
           initialStreak: merged.streak,
           initialArrows: merged.arrows,
           syncBanner: merged.bestLevel > 0
-            ? `✓ Synced ${clean}: Cleared up to Lv ${merged.bestLevel} — ready for Lv ${cfg.level} (${cfg.distanceMeters}m)`
-            : `✓ Synced ${clean}`
+            ? `✓ Synced ${clean}: Cleared up to Lv ${merged.bestLevel} — ready for Lv ${cfg.level} (${cfg.distanceMeters}m)${rewardNote}`
+            : `✓ Synced ${clean}${rewardNote}`
         });
+      } else if (currentView === 'claim') {
+        renderClaimView(currentLevel);
       }
       return merged;
     } catch {
@@ -396,6 +603,7 @@ export function initBale0EasterEgg({
   function openModal() {
     if (overlay) closeModal();
     currentView = 'game';
+    claimFeedbackMsg = '';
 
     activeArcherName = resolvePlayerName();
     if (activeArcherName) saveBale0ArcherName(activeArcherName);
@@ -403,6 +611,8 @@ export function initBale0EasterEgg({
     const localProg = loadLocalBale0Progress();
     currentLevel = localProg.level;
     activeBestLevel = localProg.bestLevel;
+    activeHasTried = localProg.hasTried;
+    activeClaimedTiers = localProg.claimedTiers || getClaimedTiers();
     hasUnlockedReward = localProg.unlockedReward;
 
     overlay = document.createElement('div');
@@ -457,7 +667,11 @@ export function initBale0EasterEgg({
             <h2 class="text-base font-black text-slate-900">Pull-Back Archery Challenge</h2>
             <p class="text-xs text-slate-500">Drag back from the bow and release! Hit <strong>${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-Rings</strong> to clear each level.</p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+            <button type="button" id="bale0-rewards-btn"
+              class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer transition">
+              🎁 Rewards
+            </button>
             <button type="button" id="bale0-lb-toggle-btn"
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer transition">
               🏆 Top Scores
@@ -532,7 +746,7 @@ export function initBale0EasterEgg({
             <div class="flex items-center gap-2">
               <button type="button" id="bale0-claim-btn"
                 class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
-                🏆 ${getClaimedSecretAvatar() ? 'Secret Avatar' : 'Claim Secret Avatar'}
+                🎁 Rewards Vault
               </button>
               <button type="button" id="bale0-next-level-btn"
                 class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition">
@@ -572,13 +786,14 @@ export function initBale0EasterEgg({
           </div>
           <button type="button" id="bale0-claim-inline-btn"
             class="${hasUnlockedReward ? '' : 'hidden '}px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition ml-auto">
-            🏆 ${getClaimedSecretAvatar() ? 'Secret Avatar' : 'Claim Secret Avatar'}
+            🎁 Rewards Vault
           </button>
         </div>
       </div>
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
+    const rewardsBtn = overlay.querySelector('#bale0-rewards-btn');
     const lbToggleBtn = overlay.querySelector('#bale0-lb-toggle-btn');
     const clearedBanner = overlay.querySelector('#bale0-cleared-banner');
     const lbBackBtn = overlay.querySelector('#bale0-lb-back-btn');
@@ -612,6 +827,32 @@ export function initBale0EasterEgg({
     const claimBtn = overlay.querySelector('#bale0-claim-btn');
     const claimInlineBtn = overlay.querySelector('#bale0-claim-inline-btn');
     const nextLevelBtn = overlay.querySelector('#bale0-next-level-btn');
+
+    function syncRewardsUi() {
+      const unclaimed = countUnclaimedRewardTiers({
+        hasTried: activeHasTried,
+        bestLevel: Math.max(activeBestLevel, getBestLevel()),
+        claimedTiers: activeClaimedTiers
+      });
+      if (rewardsBtn) {
+        if (unclaimed > 0) {
+          rewardsBtn.textContent = `🎁 Rewards (${unclaimed})`;
+          rewardsBtn.className = 'text-xs font-extrabold px-2.5 py-1.5 rounded-lg border border-amber-500 bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm ring-1 ring-amber-300 cursor-pointer transition';
+        } else {
+          rewardsBtn.textContent = '🎁 Rewards';
+          rewardsBtn.className = 'text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer transition';
+        }
+      }
+      const btnText = unclaimed > 0 ? `🎁 Claim Rewards (${unclaimed})` : '🎁 Rewards Vault';
+      if (claimBtn) claimBtn.textContent = btnText;
+      if (claimInlineBtn) {
+        claimInlineBtn.textContent = btnText;
+        if (activeHasTried || hasUnlockedReward || unclaimed > 0) {
+          claimInlineBtn.classList.remove('hidden');
+        }
+      }
+    }
+    syncRewardsUi();
 
     let browsingLeaderboard = false;
 
@@ -898,6 +1139,7 @@ export function initBale0EasterEgg({
         streak,
         arrows,
         bestLevel: getBestLevel(),
+        hasTried: activeHasTried,
         unlockedReward: hasUnlockedReward
       });
     }
@@ -925,7 +1167,7 @@ export function initBale0EasterEgg({
       passedPanel.classList.add('hidden');
       footerRow.classList.remove('hidden');
       lbFeedback.classList.add('hidden');
-      if (hasUnlockedReward) claimInlineBtn.classList.remove('hidden');
+      syncRewardsUi();
       if (tenHits > 0) {
         msgEl.innerHTML = `<span class="text-amber-600 font-bold">↻ Resumed Level ${levelCfg.level} (${levelCfg.distanceMeters}m) — Streak ${tenHits}/${BALE0_REQUIRED_TEN_HITS}!</span>`;
       } else {
@@ -1001,6 +1243,14 @@ export function initBale0EasterEgg({
       }
       arrowsShot++;
       updateHud();
+      if (!activeHasTried) {
+        activeHasTried = true;
+        hasUnlockedReward = true;
+        persistLocalState(currentLevel, tenHits, arrowsShot);
+        syncCloudMilestone(currentLevel);
+        syncRewardsUi();
+        msgEl.innerHTML = `<span class="text-amber-600 font-bold">🎁 First Try Reward Unlocked! Click 🎁 Rewards above to claim 1 of 3 Initiate avatars!</span>`;
+      }
       flyingArrow = {
         x: BOW_X,
         y: BOW_Y,
@@ -1096,6 +1346,7 @@ export function initBale0EasterEgg({
               spawnGoldBurst(targetX, hitY);
               if (shot.cleared) {
                 levelCleared = true;
+                activeHasTried = true;
                 hasUnlockedReward = true;
                 const newBest = recordClearedLevel(currentLevel);
                 activeBestLevel = Math.max(activeBestLevel, newBest);
@@ -1108,8 +1359,12 @@ export function initBale0EasterEgg({
                 persistLocalState(nextCfg.level, 0, 0);
                 syncCloudMilestone(nextCfg.level);
                 renderLevelStrip();
+                syncRewardsUi();
+                const unlockedTier = BALE0_REWARD_TIERS.find((t) => t.minLevel === currentLevel && !activeClaimedTiers[t.id]);
                 passedTitle.textContent = `🎉 Level ${currentLevel} (${levelCfg.distanceMeters}m) Cleared!`;
-                passedSub.textContent = `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows`;
+                passedSub.textContent = unlockedTier
+                  ? `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows · 🎁 ${unlockedTier.rarity} (${unlockedTier.label}) Reward Unlocked!`
+                  : `${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-rings in ${arrowsShot} arrows`;
                 nextLevelBtn.textContent = `Level ${nextCfg.level} (${nextCfg.distanceMeters}m) →`;
                 browsingLeaderboard = false;
                 lbToggleBtn.textContent = '🏆 Top Scores';
@@ -1309,8 +1564,10 @@ export function initBale0EasterEgg({
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+      claimFeedbackMsg = '';
       renderClaimView(levelCleared ? currentLevel + 1 : currentLevel);
     };
+    if (rewardsBtn) rewardsBtn.addEventListener('click', openClaimView);
     claimBtn.addEventListener('click', openClaimView);
     claimInlineBtn.addEventListener('click', openClaimView);
 
@@ -1319,130 +1576,216 @@ export function initBale0EasterEgg({
   }
 
   // =========================================================================
-  // VIEW 2: 1-OF-3 SECRET AVATAR CLAIM SCREEN
+  // VIEW 2: 4-TIER MILESTONE REWARDS VAULT (1-of-3 per tier, capped at Lv 15)
   // =========================================================================
   function renderClaimView(continueLevel = currentLevel + 1) {
     currentView = 'claim';
     if (!overlay) return;
 
-    const alreadyClaimedId = getClaimedSecretAvatar();
-    if (alreadyClaimedId) {
-      selectedConceptId = alreadyClaimedId;
-    }
-
+    const bestLevel = Math.max(activeBestLevel, getBestLevel());
+    const claimedTiers = { ...getClaimedTiers(), ...activeClaimedTiers };
+    activeClaimedTiers = claimedTiers;
+    const unclaimedCount = countUnclaimedRewardTiers({
+      hasTried: activeHasTried,
+      bestLevel,
+      claimedTiers
+    });
     const nextCfg = getLevelConfig(continueLevel);
+    const legacyDragon = getClaimedSecretAvatar() === 'golden_dragon' ? SECRET_AVATARS.golden_dragon : null;
 
-    const cardsHtml = SECRET_AVATAR_IDS.map((id) => {
-      const av = SECRET_AVATARS[id];
-      const isClaimedCard = alreadyClaimedId === id;
-      const isLockedOut = Boolean(alreadyClaimedId && !isClaimedCard);
-      const isSelected = selectedConceptId === id;
+    const tiersHtml = BALE0_REWARD_TIERS.map((tier) => {
+      const unlocked = isRewardTierUnlocked(tier, { hasTried: activeHasTried, bestLevel });
+      const claimedId = claimedTiers[tier.id] || null;
+      if (!selectedTierChoices[tier.id] || !tier.options.includes(selectedTierChoices[tier.id])) {
+        selectedTierChoices[tier.id] = claimedId || tier.options[0];
+      }
+      const chosenId = claimedId || selectedTierChoices[tier.id];
+      const chosenAv = SECRET_AVATARS[chosenId];
+
+      let statusHtml = '';
+      if (claimedId) {
+        statusHtml = `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Claimed</span>`;
+      } else if (unlocked) {
+        statusHtml = `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">🎁 Unlocked · Pick 1 of 3</span>`;
+      } else {
+        const reqText = tier.minLevel === 0 ? 'Take 1 shot to unlock' : `Clear Level ${tier.minLevel} to unlock`;
+        statusHtml = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">🔒 ${reqText}</span>`;
+      }
+
+      const cardsHtml = tier.options.map((id) => {
+        const av = SECRET_AVATARS[id];
+        if (!av) return '';
+        const isClaimedCard = claimedId === id;
+        const isLockedOut = !unlocked || Boolean(claimedId && !isClaimedCard);
+        const isSelected = unlocked && !claimedId && chosenId === id;
+
+        return `
+          <button type="button" data-tier-id="${tier.id}" data-secret-id="${id}" ${isLockedOut ? 'disabled' : ''}
+            class="bale0-avatar-choice text-center p-3 rounded-2xl border-2 transition space-y-2 ${
+              !unlocked
+                ? 'border-slate-200 bg-slate-50/80 opacity-55 cursor-not-allowed'
+                : (isClaimedCard
+                    ? 'border-emerald-500 bg-emerald-50/60 shadow-sm cursor-default'
+                    : (isLockedOut
+                        ? 'border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed'
+                        : (isSelected
+                            ? 'border-amber-500 bg-amber-50/80 shadow-sm ring-1 ring-amber-400 cursor-pointer'
+                            : 'border-slate-200 bg-white hover:border-amber-300 cursor-pointer')))
+            }">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl p-[3px] ${tier.frameClass}">
+              <div class="w-full h-full rounded-[13px] ${av.bgClass} p-1 flex items-center justify-center overflow-hidden">
+                ${av.svg}
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900 leading-tight">${av.emoji} ${av.shortLabel}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                ${isClaimedCard ? '✓ Claimed' : (!unlocked ? '🔒 Locked' : (isLockedOut ? '🔒 Locked' : av.traits.split(' • ')[0]))}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      let tierActionHtml = '';
+      if (claimedId && chosenAv) {
+        tierActionHtml = `
+          <button type="button" data-equip-avatar="${claimedId}"
+            class="bale0-equip-btn px-3.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold cursor-pointer transition">
+            Equip ${chosenAv.emoji} ${chosenAv.shortLabel}
+          </button>
+        `;
+      } else if (unlocked && chosenAv) {
+        tierActionHtml = `
+          <button type="button" data-claim-tier="${tier.id}"
+            class="bale0-claim-tier-btn px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
+            Claim &amp; Equip ${chosenAv.emoji} ${chosenAv.shortLabel} (1 of 3)
+          </button>
+        `;
+      }
 
       return `
-        <button type="button" data-secret-id="${id}" ${isLockedOut ? 'disabled' : ''}
-          class="bale0-avatar-choice text-center p-3.5 rounded-2xl border-2 transition space-y-2 ${
-            isLockedOut
-              ? 'border-slate-200 bg-slate-50 opacity-45 cursor-not-allowed'
-              : (isSelected
-                  ? 'border-amber-500 bg-amber-50/70 shadow-sm cursor-pointer'
-                  : 'border-slate-200 bg-white hover:border-amber-300 cursor-pointer')
-          }">
-          <div class="w-20 h-20 mx-auto rounded-2xl border-2 ${av.borderClass} ${av.bgClass} p-1">
-            ${av.svg}
+        <div class="rounded-2xl border ${unlocked && !claimedId ? 'border-amber-300 bg-amber-50/25' : 'border-slate-200 bg-slate-50/50'} p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tier.pillClass}">${tier.rarity}</span>
+              <span class="text-sm font-black text-slate-900">${tier.label}</span>
+            </div>
+            ${statusHtml}
           </div>
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">${av.emoji} ${av.shortLabel}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${isClaimedCard ? '✓ Claimed' : (isLockedOut ? '🔒 Locked' : av.traits.split(' • ')[0])}</div>
+          <div class="grid grid-cols-3 gap-2">
+            ${cardsHtml}
           </div>
-        </button>
+          ${tierActionHtml ? `<div class="flex justify-end">${tierActionHtml}</div>` : ''}
+        </div>
       `;
     }).join('');
 
-    const actionLabel = alreadyClaimedId
-      ? `Equip ${SECRET_AVATARS[alreadyClaimedId].emoji} ${SECRET_AVATARS[alreadyClaimedId].shortLabel}`
-      : `Claim ${SECRET_AVATARS[selectedConceptId].emoji} ${SECRET_AVATARS[selectedConceptId].shortLabel} (1 of 3)`;
+    const legacyBannerHtml = legacyDragon ? `
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/70 px-3 py-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl p-[2px] bale0-frame-mythic shrink-0">
+            <div class="w-full h-full rounded-[10px] ${legacyDragon.bgClass} p-0.5 flex items-center justify-center overflow-hidden">${legacyDragon.svg}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-amber-900">${legacyDragon.emoji} ${legacyDragon.shortLabel} · Legacy Founder Badge</div>
+            <div class="text-[11px] text-amber-700">Preserved in your collection forever.</div>
+          </div>
+        </div>
+        <button type="button" data-equip-avatar="golden_dragon"
+          class="bale0-equip-btn px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+          Equip
+        </button>
+      </div>
+    ` : '';
 
     overlay.innerHTML = `
-      <div class="bale0-pop relative w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
-        <button type="button" id="bale0-close" aria-label="Close"
-          class="absolute top-3 right-3 w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer">
-          ✕
-        </button>
-
-        <div class="text-center space-y-1">
-          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-            ✨ Bale 0 Champion
+      <div class="bale0-pop relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">🎁 Bale 0 · Milestone Rewards Vault</span>
+              ${unclaimedCount > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">${unclaimedCount} Unclaimed</span>` : ''}
+              ${bestLevel > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Best: Lv ${bestLevel}</span>` : ''}
+            </div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">Unlock Rarer Badges as You Climb</h2>
+            <p class="text-xs text-slate-500">Pick <strong>1 of 3</strong> secret avatars at each milestone (First Try, Lv 5, Lv 10, Lv 15). Claimed badges stay in your RSVP avatar picker.</p>
           </div>
-          <h2 class="text-lg font-black text-slate-900">
-            ${alreadyClaimedId ? 'Your Secret Legend Badge' : 'Claim 1 of 3 Secret Avatars'}
-          </h2>
-          <p class="text-xs text-slate-500">
-            ${alreadyClaimedId
-              ? 'You already claimed your 1-of-3 secret avatar. Equip it below or keep pushing to farther distances!'
-              : 'Choose carefully — each archer can only claim <strong>one</strong> of the 3 secret legends!'}
-          </p>
+          <button type="button" id="bale0-close" aria-label="Close"
+            class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">
+            ✕
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          ${cardsHtml}
+        ${claimFeedbackMsg ? `<div id="bale0-claim-feedback" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center">${escapeHtml(claimFeedbackMsg)}</div>` : ''}
+
+        ${legacyBannerHtml}
+
+        <div class="space-y-3">
+          ${tiersHtml}
         </div>
 
-        <div id="bale0-claim-feedback" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center"></div>
-
-        <div class="flex items-center justify-end gap-2 pt-1 flex-wrap">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
           <button type="button" id="bale0-keep-playing"
             class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 cursor-pointer">
-            🎯 Play Level ${nextCfg.level} (${nextCfg.distanceMeters}m)
+            🎯 Back to Level ${nextCfg.level} (${nextCfg.distanceMeters}m)
           </button>
-          <button type="button" id="bale0-confirm-claim"
-            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
-            ${actionLabel}
+          <button type="button" id="bale0-vault-done"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer transition">
+            Done
           </button>
         </div>
       </div>
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
+    overlay.querySelector('#bale0-vault-done').addEventListener('click', closeModal);
     overlay.querySelector('#bale0-keep-playing').addEventListener('click', () => renderGameView(continueLevel));
 
-    const confirmBtn = overlay.querySelector('#bale0-confirm-claim');
-    const feedbackEl = overlay.querySelector('#bale0-claim-feedback');
-
-    if (!alreadyClaimedId) {
-      overlay.querySelectorAll('.bale0-avatar-choice').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedConceptId = btn.dataset.secretId;
+    overlay.querySelectorAll('.bale0-avatar-choice:not([disabled])').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tId = btn.dataset.tierId;
+        const avId = btn.dataset.secretId;
+        if (tId && avId && !activeClaimedTiers[tId]) {
+          selectedTierChoices[tId] = avId;
           renderClaimView(continueLevel);
-        });
+        }
       });
-    }
+    });
 
-    confirmBtn.addEventListener('click', () => {
-      const chosenId = alreadyClaimedId || selectedConceptId;
-      const res = alreadyClaimedId
-        ? { claimed: false, avatarId: alreadyClaimedId, alreadyClaimed: true }
-        : claimSecretAvatar(chosenId);
+    overlay.querySelectorAll('.bale0-claim-tier-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tId = btn.dataset.claimTier;
+        const chosenId = selectedTierChoices[tId];
+        if (!tId || !chosenId) return;
+        const res = claimTierAvatar(tId, chosenId);
+        const finalId = res.avatarId || chosenId;
+        activeClaimedTiers = getClaimedTiers();
+        if (typeof onClaimAvatar === 'function' && finalId) {
+          onClaimAvatar(finalId);
+        }
+        syncCloudMilestone(continueLevel);
+        const av = SECRET_AVATARS[finalId];
+        claimFeedbackMsg = av
+          ? `✅ Claimed & equipped ${av.emoji} ${av.shortLabel}! Submit or update your RSVP to save it to the league roster.`
+          : '✅ Reward claimed & equipped!';
+        renderClaimView(continueLevel);
+      });
+    });
 
-      const finalId = res.avatarId || chosenId;
-      if (typeof onClaimAvatar === 'function' && finalId) {
-        onClaimAvatar(finalId);
-      }
-      syncCloudMilestone(continueLevel);
-
-      const av = SECRET_AVATARS[finalId];
-      feedbackEl.textContent = `${av.emoji} ${av.shortLabel} equipped! Submit or update your RSVP to save it to the league roster.`;
-      feedbackEl.classList.remove('hidden');
-      confirmBtn.textContent = 'Done';
-      confirmBtn.onclick = closeModal;
-
-      if (res.claimed) {
-        overlay.querySelectorAll('.bale0-avatar-choice').forEach((btn) => {
-          if (btn.dataset.secretId !== finalId) {
-            btn.disabled = true;
-            btn.className = 'bale0-avatar-choice text-center p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-45 cursor-not-allowed space-y-2';
-          }
-        });
-      }
+    overlay.querySelectorAll('.bale0-equip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const avId = btn.dataset.equipAvatar;
+        if (!avId) return;
+        if (typeof onClaimAvatar === 'function') {
+          onClaimAvatar(avId);
+        }
+        const av = SECRET_AVATARS[avId];
+        claimFeedbackMsg = av
+          ? `✅ Equipped ${av.emoji} ${av.shortLabel}! Submit or update your RSVP to save it to the league roster.`
+          : '✅ Avatar equipped!';
+        renderClaimView(continueLevel);
+      });
     });
   }
 

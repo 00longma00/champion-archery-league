@@ -129,8 +129,8 @@ test('Christmas theme pack is active and preserves all 18 original classic pets 
 
 test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, and are not auto-assigned', () => {
   assert.equal(HOLIDAY_AVATAR_IDS.length, 9);
-  assert.equal(SECRET_AVATAR_IDS.length, 3);
-  assert.equal(ALL_PRESET_AVATAR_IDS.length, 30);
+  assert.equal(SECRET_AVATAR_IDS.length, 13);
+  assert.equal(ALL_PRESET_AVATAR_IDS.length, 40);
 
   const christmasPack = getActiveThemePack('christmas');
   assert.ok(christmasPack.extraTab, 'christmas pack exposes a separate holiday tab');

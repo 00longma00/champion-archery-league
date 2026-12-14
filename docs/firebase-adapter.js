@@ -19,7 +19,7 @@ import { deriveHubKey, generateSaltHex, sha256Hex, HUB_KEY_VERSION } from "./hub
 import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
-import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261212";
+import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261214";
 import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209c";
 import { validateMessageInput, sortMessages, isValidReactionKey, normalizeReactions } from "./message-board.js?v=20261210b";
 import {
@@ -2194,17 +2194,25 @@ export async function getBale0Progress(name) {
   const snap = await getDoc(doc(db, "bale0_progress", docId));
   if (!snap.exists()) return null;
   const data = snap.data() || {};
+  const bestLevel = Math.max(0, Math.floor(Number(data.bestLevel) || 0));
+  const rawTiers = data.claimedTiers && typeof data.claimedTiers === "object" ? data.claimedTiers : {};
+  const claimedTiers = {};
+  for (const key of ["first_try", "lv5", "lv10", "lv15"]) {
+    if (rawTiers[key]) claimedTiers[key] = String(rawTiers[key]);
+  }
   return {
     id: data.id || docId,
     name: String(data.name || archerDirectory.display(rawName)),
     currentLevel: Math.max(1, Math.floor(Number(data.currentLevel) || 1)),
-    bestLevel: Math.max(0, Math.floor(Number(data.bestLevel) || 0)),
+    bestLevel,
+    hasTried: Boolean(data.hasTried || bestLevel > 0 || data.claimedAvatar || Object.keys(claimedTiers).length > 0),
     claimedAvatar: data.claimedAvatar ? String(data.claimedAvatar) : null,
+    claimedTiers,
     updated_at: String(data.updated_at || "")
   };
 }
 
-export async function saveBale0Progress({ name, currentLevel, bestLevel, claimedAvatar } = {}) {
+export async function saveBale0Progress({ name, currentLevel, bestLevel, hasTried, claimedAvatar, claimedTiers } = {}) {
   const rawName = String(name || "").trim();
   if (!rawName) return null;
   const displayName = archerDirectory.display(rawName).slice(0, 60);
@@ -2221,17 +2229,28 @@ export async function saveBale0Progress({ name, currentLevel, bestLevel, claimed
     Math.max(1, Math.floor(Number(existing.currentLevel) || 1)),
     Math.max(1, Math.floor(Number(currentLevel) || 1))
   );
-  // Preserve existing 1-of-3 secret avatar claim once set.
+  const existingTiers = existing.claimedTiers && typeof existing.claimedTiers === "object" ? existing.claimedTiers : {};
+  const incomingTiers = claimedTiers && typeof claimedTiers === "object" ? claimedTiers : {};
+  const mergedTiers = {};
+  for (const key of ["first_try", "lv5", "lv10", "lv15"]) {
+    const val = existingTiers[key] || incomingTiers[key];
+    if (val) mergedTiers[key] = String(val);
+  }
   const nextClaimed = existing.claimedAvatar
     ? String(existing.claimedAvatar)
     : (claimedAvatar ? String(claimedAvatar) : null);
+  const nextHasTried = Boolean(
+    existing.hasTried || hasTried || nextBest > 0 || nextClaimed || Object.keys(mergedTiers).length > 0
+  );
 
   const record = {
     id: docId,
     name: displayName,
     currentLevel: nextCurrent,
     bestLevel: nextBest,
+    hasTried: nextHasTried,
     claimedAvatar: nextClaimed,
+    claimedTiers: mergedTiers,
     updated_at: new Date().toISOString()
   };
   await setDoc(ref, record, { merge: true });

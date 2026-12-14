@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import {
   BALE0_CLAIMED_STORAGE_KEY,
   BALE0_REQUIRED_TEN_HITS,
+  BALE0_REWARD_TIERS,
+  isRewardTierUnlocked,
+  getUnlockedRewardTiers,
+  countUnclaimedRewardTiers,
+  getClaimedTiers,
+  claimTierAvatar,
+  getAllClaimedSecretAvatars,
   applyShotToStreak,
   isBetterBale0Score,
   sortBale0Leaderboard,
@@ -125,30 +132,91 @@ test('hybrid progress saves shot-by-shot locally and merges higher cloud milesto
   assert.equal(initial.arrows, 0);
 
   // Save mid-level progress locally
-  saveLocalBale0Progress({ level: 2, streak: 6, arrows: 8, bestLevel: 1, unlockedReward: true }, storage);
+  saveLocalBale0Progress({ level: 2, streak: 6, arrows: 8, bestLevel: 1, hasTried: true, unlockedReward: true }, storage);
   const resumed = loadLocalBale0Progress(storage);
   assert.equal(resumed.level, 2);
   assert.equal(resumed.streak, 6);
   assert.equal(resumed.arrows, 8);
   assert.equal(resumed.bestLevel, 1);
+  assert.equal(resumed.hasTried, true);
   assert.equal(resumed.unlockedReward, true);
 
   // Remote cloud progress at same or lower level keeps local mid-level streak intact
-  const keepLocal = mergeBale0Progress(resumed, { currentLevel: 2, bestLevel: 1, claimedAvatar: 'night_owl' });
+  const keepLocal = mergeBale0Progress(resumed, {
+    currentLevel: 2,
+    bestLevel: 1,
+    hasTried: true,
+    claimedAvatar: 'night_owl',
+    claimedTiers: { first_try: 'night_owl' }
+  });
   assert.equal(keepLocal.level, 2);
   assert.equal(keepLocal.streak, 6);
   assert.equal(keepLocal.arrows, 8);
   assert.equal(keepLocal.claimedAvatar, 'night_owl');
+  assert.deepEqual(keepLocal.claimedTiers, { first_try: 'night_owl' });
   assert.equal(keepLocal.jumpedFromCloud, false);
 
-  // Remote cloud progress at a higher level advances to that level and carries claimed avatar
-  const jumpCloud = mergeBale0Progress(resumed, { currentLevel: 4, bestLevel: 3, claimedAvatar: 'golden_dragon' });
-  assert.equal(jumpCloud.level, 4);
+  // Remote cloud progress at a higher level advances to that level and carries claimed avatar & tiers
+  const jumpCloud = mergeBale0Progress(resumed, {
+    currentLevel: 6,
+    bestLevel: 5,
+    hasTried: true,
+    claimedAvatar: 'golden_dragon',
+    claimedTiers: { lv5: 'solar_lion' }
+  });
+  assert.equal(jumpCloud.level, 6);
   assert.equal(jumpCloud.streak, 0);
   assert.equal(jumpCloud.arrows, 0);
-  assert.equal(jumpCloud.bestLevel, 3);
+  assert.equal(jumpCloud.bestLevel, 5);
   assert.equal(jumpCloud.claimedAvatar, 'golden_dragon');
+  assert.deepEqual(jumpCloud.claimedTiers, { lv5: 'solar_lion' });
   assert.equal(jumpCloud.jumpedFromCloud, true);
+});
+
+test('4-tier milestone reward ladder unlocks progressively (First Try, Lv 5, Lv 10, Lv 15) with 1-of-3 per tier', () => {
+  assert.deepEqual(BALE0_REWARD_TIERS.map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15']);
+  assert.equal(getUnlockedRewardTiers({ hasTried: false, bestLevel: 0 }).length, 0);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 0 }).map((t) => t.id), ['first_try']);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 5 }).map((t) => t.id), ['first_try', 'lv5']);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 10 }).map((t) => t.id), ['first_try', 'lv5', 'lv10']);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 15 }).map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15']);
+  assert.equal(isRewardTierUnlocked(BALE0_REWARD_TIERS[1], { hasTried: true, bestLevel: 4 }), false);
+
+  const storage = createMemoryStorage();
+  // Reject claiming an avatar that doesn't belong to the tier
+  assert.deepEqual(claimTierAvatar('first_try', 'solar_lion', storage), {
+    claimed: false,
+    tierId: 'first_try',
+    avatarId: null,
+    alreadyClaimed: false
+  });
+
+  // Claim 1 of 3 for First Try, then block second pick in same tier
+  const c1 = claimTierAvatar('first_try', 'bandit_raccoon', storage);
+  assert.deepEqual(c1, { claimed: true, tierId: 'first_try', avatarId: 'bandit_raccoon', alreadyClaimed: false });
+  const c1Dup = claimTierAvatar('first_try', 'sherwood_fox', storage);
+  assert.deepEqual(c1Dup, { claimed: false, tierId: 'first_try', avatarId: 'bandit_raccoon', alreadyClaimed: true });
+
+  // Claim Lv 5 & Lv 10 independently
+  assert.equal(claimTierAvatar('lv5', 'gilded_griffin', storage).claimed, true);
+  assert.equal(claimTierAvatar('lv10', 'ember_phoenix', storage).claimed, true);
+
+  const claimed = getClaimedTiers(storage);
+  assert.deepEqual(claimed, {
+    first_try: 'bandit_raccoon',
+    lv5: 'gilded_griffin',
+    lv10: 'ember_phoenix'
+  });
+  assert.equal(countUnclaimedRewardTiers({ hasTried: true, bestLevel: 15, claimedTiers: claimed }), 1);
+
+  // Legacy golden_dragon is preserved alongside tiered claims, highest prestige first
+  claimSecretAvatar('golden_dragon', storage);
+  assert.deepEqual(getAllClaimedSecretAvatars(storage), [
+    'ember_phoenix',
+    'gilded_griffin',
+    'bandit_raccoon',
+    'golden_dragon'
+  ]);
 });
 
 test('selected archer name persists locally for auto-sync and auto-save', () => {
