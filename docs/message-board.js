@@ -441,11 +441,7 @@ export function initMessageBoard({
       ` : '';
 
       return `
-        <div class="rounded-xl p-3 border ${
-          isPinned
-            ? 'bg-amber-950/30 border-amber-500/40'
-            : 'bg-slate-950 border-slate-800'
-        }">
+        <div class="rounded-xl p-3 border bg-slate-950 border-slate-800">
           <div class="flex items-start gap-2.5">
             ${avatarHtml}
             <div class="flex-1 min-w-0">
