@@ -38,8 +38,8 @@
           </div>
         </a>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Target Reconstruction Guide</h1>
-          <p class="text-xs text-slate-500">Private Hub · Quick Visual Guide</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Target Reconstruction</h1>
+          <p class="text-xs text-slate-500">Private Hub · Quick Guide</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -66,23 +66,20 @@
         <div class="flex-1 bg-slate-200"></div>
       </div>
 
-      <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-base font-black text-slate-900">How It Works (3 Steps)</h2>
-        <span class="text-xs text-slate-500">Works for any skill level</span>
-      </div>
+      <h2 class="text-sm font-black text-slate-900 pt-1 uppercase tracking-wider">3 Steps</h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-0.5">
           <div class="text-xs font-extrabold text-amber-700">1. Copy Prompt</div>
-          <p class="text-xs text-slate-600">Tap <strong>+ Add Target</strong> on a session, copy the prompt, and send it with a target photo to ChatGPT, Gemini, or Claude.</p>
+          <p class="text-xs text-slate-600">Tap <strong>+ Add Target</strong>, send prompt + photo to AI.</p>
         </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
-          <div class="text-xs font-extrabold text-amber-700">2. Paste &amp; Save</div>
-          <p class="text-xs text-slate-600">Paste the JSON reply back in. Drag any black pin to nudge if needed, then save.</p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-0.5">
+          <div class="text-xs font-extrabold text-amber-700">2. Paste JSON</div>
+          <p class="text-xs text-slate-600">Paste reply, drag pins if needed, save.</p>
         </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
-          <div class="text-xs font-extrabold text-amber-700">3. See Patterns</div>
-          <p class="text-xs text-slate-600">Open <strong>Analytics</strong> to see your group center, scatter balance, and 14-day drift.</p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-0.5">
+          <div class="text-xs font-extrabold text-amber-700">3. Review</div>
+          <p class="text-xs text-slate-600">Check spread, scatter, and 14-day drift in <strong>Analytics</strong>.</p>
         </div>
       </div>
     </section>
@@ -90,7 +87,7 @@
     <!-- Interactive Examples -->
     <section class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <h3 class="text-base font-extrabold text-slate-900">Examples: What It Shows You</h3>
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Examples</h3>
         <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Target reconstruction examples">
           <button type="button" data-ex="bias" onclick="selectExample('bias')"
             class="ex-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">
@@ -107,17 +104,17 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center">
+      <div class="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-4 items-center">
         <!-- SVG Target -->
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col items-center space-y-1.5">
-          <div id="ex-svg-wrap" class="w-[210px] h-[210px]"></div>
+          <div id="ex-svg-wrap" class="w-[205px] h-[205px]"></div>
           <div class="text-xs text-slate-500 text-center">
-            <strong class="text-emerald-700">+</strong> Group center · Dashed = spread
+            <strong class="text-emerald-700">+</strong> Center · Dashed = spread
           </div>
         </div>
 
-        <!-- Simple Diagnostics -->
-        <div class="space-y-3 min-w-0">
+        <!-- Compact Diagnostics -->
+        <div class="space-y-2.5 min-w-0">
           <div id="ex-banner" class="rounded-xl border p-3 space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span id="ex-badge" class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border"></span>
@@ -128,7 +125,7 @@
 
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-900">Scatter Balance</span>
+              <span class="font-bold text-slate-900">Scatter</span>
               <span id="ex-ratio" class="font-mono font-bold text-slate-600">—</span>
             </div>
             <div class="space-y-1.5">
@@ -153,8 +150,8 @@
             </div>
           </div>
 
-          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs text-slate-800">
-            <strong class="text-emerald-800">Try first: </strong>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2.5 text-xs text-slate-800">
+            <strong class="text-emerald-800">Check: </strong>
             <span id="ex-takeaway"></span>
           </div>
         </div>
@@ -165,18 +162,18 @@
     <section class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">
+          <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
             <i class="fa-regular fa-compass text-emerald-600 mr-1"></i>Diagnostic Wheel
           </h3>
-          <p class="text-xs text-slate-500">Tap where your group lands to see common causes.</p>
+          <p class="text-xs text-slate-500">Tap a zone for common causes.</p>
         </div>
         <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200">
-          <button id="hand-RH" type="button" onclick="setHand('RH')" class="px-2.5 py-1 rounded text-xs font-bold transition cursor-pointer">Right-Handed</button>
-          <button id="hand-LH" type="button" onclick="setHand('LH')" class="px-2.5 py-1 rounded text-xs font-bold transition cursor-pointer">Left-Handed</button>
+          <button id="hand-RH" type="button" onclick="setHand('RH')" class="px-2.5 py-1 rounded text-xs font-bold transition cursor-pointer">RH</button>
+          <button id="hand-LH" type="button" onclick="setHand('LH')" class="px-2.5 py-1 rounded text-xs font-bold transition cursor-pointer">LH</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center">
+      <div class="grid grid-cols-1 md:grid-cols-[210px_1fr] gap-4 items-center">
         <div id="wheel-svg-wrap" class="flex justify-center"></div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
@@ -193,7 +190,7 @@
       <a href="scoring.html?mode=private"
          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shadow-sm">
         <i class="fa-solid fa-crosshairs"></i>
-        <span>Try It in Private Hub</span>
+        <span>Open Private Hub</span>
       </a>
     </div>
 
@@ -204,12 +201,12 @@
       bias: {
         badge: 'Bias',
         badgeTone: 'warning',
-        title: 'Wide Spread, Right Center',
-        detail: 'Even with arrows across red and blue rings, the green + shows your group centers right (3:00).',
+        title: 'Right Center (3:00)',
+        detail: 'Group center (+) sits right of X.',
         ratio: 'Balanced',
         sx: '1.22r', sxPct: 54,
         sy: '1.28r', syPct: 56,
-        takeaway: 'Move your sight pin slightly right, or check for string plucking.',
+        takeaway: 'Sight windage right or string plucking.',
         arrows: [
           [1.6, -0.9], [2.4, 0.3], [3.1, -1.4], [4.3, 0.2], [2.9, 1.3],
           [3.8, -0.6], [4.9, 1.1], [2.1, -0.2], [3.5, 0.8], [1.9, 1.5],
@@ -220,14 +217,14 @@
         trail: null
       },
       vertical: {
-        badge: 'Form Clue',
+        badge: 'Form',
         badgeTone: 'info',
-        title: 'Vertical Stringing (High–Low)',
-        detail: 'Arrows stretch much taller up-and-down than side-to-side.',
+        title: 'Vertical Stringing',
+        detail: 'High–low scatter is nearly 2× left–right.',
         ratio: 'Vertical 1.9×',
         sx: '1.08r', sxPct: 44,
         sy: '2.09r', syPct: 86,
-        takeaway: 'Check anchor height, full draw length, and bow-arm fatigue.',
+        takeaway: 'Anchor height, draw length, or bow-arm fatigue.',
         arrows: [
           [-0.8, -4.1], [0.9, -3.2], [-0.4, -2.1], [1.2, -1.3], [-1.3, -0.5],
           [0.5, 0.4], [-0.7, 1.4], [1.1, 2.3], [-0.5, 3.3], [0.8, 4.0],
@@ -241,11 +238,11 @@
         badge: 'Gear Alert',
         badgeTone: 'error',
         title: 'Sudden 14-Day Shift',
-        detail: 'Prior shoots stayed near center, then today jumped 3 rings low-left.',
+        detail: 'Center jumped 3 rings from prior shoots.',
         ratio: 'Center Jump',
         sx: '1.35r', sxPct: 58,
         sy: '1.26r', syPct: 54,
-        takeaway: 'Check sight screws, arrow rest, nocking point, and fletches before changing form.',
+        takeaway: 'Sight lock, arrow rest, nocking point, fletches.',
         arrows: [
           [-1.7, 1.5], [-3.2, 1.1], [-2.5, 2.8], [-4.4, 2.1], [-2.1, 3.6],
           [-3.8, 3.2], [-1.4, 2.4], [-3.1, 0.5], [-4.1, 1.6], [-2.8, 2.3]
@@ -349,14 +346,14 @@
     }
 
     const ZONES_RH = [
-      { label: 'High', clock: '12:00', causes: ['Low anchor or head tilted down', 'Nocking point too low', 'Heeling the bow grip'] },
-      { label: 'High-Right', clock: '1:30', causes: ['Peeking before follow-through', 'Torqueing bow hand outward', 'High grip + weak arrow'] },
-      { label: 'Right', clock: '3:00', causes: ['Plucking the string', 'Weak spine or soft plunger', 'Sight pin shifted left'] },
-      { label: 'Low-Right', clock: '4:30', causes: ['Dropping bow arm + plucking', 'Collapsing back tension', 'Late-round fatigue'] },
-      { label: 'Low', clock: '6:00', causes: ['Dropping the bow arm', 'Short draw / creeping', 'Nocking point too high'] },
-      { label: 'Low-Left', clock: '7:30', causes: ['Bow arm collapsing left', 'Grabbing the bow on release', 'Over-aiming'] },
-      { label: 'Left', clock: '9:00', causes: ['Stiff spine or stiff plunger', 'Torqueing bow hand inward', 'Sight pin shifted right'] },
-      { label: 'High-Left', clock: '10:30', causes: ['High bow shoulder / leaning back', 'Stiff arrow + low anchor', 'Over-drawing'] }
+      { label: 'High', clock: '12:00', causes: ['Low anchor', 'Nocking point low', 'Heeling bow grip'] },
+      { label: 'High-Right', clock: '1:30', causes: ['Peeking early', 'Outward bow torque', 'High grip + weak arrow'] },
+      { label: 'Right', clock: '3:00', causes: ['Plucking string', 'Weak spine / soft plunger', 'Sight shifted left'] },
+      { label: 'Low-Right', clock: '4:30', causes: ['Dropping bow arm', 'Collapsing back tension', 'Fatigue'] },
+      { label: 'Low', clock: '6:00', causes: ['Dropping bow arm', 'Short draw / creeping', 'Nocking point high'] },
+      { label: 'Low-Left', clock: '7:30', causes: ['Bow arm collapsing left', 'Grabbing bow on release', 'Over-aiming'] },
+      { label: 'Left', clock: '9:00', causes: ['Stiff spine / stiff plunger', 'Inward bow torque', 'Sight shifted right'] },
+      { label: 'High-Left', clock: '10:30', causes: ['High bow shoulder', 'Stiff arrow + low anchor', 'Over-drawing'] }
     ];
 
     let currentHand = 'RH';
@@ -372,7 +369,7 @@
 
     function renderWheel() {
       const cx = 110, cy = 110, rOuter = 98, rInner = 28;
-      let svg = `<svg viewBox="0 0 220 220" class="w-[200px] h-[200px] select-none" role="img" aria-label="8-Zone Diagnostic Wheel">`;
+      let svg = `<svg viewBox="0 0 220 220" class="w-[195px] h-[195px] select-none" role="img" aria-label="8-Zone Diagnostic Wheel">`;
       for (let i = 0; i < 8; i++) {
         const a0 = ((i * 45 - 90 - 22.5) * Math.PI) / 180;
         const a1 = ((i * 45 - 90 + 22.5) * Math.PI) / 180;
