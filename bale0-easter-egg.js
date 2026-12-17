@@ -432,6 +432,72 @@ function ensureStyles() {
       pointer-events: none;
       user-select: none;
     }
+    #bale0-rotate-hint { display: none; }
+    .bale0-overlay-fs { padding: 0 !important; }
+    .bale0-fullscreen {
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+      overflow: hidden !important;
+      padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+    }
+    .bale0-fullscreen > * { margin-top: 0 !important; }
+    .bale0-fullscreen .bale0-fs-hide { display: none !important; }
+    .bale0-fullscreen #bale0-header-row { align-items: center; gap: 4px 8px; }
+    .bale0-fullscreen #bale0-header-actions { flex-shrink: 1 !important; max-width: 100%; }
+    .bale0-fullscreen #bale0-header-actions button { padding: 3px 8px; font-size: 11px; }
+    .bale0-fullscreen #bale0-header-actions #bale0-close { width: 26px; height: 26px; padding: 0; }
+    .bale0-fullscreen #bale0-hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 560px) {
+      .bale0-fullscreen #bale0-hud-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+    }
+    .bale0-fullscreen #bale0-hud-grid > div {
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+    .bale0-fullscreen #bale0-ten-pips > span { height: 5px; }
+    .bale0-fullscreen #bale0-canvas-wrap {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      container-type: size;
+    }
+    .bale0-fullscreen #bale0-canvas {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 600 / 310;
+      width: min(100cqw, calc(100cqh * 600 / 310));
+      height: min(100cqh, calc(100cqw * 310 / 600));
+    }
+    .bale0-fullscreen #bale0-passed-panel:not(.hidden) {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .bale0-fullscreen #bale0-footer-row { gap: 6px; }
+    .bale0-fullscreen #bale0-game-msg { font-size: 11px; min-height: 15px; }
+    @media (orientation: portrait) {
+      .bale0-fullscreen #bale0-rotate-hint { display: flex; }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -460,6 +526,8 @@ export function initBale0EasterEgg({
   let hasUnlockedReward = activeHasTried;
   const selectedTierChoices = {};
   let claimFeedbackMsg = '';
+  let isFullscreen = false;
+  let nativeFullscreenActive = false;
   let rafId = null;
 
   function resolvePlayerName() {
@@ -492,7 +560,99 @@ export function initBale0EasterEgg({
     });
   }
 
+  function syncFullscreenUi() {
+    if (!overlay) return;
+    overlay.classList.toggle('bale0-overlay-fs', isFullscreen);
+    const card = overlay.querySelector('#bale0-card');
+    if (card) card.classList.toggle('bale0-fullscreen', isFullscreen);
+    const fsBtn = overlay.querySelector('#bale0-fs-btn');
+    if (fsBtn) {
+      fsBtn.textContent = isFullscreen ? '⤢ Exit Full' : '⛶ Full Screen';
+      fsBtn.setAttribute('aria-pressed', String(isFullscreen));
+      fsBtn.className = isFullscreen
+        ? 'text-xs font-extrabold px-2.5 py-1.5 rounded-lg border border-sky-700 bg-sky-600 hover:bg-sky-700 text-white shadow-sm cursor-pointer transition'
+        : 'text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 cursor-pointer transition';
+    }
+  }
+
+  function enterFullscreen() {
+    isFullscreen = true;
+    syncFullscreenUi();
+    if (!overlay) return;
+    const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+    if (typeof reqFs === 'function') {
+      try {
+        const res = reqFs.call(overlay);
+        if (res && typeof res.then === 'function') {
+          res.then(() => {
+            nativeFullscreenActive = true;
+            try {
+              if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.lock === 'function') {
+                screen.orientation.lock('landscape').catch(() => {});
+              }
+            } catch {
+              // Orientation lock is optional and unsupported on desktop/iOS.
+            }
+          }).catch(() => {
+            // Native fullscreen blocked (e.g. iOS Safari); CSS full-viewport mode still applies cleanly.
+          });
+        } else {
+          nativeFullscreenActive = true;
+        }
+      } catch {
+        // Fallback to CSS full-viewport mode.
+      }
+    }
+  }
+
+  function exitFullscreen({ releaseNative = true } = {}) {
+    isFullscreen = false;
+    nativeFullscreenActive = false;
+    syncFullscreenUi();
+    try {
+      if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    } catch {
+      // Ignore orientation unlock errors.
+    }
+    if (releaseNative && typeof document !== 'undefined') {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && (!overlay || fsEl === overlay)) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFn === 'function') {
+          try {
+            const p = exitFn.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch {
+            // Ignore exitFullscreen errors.
+          }
+        }
+      }
+    }
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreen) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  }
+
+  function handleFullscreenChange() {
+    if (!overlay || !nativeFullscreenActive) return;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) {
+      exitFullscreen({ releaseNative: false });
+    }
+  }
+
+  document.addEventListener('fullscreenchange', handleFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
   function closeModal() {
+    exitFullscreen();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -506,6 +666,10 @@ export function initBale0EasterEgg({
   function handleKeyDown(e) {
     if (!overlay) return;
     if (e.key === 'Escape') {
+      if (isFullscreen) {
+        exitFullscreen();
+        return;
+      }
       closeModal();
     }
   }
@@ -643,17 +807,17 @@ export function initBale0EasterEgg({
     ].join('');
 
     overlay.innerHTML = `
-      <div class="bale0-pop relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-start justify-between gap-2">
+      <div id="bale0-card" class="bale0-pop relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3">
+        <div id="bale0-header-row" class="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">🎯 Bale 0 · Secret Range</span>
               <span id="bale0-best-badge" class="${bestLvl > 0 ? '' : 'hidden '}text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Best: Lv ${bestLvl}</span>
             </div>
-            <h2 class="text-base font-black text-slate-900">Pull-Back Archery Challenge</h2>
-            <p class="text-xs text-slate-500">Drag back from the bow and release! Hit <strong>${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-Rings</strong> to clear each level.</p>
+            <h2 class="bale0-fs-hide text-base font-black text-slate-900">Pull-Back Archery Challenge</h2>
+            <p class="bale0-fs-hide text-xs text-slate-500">Drag back from the bow and release! Hit <strong>${BALE0_REQUIRED_TEN_HITS} consecutive Gold 10-Rings</strong> to clear each level.</p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <div id="bale0-header-actions" class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
             <button type="button" id="bale0-rewards-btn"
               class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer transition">
               🎁 Rewards
@@ -666,6 +830,10 @@ export function initBale0EasterEgg({
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer">
               ↻ Reset Shot
             </button>
+            <button type="button" id="bale0-fs-btn" aria-pressed="false"
+              class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 cursor-pointer transition">
+              ⛶ Full Screen
+            </button>
             <button type="button" id="bale0-close" aria-label="Close"
               class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer">
               ✕
@@ -674,7 +842,7 @@ export function initBale0EasterEgg({
         </div>
 
         <!-- Archer Profile Selector (auto-syncs progress & auto-saves scores) -->
-        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 space-y-1.5">
+        <div id="bale0-archer-bar" class="bale0-fs-hide rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
             <label for="bale0-archer-select" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">Archer</label>
             <select id="bale0-archer-select"
@@ -694,9 +862,9 @@ export function initBale0EasterEgg({
         </div>
 
         <!-- Unlocked Level Selector Grid (no horizontal scrollbar) -->
-        <div id="bale0-level-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+        <div id="bale0-level-strip" class="bale0-fs-hide grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div id="bale0-hud-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-slate-500 font-semibold">Level</span>
             <span id="bale0-level-readout" class="font-mono font-extrabold text-amber-600">Lv 1 · 18m</span>
@@ -717,6 +885,10 @@ export function initBale0EasterEgg({
 
         <div id="bale0-ten-pips" class="grid grid-cols-10 gap-1" aria-label="Consecutive 10-ring streak">
           ${Array.from({ length: BALE0_REQUIRED_TEN_HITS }, () => `<span class="h-2 rounded-full bg-slate-200 border border-slate-300 transition-colors"></span>`).join('')}
+        </div>
+
+        <div id="bale0-rotate-hint" class="items-center justify-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200 px-3 py-1.5 text-[11px] font-bold text-sky-800">
+          ↻ Rotate your phone to landscape for the widest view!
         </div>
 
         <div id="bale0-canvas-wrap" class="rounded-2xl border border-slate-200 bg-slate-50 p-1.5 overflow-hidden">
@@ -779,6 +951,9 @@ export function initBale0EasterEgg({
     `;
 
     overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
+    const fsBtn = overlay.querySelector('#bale0-fs-btn');
+    if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+    syncFullscreenUi();
     const rewardsBtn = overlay.querySelector('#bale0-rewards-btn');
     const lbToggleBtn = overlay.querySelector('#bale0-lb-toggle-btn');
     const clearedBanner = overlay.querySelector('#bale0-cleared-banner');
@@ -1551,6 +1726,7 @@ export function initBale0EasterEgg({
     overlay.querySelector('#bale0-reset-btn').addEventListener('click', () => startLevel(currentLevel));
     nextLevelBtn.addEventListener('click', () => startLevel(currentLevel + 1));
     const openClaimView = () => {
+      if (isFullscreen) exitFullscreen();
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
