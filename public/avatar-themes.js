@@ -1205,29 +1205,38 @@ export const SECRET_AVATARS = {
     badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
     textClass: 'text-amber-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="42" fill="#f59e0b" fill-opacity="0.12"/>
-      <path d="M22 76 Q8 64 16 50 Q24 56 26 68 Z" fill="#ea580c"/>
-      <path d="M16 50 Q21 53 23 58 Q17 59 14 55 Z" fill="#fef3c7"/>
-      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#ea580c"/>
-      <ellipse cx="47" cy="76" rx="9" ry="10" fill="#fef3c7"/>
-      <polygon points="27,42 23,16 44,29" fill="#ea580c"/>
-      <polygon points="29,38 26,21 40,30" fill="#1e293b"/>
-      <polygon points="48,29 67,16 64,42" fill="#ea580c"/>
-      <polygon points="51,30 64,21 62,38" fill="#1e293b"/>
-      <circle cx="46" cy="47" r="20" fill="#f97316"/>
-      <path d="M27 50 Q36 58 46 58 Q56 58 65 50 Q58 65 46 66 Q34 65 27 50 Z" fill="#fef3c7"/>
-      <path d="M24 34 Q46 18 68 32 L61 21 Q44 12 28 24 Z" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
-      <path d="M58 24 Q70 10 76 14 Q68 22 61 27 Z" fill="#ef4444"/>
-      <path d="M34 45 L42 46" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="55" cy="45" r="3.5" fill="#0f172a"/>
-      <circle cx="56" cy="43.8" r="1.2" fill="#fff"/>
-      <polygon points="46,52 43,49 49,49" fill="#0f172a"/>
-      <path d="M42 55 Q46 58 50 55" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M72 16 C83 28, 83 72, 72 84" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
-      <polyline points="72,16 38,54 72,84" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-      <line x1="36" y1="54" x2="90" y2="54" stroke="#facc15" stroke-width="3"/>
-      <polygon points="95,54 86,49 88,54 86,59" fill="#16a34a"/>
-      <path d="M38 54 L32 50 M38 54 L32 58" stroke="#ef4444" stroke-width="2.2"/>
+      <defs>
+        <radialGradient id="b0-fox-bg" cx="50%" cy="48%" r="52%">
+          <stop offset="0%" stop-color="#14532d" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#052e16" stop-opacity="0.96"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-fox-bg)"/>
+      <path d="M26 78 C10 71 8 52 17 41 C23 45 27 54 30 68 Z" fill="#ea580c"/>
+      <path d="M17 41 C22 44 25 48 26 53 C20 54 15 51 13 47 Z" fill="#fef3c7"/>
+      <ellipse cx="46" cy="78" rx="16" ry="12" fill="#15803d"/>
+      <ellipse cx="46" cy="77" rx="8" ry="8" fill="#fef3c7"/>
+      <polygon points="27,42 21,16 42,30" fill="#ea580c"/>
+      <polygon points="21,16 29,22 25,27" fill="#1e293b"/>
+      <polygon points="29,38 26,24 39,31" fill="#fef3c7"/>
+      <polygon points="65,42 71,16 50,30" fill="#ea580c"/>
+      <polygon points="71,16 63,22 67,27" fill="#1e293b"/>
+      <polygon points="63,38 66,24 53,31" fill="#fef3c7"/>
+      <path d="M46 28 C58 28 66 36 69 47 L73 51 L63 55 C58 62 52 67 46 67 C40 67 34 62 29 55 L19 51 L23 47 C26 36 34 28 46 28 Z" fill="#f97316"/>
+      <path d="M22 50 L31 49 L41 56 L46 67 C40 67 34 62 29 55 L19 51 Z" fill="#fef3c7"/>
+      <path d="M70 50 L61 49 L51 56 L46 67 C52 67 58 62 63 55 L73 51 Z" fill="#fef3c7"/>
+      <ellipse cx="46" cy="60" rx="6" ry="5" fill="#fef3c7"/>
+      <path d="M23 36 C36 22 56 22 69 34 L61 21 C47 13 33 17 23 36 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.3"/>
+      <path d="M58 25 C69 12 77 12 80 16 C72 23 65 27 60 29 Z" fill="#ef4444"/>
+      <path d="M33 46 Q37 44 41 47" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="55" cy="46.5" rx="3.4" ry="2.8" fill="#0f172a"/>
+      <circle cx="56" cy="45.5" r="1.2" fill="#ffffff"/>
+      <polygon points="46,61 42.5,57 49.5,57" fill="#0f172a"/>
+      <path d="M42.5 63 Q46 65.5 49.5 63" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M74 18 C84 30, 84 70, 74 82" fill="none" stroke="#facc15" stroke-width="3.8" stroke-linecap="round"/>
+      <polyline points="74,18 56,70 74,82" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>
+      <line x1="54" y1="70" x2="91" y2="70" stroke="#facc15" stroke-width="2.6"/>
+      <polygon points="96,70 87,65.5 89,70 87,74.5" fill="#22c55e"/>
     </svg>`
   },
   golden_dragon: {
@@ -1276,24 +1285,35 @@ export const SECRET_AVATARS = {
     badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
     textClass: 'text-indigo-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="42" fill="#6366f1" fill-opacity="0.14"/>
-      <ellipse cx="46" cy="74" rx="19" ry="16" fill="#4338ca"/>
+      <defs>
+        <radialGradient id="b0-owl-bg" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#312e81" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-owl-bg)"/>
+      <circle cx="20" cy="24" r="1.2" fill="#fde047"/>
+      <path d="M25 60 C18 68 20 82 32 88 L38 72 Z" fill="#312e81"/>
+      <path d="M67 60 C74 68 72 82 60 88 L54 72 Z" fill="#312e81"/>
+      <ellipse cx="46" cy="74" rx="17" ry="15" fill="#4338ca"/>
       <ellipse cx="46" cy="76" rx="11" ry="11" fill="#e0e7ff"/>
-      <polygon points="28,36 24,18 40,28" fill="#312e81"/>
-      <polygon points="52,28 68,18 64,36" fill="#312e81"/>
-      <circle cx="46" cy="46" r="20" fill="#4f46e5"/>
-      <circle cx="38" cy="45" r="7" fill="#fef9c3"/>
+      <path d="M39 72 Q42 75 45 72 M47 72 Q50 75 53 72 M42 78 Q46 81 50 78" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M32 34 C22 28 19 20 21 15 C28 19 36 24 41 31 Z" fill="#312e81"/>
+      <path d="M60 34 C70 28 73 20 71 15 C64 19 56 24 51 31 Z" fill="#312e81"/>
+      <ellipse cx="46" cy="45" rx="20" ry="18" fill="#4f46e5"/>
+      <path d="M46 37 C39 30 28 34 28 45 C28 54 38 59 46 57 C54 59 64 54 64 45 C64 34 53 30 46 37 Z" fill="#e0e7ff"/>
+      <circle cx="38" cy="45" r="6.2" fill="#fef08a" stroke="#4338ca" stroke-width="1.1"/>
       <circle cx="38" cy="45" r="3.4" fill="#0f172a"/>
-      <circle cx="39" cy="43.8" r="1.2" fill="#fff"/>
-      <circle cx="54" cy="45" r="7" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
+      <circle cx="39.2" cy="43.8" r="1.2" fill="#ffffff"/>
+      <circle cx="54" cy="45" r="6.5" fill="#fef08a" stroke="#facc15" stroke-width="2.2"/>
       <circle cx="54" cy="45" r="3.4" fill="#0f172a"/>
-      <circle cx="55" cy="43.8" r="1.2" fill="#fff"/>
-      <polygon points="46,54 42.5,48.5 49.5,48.5" fill="#f59e0b"/>
-      <path d="M72 16 C83 28, 83 72, 72 84" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-      <polyline points="72,16 38,54 72,84" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
-      <line x1="36" y1="54" x2="90" y2="54" stroke="#e0f2fe" stroke-width="3"/>
-      <polygon points="95,54 86,49 88,54 86,59" fill="#facc15"/>
-      <path d="M38 54 L32 50 M38 54 L32 58" stroke="#818cf8" stroke-width="2.2"/>
+      <circle cx="55.2" cy="43.8" r="1.2" fill="#ffffff"/>
+      <path d="M60.5 47 Q64 56 61 65" fill="none" stroke="#facc15" stroke-width="1.1" stroke-dasharray="2 1.5"/>
+      <path d="M42.5 49 Q46 47.5 49.5 49 L46 56.5 Z" fill="#f59e0b" stroke="#b45309" stroke-width="0.8"/>
+      <path d="M74 18 C84 30, 84 70, 74 82" fill="none" stroke="#38bdf8" stroke-width="3.8" stroke-linecap="round"/>
+      <polyline points="74,18 56,67 74,82" fill="none" stroke="#e0f2fe" stroke-width="1.3"/>
+      <line x1="54" y1="67" x2="91" y2="67" stroke="#e0f2fe" stroke-width="2.6"/>
+      <polygon points="96,67 87,62.5 89,67 87,71.5" fill="#fde047"/>
     </svg>`
   },
   bandit_raccoon: {
@@ -1302,33 +1322,44 @@ export const SECRET_AVATARS = {
     species: 'Bale 0 Initiate',
     emoji: '🦝',
     title: 'Bandit Raccoon Rookie',
-    traits: 'First Bale 0 shot • Maple twig bow',
+    traits: 'First Bale 0 shot • Maple recurve bow',
     borderClass: 'border-emerald-400',
     bgClass: 'bg-emerald-500/15',
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
     textClass: 'text-emerald-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="42" fill="#10b981" fill-opacity="0.1"/>
-      <path d="M22 76 Q10 66 16 54" fill="none" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
-      <path d="M14 60 L20 62 M16 68 L22 69" stroke="#1e293b" stroke-width="2.5"/>
-      <ellipse cx="46" cy="76" rx="17" ry="13" fill="#64748b"/>
-      <ellipse cx="47" cy="76" rx="9" ry="9" fill="#e2e8f0"/>
-      <circle cx="31" cy="31" r="7" fill="#475569"/>
-      <circle cx="31" cy="31" r="3.5" fill="#cbd5e1"/>
-      <circle cx="61" cy="31" r="7" fill="#475569"/>
-      <circle cx="61" cy="31" r="3.5" fill="#cbd5e1"/>
-      <circle cx="46" cy="47" r="19" fill="#94a3b8"/>
-      <path d="M29 44 Q37 39 46 44 Q55 39 63 44 Q60 52 52 50 Q46 48 40 50 Q32 52 29 44 Z" fill="#1e293b"/>
-      <circle cx="38" cy="45" r="3" fill="#f8fafc"/>
-      <circle cx="38.6" cy="44.5" r="1.6" fill="#0f172a"/>
-      <circle cx="54" cy="45" r="3" fill="#f8fafc"/>
-      <circle cx="54.6" cy="44.5" r="1.6" fill="#0f172a"/>
-      <ellipse cx="46" cy="54" rx="7" ry="5" fill="#f1f5f9"/>
-      <polygon points="46,53 43.5,50.5 48.5,50.5" fill="#0f172a"/>
-      <path d="M72 18 C81 30, 81 70, 72 82" fill="none" stroke="#92400e" stroke-width="3.8" stroke-linecap="round"/>
-      <polyline points="72,18 40,54 72,82" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
-      <line x1="38" y1="54" x2="88" y2="54" stroke="#d97706" stroke-width="2.6"/>
-      <polygon points="93,54 85,49.5 87,54 85,58.5" fill="#10b981"/>
+      <defs>
+        <radialGradient id="b0-rac-bg" cx="50%" cy="48%" r="52%">
+          <stop offset="0%" stop-color="#065f46" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#064e3b" stop-opacity="0.96"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-rac-bg)"/>
+      <path d="M28 79 C12 73 8 55 16 42 C21 38 27 42 26 50 C25 58 27 65 34 71 Z" fill="#94a3b8" stroke="#475569" stroke-width="0.9"/>
+      <path d="M13 51 L25 53 M12 60 L25 61 M15 69 L28 69" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="46" cy="78" rx="16" ry="12" fill="#64748b"/>
+      <ellipse cx="46" cy="79" rx="9" ry="8.5" fill="#e2e8f0"/>
+      <circle cx="29" cy="30" r="8" fill="#f8fafc"/>
+      <circle cx="29.5" cy="30.5" r="5.8" fill="#334155"/>
+      <circle cx="63" cy="30" r="8" fill="#f8fafc"/>
+      <circle cx="62.5" cy="30.5" r="5.8" fill="#334155"/>
+      <path d="M46 27 C57 27 66 34 70 46 C72 51 69 55 62 58 L52 65 Q46 68 40 65 L30 58 C23 55 20 51 22 46 C26 34 35 27 46 27 Z" fill="#94a3b8"/>
+      <path d="M23 48 C26 42 36 37 46 42 C56 37 66 42 69 48 C68 55 60 59 52 64 Q46 67 40 64 C32 59 24 55 23 48 Z" fill="#f8fafc"/>
+      <path d="M24 47 C29 41 39 41 44 47 C43 53 36 56 27 53 Z" fill="#1e293b"/>
+      <path d="M68 47 C63 41 53 41 48 47 C49 53 56 56 65 53 Z" fill="#1e293b"/>
+      <path d="M46 28 L49 46 L43 46 Z" fill="#334155"/>
+      <circle cx="36" cy="48" r="3.4" fill="#ffffff"/>
+      <circle cx="36.8" cy="48" r="2" fill="#0f172a"/>
+      <circle cx="37.4" cy="47.2" r="0.8" fill="#ffffff"/>
+      <circle cx="56" cy="48" r="3.4" fill="#ffffff"/>
+      <circle cx="55.2" cy="48" r="2" fill="#0f172a"/>
+      <circle cx="55.8" cy="47.2" r="0.8" fill="#ffffff"/>
+      <ellipse cx="46" cy="58" rx="4.2" ry="3" fill="#0f172a"/>
+      <path d="M42.5 62.5 Q46 65 49.5 62.5" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M74 20 C84 32, 84 68, 74 80" fill="none" stroke="#d97706" stroke-width="3.8" stroke-linecap="round"/>
+      <polyline points="74,20 56,69 74,80" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>
+      <line x1="54" y1="69" x2="90" y2="69" stroke="#fde047" stroke-width="2.5"/>
+      <polygon points="95,69 87,64.5 89,69 87,73.5" fill="#34d399"/>
     </svg>`
   },
   solar_lion: {
@@ -1343,25 +1374,50 @@ export const SECRET_AVATARS = {
     badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/45',
     textClass: 'text-amber-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="43" fill="#f59e0b" fill-opacity="0.18"/>
-      <circle cx="50" cy="50" r="39" fill="none" stroke="#facc15" stroke-width="1.2" stroke-dasharray="4 3"/>
-      <polygon points="46,16 52,25 62,19 62,30 72,30 66,40 74,48 65,54 69,64 58,64 55,74 46,67 37,74 34,64 23,64 27,54 18,48 26,40 20,30 30,30 30,19 40,25" fill="#c2410c"/>
-      <ellipse cx="46" cy="77" rx="17" ry="13" fill="#d97706"/>
-      <ellipse cx="46" cy="77" rx="9" ry="9" fill="#fef3c7"/>
-      <polygon points="36,24 39,13 46,19 53,13 56,24" fill="#fde047" stroke="#a16207" stroke-width="1"/>
-      <circle cx="46" cy="46" r="17" fill="#f59e0b"/>
-      <circle cx="39" cy="44" r="3.3" fill="#0f172a"/>
-      <circle cx="40" cy="42.8" r="1.2" fill="#fff"/>
-      <circle cx="53" cy="44" r="3.3" fill="#0f172a"/>
-      <circle cx="54" cy="42.8" r="1.2" fill="#fff"/>
-      <ellipse cx="46" cy="52" rx="7" ry="5" fill="#fef3c7"/>
-      <polygon points="46,51.5 43,48.5 49,48.5" fill="#7c2d12"/>
-      <path d="M42 54 Q46 57 50 54" stroke="#7c2d12" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M72 15 C84 28, 84 72, 72 85" fill="none" stroke="#fde047" stroke-width="4.2" stroke-linecap="round"/>
-      <polyline points="72,15 39,54 72,85" fill="none" stroke="#fef08a" stroke-width="1.5"/>
-      <line x1="37" y1="54" x2="90" y2="54" stroke="#fef08a" stroke-width="3"/>
-      <polygon points="96,54 85,48 88,54 85,60" fill="#f97316"/>
-      <path d="M39 54 L32 49 M39 54 L32 59" stroke="#ef4444" stroke-width="2.4"/>
+      <defs>
+        <radialGradient id="b0-lion-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#92400e" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#1c1108" stop-opacity="0.98"/>
+        </radialGradient>
+        <radialGradient id="b0-lion-mane" cx="50%" cy="48%" r="52%">
+          <stop offset="0%" stop-color="#fbbf24"/>
+          <stop offset="62%" stop-color="#ea580c"/>
+          <stop offset="100%" stop-color="#9a3412"/>
+        </radialGradient>
+        <linearGradient id="b0-lion-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="50%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#fde047"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-lion-bg)"/>
+      <polyline points="75,18 46,72 75,89" fill="none" stroke="#fef9c3" stroke-width="1.4" stroke-opacity="0.9"/>
+      <g transform="translate(42, 49) scale(0.83) translate(-50, -50)">
+        <path d="M50 15 C55 21 61 17 67 21 C68 27 75 26 79 33 C76 39 84 44 84 52 C79 57 82 65 76 72 C70 73 68 81 60 83 C56 80 54 88 50 88 C46 88 44 80 40 83 C32 81 30 73 24 72 C18 65 21 57 16 52 C16 44 24 39 21 33 C25 26 32 27 33 21 C39 17 45 21 50 15 Z" fill="url(#b0-lion-mane)" stroke="#fde047" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M50 23 C58 23 68 29 73 39 C76 49 74 62 66 71 C59 77 54 81 50 81 C46 81 41 77 34 71 C26 62 24 49 27 39 C32 29 42 23 50 23 Z" fill="#f59e0b"/>
+        <circle cx="31" cy="33" r="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+        <circle cx="31.5" cy="33.5" r="3.2" fill="#7c2d12"/>
+        <circle cx="69" cy="33" r="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+        <circle cx="68.5" cy="33.5" r="3.2" fill="#7c2d12"/>
+        <polygon points="36,27 38,13 45,20 50,11 55,20 62,13 64,27" fill="#fde047" stroke="#a16207" stroke-width="1" stroke-linejoin="round"/>
+        <rect x="36" y="25" width="28" height="4" rx="1.5" fill="#f59e0b" stroke="#a16207" stroke-width="0.8"/>
+        <circle cx="50" cy="27" r="1.8" fill="#ef4444"/>
+        <path d="M33 41 C34 33 66 33 67 41 C69 49 67 57 62 63 C59 68 56 73 50 73 C44 73 41 68 38 63 C33 57 31 49 33 41 Z" fill="#fbbf24" stroke="#b45309" stroke-width="0.8"/>
+        <path d="M40 38 Q50 35 60 38" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M35 45 L45 47.5 L42.5 51 L36 49.5 Z" fill="#1c1917"/>
+        <circle cx="40.5" cy="48.2" r="1.6" fill="#fef08a"/>
+        <path d="M65 45 L55 47.5 L57.5 51 L64 49.5 Z" fill="#1c1917"/>
+        <circle cx="59.5" cy="48.2" r="1.6" fill="#fef08a"/>
+        <ellipse cx="44" cy="63" rx="6.5" ry="5" fill="#fef3c7"/>
+        <ellipse cx="56" cy="63" rx="6.5" ry="5" fill="#fef3c7"/>
+        <ellipse cx="50" cy="69" rx="5.5" ry="3.8" fill="#fef3c7"/>
+        <path d="M44 55 Q50 53.5 56 55 L52.5 60.5 Q50 62 47.5 60.5 Z" fill="#7c2d12"/>
+        <path d="M50 61 L50 65.5 M43 66 Q46.5 68.5 50 65.5 Q53.5 68.5 57 66" fill="none" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <path d="M73 16 C83 24 85 38 83 53 C85 69 83 82 73 90" fill="none" stroke="url(#b0-lion-bow)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="44" y1="72" x2="90" y2="72" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="97,72 86,66.5 89,72 86,77.5" fill="#f97316" stroke="#fde047" stroke-width="0.6"/>
+      <path d="M47 72 L41 67.5 M47 72 L41 76.5" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`
   },
   gilded_griffin: {
@@ -1370,32 +1426,49 @@ export const SECRET_AVATARS = {
     species: 'Mythic · Lv 5',
     emoji: '🦅',
     title: 'Gilded Griffin Archer',
-    traits: 'Golden wings • Armor crest • Lv 5 Mythic',
+    traits: 'Golden wings • Hooked beak • Lv 5 Mythic',
     borderClass: 'border-yellow-400',
     bgClass: 'bg-yellow-500/20',
     badgeClass: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/45',
     textClass: 'text-yellow-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="43" fill="#eab308" fill-opacity="0.18"/>
-      <circle cx="50" cy="50" r="39" fill="none" stroke="#fde047" stroke-width="1.2" stroke-dasharray="4 3"/>
-      <path d="M34 62 Q10 46 14 22 Q26 34 34 44 Q26 28 32 22 Q38 34 40 46 Z" fill="#ca8a04"/>
-      <path d="M34 60 Q18 48 20 34 Q28 42 36 50 Z" fill="#fef08a"/>
-      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#b45309"/>
-      <ellipse cx="46" cy="76" rx="10" ry="10" fill="#fde047"/>
-      <polygon points="31,34 25,18 40,28" fill="#fef08a"/>
-      <polygon points="61,34 67,18 52,28" fill="#fef08a"/>
-      <circle cx="46" cy="45" r="18" fill="#fef9c3"/>
-      <path d="M30 39 Q46 33 62 39" fill="none" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="38.5" cy="44" r="3.4" fill="#0f172a"/>
-      <circle cx="39.5" cy="42.8" r="1.2" fill="#38bdf8"/>
-      <circle cx="53.5" cy="44" r="3.4" fill="#0f172a"/>
-      <circle cx="54.5" cy="42.8" r="1.2" fill="#38bdf8"/>
-      <polygon points="46,55 41,47.5 51,47.5" fill="#f59e0b" stroke="#b45309" stroke-width="0.9"/>
-      <path d="M72 15 C84 28, 84 72, 72 85" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
-      <polyline points="72,15 39,54 72,85" fill="none" stroke="#e0f2fe" stroke-width="1.5"/>
-      <line x1="37" y1="54" x2="90" y2="54" stroke="#38bdf8" stroke-width="3"/>
-      <polygon points="96,54 85,48 88,54 85,60" fill="#fde047"/>
-      <path d="M39 54 L32 49 M39 54 L32 59" stroke="#f59e0b" stroke-width="2.4"/>
+      <defs>
+        <radialGradient id="b0-grif-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/>
+        </radialGradient>
+        <linearGradient id="b0-grif-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="50%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-grif-bg)"/>
+      <polyline points="75,18 47,68 75,89" fill="none" stroke="#e0f2fe" stroke-width="1.4" stroke-opacity="0.9"/>
+      <g transform="translate(41, 49) scale(0.83) translate(-50, -50)">
+        <path d="M42 70 C21 64 10 47 7 24 C17 32 25 39 34 46 C23 36 16 27 15 19 C25 26 35 37 43 51 Z" fill="url(#b0-grif-gold)" stroke="#fef08a" stroke-width="0.7" stroke-linejoin="round"/>
+        <path d="M40 67 C26 61 17 51 14 39 C23 44 31 50 39 56 Z" fill="#fef9c3" opacity="0.85"/>
+        <path d="M57 70 C75 64 86 49 90 27 C81 35 73 41 65 47 C74 37 79 28 80 21 C71 29 64 38 56 51 Z" fill="url(#b0-grif-gold)" stroke="#fef08a" stroke-width="0.7" stroke-linejoin="round" opacity="0.9"/>
+        <path d="M32 88 C33 71 40 62 50 62 C60 62 67 71 68 88 Z" fill="url(#b0-grif-gold)"/>
+        <path d="M38 68 L50 78 L62 68 L59 86 L41 86 Z" fill="#92400e" stroke="#fde047" stroke-width="1.2"/>
+        <polygon points="50,72 54,78 50,84 46,78" fill="#38bdf8" stroke="#fef08a" stroke-width="0.9"/>
+        <path d="M37 64 L41 54 L59 54 L63 64 L57 68 L50 64 L43 68 Z" fill="#fefce8" stroke="#eab308" stroke-width="0.8"/>
+        <path d="M42 30 C32 23 26 18 25 14 C33 17 41 21 48 26 Z" fill="#fef9c3" stroke="#eab308" stroke-width="0.8"/>
+        <path d="M46 27 C40 19 37 14 37 11 C43 15 49 20 53 26 Z" fill="#fde047"/>
+        <path d="M36 42 C36 29 48 23 60 27 C66 29 70 34 71 41 C69 49 63 55 54 57 C44 58 36 52 36 42 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+        <path d="M37 37 C30 35 27 38 26 42 C32 41 36 41 40 42 Z" fill="#facc15"/>
+        <path d="M64 35 C74 34 83 39 84 49 C78 44 74 44 65 45 Z" fill="url(#b0-grif-gold)" stroke="#92400e" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M65 44 L76 45 L71 50 L63 48 Z" fill="#d97706" stroke="#92400e" stroke-width="0.7"/>
+        <ellipse cx="71" cy="39" rx="1.6" ry="1" fill="#78350f"/>
+        <path d="M51 34 L64 36.5 L60 41 L51 39 Z" fill="#0f172a"/>
+        <circle cx="57.5" cy="38" r="2.2" fill="#38bdf8"/>
+        <circle cx="58" cy="37.5" r="0.9" fill="#ffffff"/>
+        <path d="M49 33 L65 36" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <path d="M73 16 C83 24 85 38 83 53 C85 69 83 82 73 90" fill="none" stroke="url(#b0-grif-gold)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="45" y1="68" x2="90" y2="68" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="97,68 86,62.5 89,68 86,73.5" fill="#fde047" stroke="#92400e" stroke-width="0.6"/>
+      <path d="M48 68 L42 63.5 M48 68 L42 72.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`
   },
   imperial_wolf: {
@@ -1404,33 +1477,51 @@ export const SECRET_AVATARS = {
     species: 'Mythic · Lv 5',
     emoji: '🐺',
     title: 'Imperial Gold Wolf',
-    traits: 'Gilded armor • Halo sigil • Lv 5 Mythic',
+    traits: 'Gilded armor • Dire wolf • Lv 5 Mythic',
     borderClass: 'border-amber-400',
     bgClass: 'bg-amber-500/20',
     badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/45',
     textClass: 'text-amber-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="43" fill="#facc15" fill-opacity="0.16"/>
-      <circle cx="50" cy="50" r="39" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
-      <ellipse cx="46" cy="76" rx="19" ry="14" fill="#334155"/>
-      <path d="M28 70 Q46 62 64 70 L60 80 Q46 74 32 80 Z" fill="#f59e0b"/>
-      <polygon points="28,42 24,14 43,29" fill="#475569"/>
-      <polygon points="30,38 27,20 40,30" fill="#fde047"/>
-      <polygon points="49,29 68,14 64,42" fill="#475569"/>
-      <polygon points="52,30 65,20 62,38" fill="#fde047"/>
-      <circle cx="46" cy="47" r="19" fill="#64748b"/>
-      <path d="M29 50 Q46 64 63 50 Q58 65 46 66 Q34 65 29 50 Z" fill="#f8fafc"/>
-      <polygon points="46,31 49,36 46,41 43,36" fill="#fde047"/>
-      <circle cx="38" cy="45" r="3.4" fill="#fde047"/>
-      <circle cx="38.5" cy="45" r="1.6" fill="#0f172a"/>
-      <circle cx="54" cy="45" r="3.4" fill="#fde047"/>
-      <circle cx="54.5" cy="45" r="1.6" fill="#0f172a"/>
-      <polygon points="46,53 43,49.5 49,49.5" fill="#0f172a"/>
-      <path d="M72 15 C84 28, 84 72, 72 85" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
-      <polyline points="72,15 39,54 72,85" fill="none" stroke="#fef08a" stroke-width="1.5"/>
-      <line x1="37" y1="54" x2="90" y2="54" stroke="#f8fafc" stroke-width="3"/>
-      <polygon points="96,54 85,48 88,54 85,60" fill="#facc15"/>
-      <path d="M39 54 L32 49 M39 54 L32 59" stroke="#f59e0b" stroke-width="2.4"/>
+      <defs>
+        <radialGradient id="b0-wolf-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#334155" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/>
+        </radialGradient>
+        <linearGradient id="b0-wolf-armor" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#b45309"/>
+          <stop offset="50%" stop-color="#fde047"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-wolf-bg)"/>
+      <polyline points="75,18 46,74 75,89" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-opacity="0.9"/>
+      <g transform="translate(42, 49) scale(0.83) translate(-50, -50)">
+        <path d="M22 86 C26 72 37 67 50 67 C63 67 74 72 78 86 Z" fill="#1e293b"/>
+        <path d="M25 83 Q50 71 75 83 L72 88 Q50 79 28 88 Z" fill="url(#b0-wolf-armor)"/>
+        <polygon points="50,73 54,79 50,85 46,79" fill="#fde047" stroke="#92400e" stroke-width="0.9"/>
+        <polygon points="27,44 23,14 43,31" fill="#475569" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round"/>
+        <polygon points="30,40 27,21 40,32" fill="#e2e8f0"/>
+        <polygon points="73,44 77,14 57,31" fill="#475569" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round"/>
+        <polygon points="70,40 73,21 60,32" fill="#e2e8f0"/>
+        <path d="M50 28 C61 28 69 35 73 45 L82 52 L75 59 L79 64 L66 66 C61 73 56 77 50 77 C44 77 39 73 34 66 L21 64 L25 59 L18 52 L27 45 C31 35 39 28 50 28 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M24 53 L35 51 L43 57 L43 69 C45 74 55 74 57 69 L57 57 L65 51 L76 53 L71 60 L75 64 L64 66 C59 73 55 77 50 77 C45 77 41 73 36 66 L25 64 L29 60 Z" fill="#f8fafc"/>
+        <path d="M44 35 L56 35 L54 61 L46 61 Z" fill="#475569"/>
+        <path d="M36 37 L50 42 L64 37" fill="none" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>
+        <polygon points="50,32 53,37 50,42 47,37" fill="#fde047" stroke="#92400e" stroke-width="0.8"/>
+        <path d="M33 45 L44 48.5 L42 52 L34 49.5 Z" fill="#0f172a"/>
+        <circle cx="39" cy="48.8" r="2" fill="#fde047"/>
+        <circle cx="39" cy="48.8" r="0.9" fill="#0f172a"/>
+        <path d="M67 45 L56 48.5 L58 52 L66 49.5 Z" fill="#0f172a"/>
+        <circle cx="61" cy="48.8" r="2" fill="#fde047"/>
+        <circle cx="61" cy="48.8" r="0.9" fill="#0f172a"/>
+        <path d="M45 60.5 Q50 59.5 55 60.5 L52 65.5 Q50 66.8 48 65.5 Z" fill="#0f172a"/>
+        <path d="M50 66 L50 69.5 M44 69.5 Q47 71.5 50 69.5 Q53 71.5 56 69.5" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <path d="M73 16 C83 24 85 38 83 53 C85 69 83 82 73 90" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+      <line x1="44" y1="74" x2="90" y2="74" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="97,74 86,68.5 89,74 86,79.5" fill="#fde047" stroke="#92400e" stroke-width="0.6"/>
+      <path d="M47 74 L41 69.5 M47 74 L41 78.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`
   },
   ember_phoenix: {
@@ -1439,31 +1530,60 @@ export const SECRET_AVATARS = {
     species: 'Celestial · Lv 10',
     emoji: '🔥',
     title: 'Ember Phoenix Guardian',
-    traits: 'Blazing wings • Solar halo • Lv 10 Celestial',
+    traits: 'Blazing wings • Solar bow • Lv 10 Celestial',
     borderClass: 'border-rose-400',
     bgClass: 'bg-rose-500/20',
     badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/45',
     textClass: 'text-rose-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="44" fill="#f43f5e" fill-opacity="0.16"/>
-      <circle cx="46" cy="36" r="24" fill="none" stroke="#fde047" stroke-width="1.8" stroke-opacity="0.85"/>
-      <path d="M34 62 Q8 48 12 22 Q24 34 32 42 Q22 24 28 16 Q36 30 40 44 Z" fill="#ef4444"/>
-      <path d="M34 62 Q15 50 18 32 Q28 42 36 52 Z" fill="#facc15"/>
-      <path d="M40 82 Q24 90 18 82 Q30 78 38 74 Z" fill="#f97316"/>
-      <ellipse cx="46" cy="72" rx="15" ry="15" fill="#dc2626"/>
-      <ellipse cx="46" cy="72" rx="8" ry="10" fill="#fde047"/>
-      <path d="M42 29 Q36 14 44 10 Q47 18 46 28 Z" fill="#facc15"/>
-      <path d="M48 29 Q54 14 60 14 Q55 22 51 29 Z" fill="#fb923c"/>
-      <circle cx="46" cy="44" r="16" fill="#ef4444"/>
-      <circle cx="39" cy="42" r="3.4" fill="#fef08a"/>
-      <circle cx="39.5" cy="42" r="1.5" fill="#0f172a"/>
-      <circle cx="53" cy="42" r="3.4" fill="#fef08a"/>
-      <circle cx="53.5" cy="42" r="1.5" fill="#0f172a"/>
-      <polygon points="46,52 42,46 50,46" fill="#facc15"/>
-      <path d="M72 14 C85 28, 85 72, 72 86" fill="none" stroke="#fde047" stroke-width="4.2" stroke-linecap="round"/>
-      <polyline points="72,14 40,54 72,86" fill="none" stroke="#fff7ed" stroke-width="1.6"/>
-      <line x1="38" y1="54" x2="90" y2="54" stroke="#fde047" stroke-width="3.2"/>
-      <polygon points="97,54 85,47 89,54 85,61" fill="#ef4444"/>
+      <defs>
+        <radialGradient id="b0-phx-bg" cx="46%" cy="42%" r="54%">
+          <stop offset="0%" stop-color="#991b1b" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#1c090c" stop-opacity="0.98"/>
+        </radialGradient>
+        <linearGradient id="b0-phx-wing" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="45%" stop-color="#f97316"/>
+          <stop offset="100%" stop-color="#dc2626"/>
+        </linearGradient>
+        <linearGradient id="b0-phx-body" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#facc15"/>
+          <stop offset="45%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#991b1b"/>
+        </linearGradient>
+        <linearGradient id="b0-phx-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="50%" stop-color="#f97316"/>
+          <stop offset="100%" stop-color="#ef4444"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-phx-bg)"/>
+      <polyline points="75,18 47,64 75,88" fill="none" stroke="#fff7ed" stroke-width="1.5" stroke-opacity="0.9"/>
+      <g transform="translate(42, 49) scale(0.82) translate(-50, -50)">
+        <circle cx="50" cy="28" r="17" fill="none" stroke="#fde047" stroke-width="1.6" stroke-opacity="0.65"/>
+        <path d="M44 68 C22 64 10 48 7 26 C16 33 25 39 34 46 C22 36 16 27 16 19 C26 26 35 37 43 50 Z" fill="url(#b0-phx-wing)"/>
+        <path d="M43 66 C28 60 18 51 15 39 C24 44 33 50 42 56 Z" fill="#fef08a" opacity="0.88"/>
+        <path d="M56 68 C76 64 88 48 91 26 C82 33 73 39 65 46 C76 36 82 27 82 19 C72 26 64 37 57 50 Z" fill="url(#b0-phx-wing)"/>
+        <path d="M57 66 C71 60 80 51 83 39 C75 44 67 50 58 56 Z" fill="#fef08a" opacity="0.88"/>
+        <path d="M45 73 C35 83 25 87 17 83 C27 81 34 77 41 69 Z" fill="#f97316"/>
+        <path d="M55 73 C65 83 75 87 83 83 C73 81 66 77 59 69 Z" fill="#f97316"/>
+        <path d="M50 75 C48 85 44 91 40 94 C47 90 52 85 55 75 Z" fill="#fde047"/>
+        <path d="M38 78 C37 64 41 53 42 42 C41 33 41 23 48 18 C55 15 63 19 64 27 C64 33 60 38 58 44 C57 53 62 64 61 78 Q50 84 38 78 Z" fill="url(#b0-phx-body)" stroke="#450a0a" stroke-width="1.2"/>
+        <path d="M44 74 C44 64 46 54 49 46 C52 54 54 64 54 74 Q49 79 44 74 Z" fill="#fef08a"/>
+        <path d="M47 19 C36 12 27 13 21 19 C30 17 38 19 45 23 Z" fill="#fde047" stroke="#b45309" stroke-width="0.6"/>
+        <path d="M45 23 C35 20 28 22 23 28 C31 25 38 25 44 27 Z" fill="#fb923c"/>
+        <path d="M50 17 C43 9 35 8 29 11 C37 11 43 14 48 19 Z" fill="#fef9c3"/>
+        <path d="M61 23 C69 22 76 27 77 35 C71 31 67 31 60 31 Z" fill="#fde047" stroke="#92400e" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M61 30 L69 32.5 L61 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="0.6"/>
+        <path d="M51 23.5 L59 25 L56 28.5 L51 26.5 Z" fill="#0f172a"/>
+        <circle cx="55.2" cy="26" r="1.7" fill="#fef08a"/>
+        <circle cx="55.6" cy="25.6" r="0.6" fill="#ffffff"/>
+      </g>
+      <path d="M73 16 C83 23 86 37 83 53 C86 69 83 82 73 89" fill="none" stroke="url(#b0-phx-bow)" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M73 16 C83 23 86 37 83 53 C86 69 83 82 73 89" fill="none" stroke="#fef9c3" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
+      <line x1="45" y1="64" x2="90" y2="64" stroke="#fef08a" stroke-width="2.7" stroke-linecap="round"/>
+      <polygon points="97,64 86,58.5 89,64 86,69.5" fill="#ef4444" stroke="#fde047" stroke-width="0.7"/>
+      <path d="M48 64 L42 59.5 M48 64 L42 68.5 M52 64 L47 60.5 M52 64 L47 67.5" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
     </svg>`
   },
   lunar_stag: {
@@ -1478,23 +1598,56 @@ export const SECRET_AVATARS = {
     badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/45',
     textClass: 'text-sky-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="44" fill="#312e81" fill-opacity="0.22"/>
-      <path d="M48 11 A16 16 0 1 0 60 36 A13 13 0 1 1 48 11 Z" fill="#fde047" fill-opacity="0.85"/>
-      <path d="M36 33 Q24 22 22 12 M29 24 L20 24 M33 28 L32 16" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M56 33 Q68 22 70 12 M63 24 L72 24 M59 28 L60 16" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
-      <ellipse cx="46" cy="76" rx="17" ry="14" fill="#6366f1"/>
-      <ellipse cx="46" cy="76" rx="9" ry="10" fill="#e0f2fe"/>
-      <ellipse cx="46" cy="48" rx="16" ry="18" fill="#818cf8"/>
-      <circle cx="39" cy="46" r="3.2" fill="#fef08a"/>
-      <circle cx="39.5" cy="46" r="1.4" fill="#0f172a"/>
-      <circle cx="53" cy="46" r="3.2" fill="#fef08a"/>
-      <circle cx="53.5" cy="46" r="1.4" fill="#0f172a"/>
-      <polygon points="46,56 42.5,52 49.5,52" fill="#0f172a"/>
-      <path d="M72 14 C85 28, 85 72, 72 86" fill="none" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round"/>
-      <polyline points="72,14 40,54 72,86" fill="none" stroke="#e0f2fe" stroke-width="1.6"/>
-      <line x1="38" y1="54" x2="90" y2="54" stroke="#e0f2fe" stroke-width="3"/>
-      <polygon points="97,54 85,47 89,54 85,61" fill="#fde047"/>
-      <path d="M40 54 L33 49 M40 54 L33 59" stroke="#a855f7" stroke-width="2.4"/>
+      <defs>
+        <radialGradient id="b0-stag-bg" cx="46%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#312e81" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/>
+        </radialGradient>
+        <linearGradient id="b0-stag-antler" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="60%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#ffffff"/>
+        </linearGradient>
+        <linearGradient id="b0-stag-coat" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#a5b4fc"/>
+          <stop offset="55%" stop-color="#6366f1"/>
+          <stop offset="100%" stop-color="#3730a3"/>
+        </linearGradient>
+        <linearGradient id="b0-stag-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-stag-bg)"/>
+      <circle cx="18" cy="64" r="1.2" fill="#e0f2fe"/>
+      <polyline points="75,18 46,71 75,89" fill="none" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.9"/>
+      <g transform="translate(42, 49) scale(0.83) translate(-50, -50)">
+        <path d="M52 13 A9 9 0 1 0 52 30 A7 7 0 1 1 52 13 Z" fill="#fde047"/>
+        <path d="M42 43 C33 36 21 30 15 17 M33 37 C27 32 24 25 25 16 M26 32 C19 31 14 28 11 24 M37 39 C35 30 35 24 37 19" fill="none" stroke="url(#b0-stag-antler)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M58 43 C67 36 79 30 85 17 M67 37 C73 32 76 25 75 16 M74 32 C81 31 86 28 89 24 M63 39 C65 30 65 24 63 19" fill="none" stroke="url(#b0-stag-antler)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 88 C36 74 39 64 42 58 L58 58 C61 64 64 74 65 88 Z" fill="url(#b0-stag-coat)"/>
+        <path d="M42 87 C44 76 46 68 50 66 C54 68 56 76 58 87 Z" fill="#e0f2fe" opacity="0.9"/>
+        <path d="M38 46 C27 42 20 43 17 48 C22 53 31 54 38 51 Z" fill="#6366f1"/>
+        <path d="M36 47 C29 45 24 46 21 48 C25 51 31 51 36 50 Z" fill="#e0f2fe"/>
+        <path d="M62 46 C73 42 80 43 83 48 C78 53 69 54 62 51 Z" fill="#6366f1"/>
+        <path d="M64 47 C71 45 76 46 79 48 C75 51 69 51 64 50 Z" fill="#e0f2fe"/>
+        <path d="M38 45 C40 38 60 38 62 45 C64 52 60 60 56 68 C54 73 46 73 44 68 C40 60 36 52 38 45 Z" fill="#818cf8" stroke="#c7d2fe" stroke-width="0.7"/>
+        <path d="M46 42 L54 42 L53 66 Q50 70 47 66 Z" fill="#e0e7ff" opacity="0.65"/>
+        <ellipse cx="50" cy="68" rx="6" ry="4.5" fill="#f8fafc"/>
+        <polygon points="50,42 52,45.5 50,49 48,45.5" fill="#fde047"/>
+        <ellipse cx="42" cy="52" rx="3" ry="2.2" transform="rotate(14 42 52)" fill="#0f172a"/>
+        <circle cx="42.5" cy="51.6" r="1.2" fill="#fde047"/>
+        <ellipse cx="58" cy="52" rx="3" ry="2.2" transform="rotate(-14 58 52)" fill="#0f172a"/>
+        <circle cx="57.5" cy="51.6" r="1.2" fill="#fde047"/>
+        <path d="M46.5 64.5 Q50 63.5 53.5 64.5 L51.5 68.5 Q50 69.5 48.5 68.5 Z" fill="#0f172a"/>
+        <path d="M50 68.5 L50 70.5 M47.5 70.5 Q50 72 52.5 70.5" fill="none" stroke="#312e81" stroke-width="1" stroke-linecap="round"/>
+      </g>
+      <path d="M73 16 C83 23 86 38 83 54 C86 70 83 82 73 90" fill="none" stroke="url(#b0-stag-bow)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M73 16 C83 23 86 38 83 54 C86 70 83 82 73 90" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6" stroke-linecap="round"/>
+      <line x1="44" y1="71" x2="90" y2="71" stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="97,71 86,65.5 89,71 86,76.5" fill="#fde047" stroke="#b45309" stroke-width="0.6"/>
+      <path d="M47 71 L41 66.5 M47 71 L41 75.5 M51 71 L46 67.5 M51 71 L46 74.5" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
     </svg>`
   },
   starlight_pegasus: {
@@ -1509,24 +1662,66 @@ export const SECRET_AVATARS = {
     badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-500/45',
     textClass: 'text-pink-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
-      <circle cx="50" cy="50" r="44" fill="#a855f7" fill-opacity="0.16"/>
-      <path d="M35 64 Q8 50 12 24 Q25 36 35 48 Z" fill="#f8fafc" stroke="#c084fc" stroke-width="1.4"/>
-      <path d="M35 64 Q16 54 18 38 Q28 46 36 54 Z" fill="#e0f2fe"/>
-      <ellipse cx="46" cy="76" rx="17" ry="14" fill="#f8fafc"/>
-      <path d="M30 34 Q20 44 26 60 Q36 56 36 44 Z" fill="#ec4899"/>
-      <path d="M32 30 Q26 38 30 50 Q38 46 38 36 Z" fill="#38bdf8"/>
-      <polygon points="46,11 42,29 50,29" fill="#fde047" stroke="#f59e0b" stroke-width="0.9"/>
-      <circle cx="46" cy="46" r="17" fill="#ffffff"/>
-      <circle cx="39" cy="44" r="3.3" fill="#0f172a"/>
-      <circle cx="40" cy="42.8" r="1.3" fill="#f472b6"/>
-      <circle cx="53" cy="44" r="3.3" fill="#0f172a"/>
-      <circle cx="54" cy="42.8" r="1.3" fill="#38bdf8"/>
-      <ellipse cx="46" cy="53" rx="6.5" ry="4" fill="#fce7f3"/>
-      <path d="M72 14 C85 28, 85 72, 72 86" fill="none" stroke="#f472b6" stroke-width="4.2" stroke-linecap="round"/>
-      <polyline points="72,14 40,54 72,86" fill="none" stroke="#fef08a" stroke-width="1.6"/>
-      <line x1="38" y1="54" x2="90" y2="54" stroke="#f8fafc" stroke-width="3"/>
-      <polygon points="97,54 85,47 89,54 85,61" fill="#38bdf8"/>
-      <path d="M40 54 L33 49 M40 54 L33 59" stroke="#f472b6" stroke-width="2.4"/>
+      <defs>
+        <radialGradient id="b0-peg-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.98"/>
+        </radialGradient>
+        <linearGradient id="b0-peg-mane" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#c084fc"/>
+          <stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+        <linearGradient id="b0-peg-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="65%" stop-color="#e0f2fe"/>
+          <stop offset="100%" stop-color="#c4b5fd"/>
+        </linearGradient>
+        <linearGradient id="b0-peg-body" x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="70%" stop-color="#f1f5f9"/>
+          <stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+        <linearGradient id="b0-peg-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#f472b6"/>
+          <stop offset="100%" stop-color="#fde047"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-peg-bg)"/>
+      <circle cx="22" cy="18" r="1.3" fill="#e0f2fe"/>
+      <path d="M68 18 L69.2 20.5 L71.8 21.8 L69.2 23 L68 25.5 L66.8 23 L64.2 21.8 L66.8 20.5 Z" fill="#fef08a"/>
+      <polyline points="75,20 50,67 75,88" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-opacity="0.9"/>
+      <g transform="translate(41, 49) scale(0.83) translate(-50, -50)">
+        <path d="M44 58 C34 40 31 24 38 14 C42 22 45 30 48 39 C47 26 51 19 56 16 C55 27 54 39 54 54 Z" fill="#c4b5fd" opacity="0.88"/>
+        <path d="M48 73 C30 68 15 53 9 28 C16 32 23 37 31 43 C20 35 13 26 11 16 C21 21 31 30 41 42 C31 29 24 20 23 13 C33 19 42 32 50 50 Z" fill="url(#b0-peg-wing)" stroke="#a78bfa" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M46 70 C33 66 22 56 17 42 C25 47 33 52 42 57 C30 52 23 44 19 35 C28 40 37 48 46 56 Z" fill="#ffffff" stroke="#c4b5fd" stroke-width="0.7"/>
+        <path d="M44 69 C35 66 28 60 25 51 C32 55 38 59 44 63 Z" fill="#e0f2fe"/>
+        <path d="M51 25 C37 29 29 44 27 61 C33 56 38 49 43 43 C35 54 33 66 35 78 C42 71 47 62 51 50 Z" fill="url(#b0-peg-mane)"/>
+        <path d="M54 24 C42 30 35 42 34 55 C40 49 45 42 51 35 Z" fill="#f472b6" opacity="0.85"/>
+        <path d="M48 39 C39 47 35 59 37 72 C43 65 48 56 51 47 Z" fill="#38bdf8" opacity="0.82"/>
+        <path d="M35 87 C38 68 44 47 52 31 C57 25 64 24 69 29 C65 38 62 47 64 55 C69 64 70 76 64 87 Z" fill="url(#b0-peg-body)"/>
+        <path d="M60 51 C64 60 65 72 60 86 L65 86 C70 76 70 65 65 55 Z" fill="#cbd5e1" opacity="0.65"/>
+        <polygon points="57,26 57,14 63,24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.6"/>
+        <path d="M51 32 C53 24 61 22 68 26 C73 30 79 38 87 46 C91 50 90 56 85 58 C80 59 75 58 72 54 C69 54 66 53 64 51 C61 54 56 54 53 50 C49 45 49 38 51 32 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+        <polygon points="52,28 49,14 59,25" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+        <polygon points="53,26 51,18 57,24.5" fill="#f9a8d4"/>
+        <path d="M58 23 C66 22 72 25 75 30 C70 28 65 28 60 30 Z" fill="url(#b0-peg-mane)"/>
+        <path d="M78 46 C82 45 87 47 89 50 C90 53 88 57 84 58 C80 58 77 56 75 53 C75 50 76 47 78 46 Z" fill="#fce7f3" opacity="0.72"/>
+        <path d="M84 50 C85.8 49.5 87 50.8 86 52 C84.8 52.4 83.5 51.3 84 50 Z" fill="#64748b"/>
+        <path d="M80 56 Q84 55.8 87.5 54" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M54 46 C57 52 63 52 66 47" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M63 35.5 Q67.5 33 71.5 36.2 Q67.5 39.2 63 35.5 Z" fill="#0f172a"/>
+        <circle cx="67.8" cy="35.8" r="1.5" fill="#38bdf8"/>
+        <circle cx="67.2" cy="35.1" r="0.7" fill="#ffffff"/>
+        <path d="M60 30.5 Q66.5 30.5 72.5 33.5" fill="none" stroke="#fde047" stroke-width="1.1" stroke-linecap="round"/>
+        <polygon points="68.5,29.5 70.5,32 68.5,34.5 66.5,32" fill="#fde047"/>
+      </g>
+      <path d="M73 18 C82 24 85 38 82 54 C85 70 82 82 73 89" fill="none" stroke="url(#b0-peg-bow)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M73 18 C82 24 85 38 82 54 C85 70 82 82 73 89" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.65" stroke-linecap="round"/>
+      <line x1="48" y1="67" x2="91" y2="67" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="97,67 86,61.5 89,67 86,72.5" fill="#38bdf8" stroke="#ffffff" stroke-width="0.6"/>
+      <path d="M51 67 L45 62.5 M51 67 L45 71.5 M55 67 L50 63.5 M55 67 L50 70.5" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
     </svg>`
   },
   astral_kitsune: {
@@ -1542,36 +1737,65 @@ export const SECRET_AVATARS = {
     textClass: 'text-fuchsia-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
       <defs>
-        <radialGradient id="b0-k-bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#a855f7" stop-opacity="0.38"/>
-          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+        <radialGradient id="b0-kit-bg" cx="46%" cy="48%" r="54%">
+          <stop offset="0%" stop-color="#6b21a8" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/>
         </radialGradient>
-        <linearGradient id="b0-k-bow" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#f472b6"/>
+        <linearGradient id="b0-kit-tail-g" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="72%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#facc15"/>
+        </linearGradient>
+        <linearGradient id="b0-kit-tail-p" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+        <linearGradient id="b0-kit-tail-c" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+        <linearGradient id="b0-kit-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="35%" stop-color="#fde047"/>
+          <stop offset="70%" stop-color="#f472b6"/>
+          <stop offset="100%" stop-color="#a855f7"/>
         </linearGradient>
       </defs>
-      <circle cx="50" cy="50" r="45" fill="url(#b0-k-bg)"/>
-      <path d="M18 22 L19.5 25 L22.5 26.5 L19.5 28 L18 31 L16.5 28 L13.5 26.5 L16.5 25 Z" fill="#fef08a"/>
-      <path d="M84 20 L85 22.5 L87.5 23.5 L85 24.5 L84 27 L83 24.5 L80.5 23.5 L83 22.5 Z" fill="#38bdf8"/>
-      <path d="M36 74 Q10 74 10 54 Q22 58 32 66 Z" fill="#fef9c3"/>
-      <path d="M36 70 Q12 58 18 38 Q28 48 35 60 Z" fill="#fde047"/>
-      <path d="M38 78 Q16 88 22 72 Q30 72 38 74 Z" fill="#f472b6"/>
-      <ellipse cx="46" cy="75" rx="16" ry="13" fill="#ffffff"/>
-      <polygon points="36,21 39,11 46,17 53,11 56,21" fill="#facc15" stroke="#ffffff" stroke-width="1"/>
-      <polygon points="29,43 24,20 43,31" fill="#ffffff"/>
-      <polygon points="30,39 27,25 40,32" fill="#f472b6"/>
-      <polygon points="49,31 68,20 63,43" fill="#ffffff"/>
-      <polygon points="52,32 65,25 62,39" fill="#38bdf8"/>
-      <circle cx="46" cy="47" r="18" fill="#ffffff"/>
-      <polygon points="46,33 49,37 46,41 43,37" fill="#a855f7" stroke="#facc15" stroke-width="0.8"/>
-      <circle cx="38" cy="46" r="3.4" fill="#0f172a"/><circle cx="38.8" cy="45" r="1.4" fill="#38bdf8"/>
-      <circle cx="54" cy="46" r="3.4" fill="#0f172a"/><circle cx="54.8" cy="45" r="1.4" fill="#f472b6"/>
-      <polygon points="46,53 43.5,50 48.5,50" fill="#f59e0b"/>
-      <path d="M72 13 C86 27, 86 73, 72 87" fill="none" stroke="url(#b0-k-bow)" stroke-width="4.5" stroke-linecap="round"/>
-      <polyline points="72,13 38,54 72,87" fill="none" stroke="#ffffff" stroke-width="1.6"/>
-      <line x1="36" y1="54" x2="91" y2="54" stroke="#ffffff" stroke-width="3.2"/>
-      <polygon points="98,54 86,47 90,54 86,61" fill="#facc15"/>
-      <path d="M38 54 L31 49 M38 54 L31 59" stroke="#38bdf8" stroke-width="2.4"/>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-kit-bg)"/>
+      <polyline points="76,16 47,70 76,90" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.92"/>
+      <g transform="translate(42, 49) scale(0.83) translate(-50, -50)">
+        <path d="M44 76 C22 82 10 74 8 62 C18 62 29 66 42 71 Z" fill="url(#b0-kit-tail-p)"/>
+        <path d="M44 72 C18 68 8 54 11 40 C21 46 31 55 43 66 Z" fill="url(#b0-kit-tail-g)"/>
+        <path d="M45 68 C22 54 14 38 20 24 C29 34 37 47 45 62 Z" fill="url(#b0-kit-tail-c)"/>
+        <path d="M47 64 C30 44 26 28 33 16 C39 28 43 44 48 60 Z" fill="url(#b0-kit-tail-g)" opacity="0.85"/>
+        <path d="M56 76 C78 82 90 74 92 62 C82 62 71 66 58 71 Z" fill="url(#b0-kit-tail-c)"/>
+        <path d="M56 72 C82 68 92 54 89 40 C79 46 69 55 57 66 Z" fill="url(#b0-kit-tail-g)"/>
+        <path d="M55 68 C78 54 86 38 80 24 C71 34 63 47 55 62 Z" fill="url(#b0-kit-tail-p)"/>
+        <path d="M53 64 C70 44 74 28 67 16 C61 28 57 44 52 60 Z" fill="url(#b0-kit-tail-g)" opacity="0.85"/>
+        <path d="M50 58 C44 36 45 20 50 10 C55 20 56 36 50 58 Z" fill="url(#b0-kit-tail-g)" opacity="0.7"/>
+        <polygon points="41,24 43,15 50,20 57,15 59,24" fill="#fde047" stroke="#f59e0b" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="50" cy="21" r="1.4" fill="#ec4899"/>
+        <path d="M36 86 C38 72 43 66 50 66 C57 66 62 72 64 86 Z" fill="#f8fafc"/>
+        <path d="M44 73 L50 83 L56 73" fill="none" stroke="#facc15" stroke-width="1.6"/>
+        <circle cx="50" cy="79" r="3" fill="#f43f5e" stroke="#fde047" stroke-width="1.2"/>
+        <path d="M36 44 C26 36 22 24 25 16 C34 21 41 30 45 39 Z" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M35 41 C29 34 27 26 28 21 C34 25 38 31 42 38 Z" fill="#f43f5e"/>
+        <path d="M64 44 C74 36 78 24 75 16 C66 21 59 30 55 39 Z" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M65 41 C71 34 73 26 72 21 C66 25 62 31 58 38 Z" fill="#f43f5e"/>
+        <path d="M50 34 C60 34 68 41 72 50 L75 54 L66 56 C61 63 55 69 50 70 C45 69 39 63 34 56 L25 54 L28 50 C32 41 40 34 50 34 Z" fill="#ffffff" stroke="#7e22ce" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M50 38 L53 43 L50 47 L47 43 Z" fill="#f43f5e"/>
+        <path d="M32 52 Q36 54 40 53 M68 52 Q64 54 60 53" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M35 48 Q40 46 45 50 Q40 52 35 48 Z" fill="#0f172a"/>
+        <path d="M33 47 Q38 45 45 49.5" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="40.5" cy="49" r="1.5" fill="#38bdf8"/>
+        <path d="M65 48 Q60 46 55 50 Q60 52 65 48 Z" fill="#0f172a"/>
+        <path d="M67 47 Q62 45 55 49.5" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="59.5" cy="49" r="1.5" fill="#facc15"/>
+        <polygon points="50,65 47,61.5 53,61.5" fill="#0f172a"/>
+        <path d="M47 67 Q50 68.5 53 67" fill="none" stroke="#64748b" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+      <path d="M74 14 C85 22 88 37 84 53 C88 69 85 83 74 91" fill="none" stroke="url(#b0-kit-bow)" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M74 14 C85 22 88 37 84 53 C88 69 85 83 74 91" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7" stroke-linecap="round"/>
+      <polygon points="84,50 86.5,53 84,56 81.5,53" fill="#ffffff"/>
+      <line x1="45" y1="70" x2="91" y2="70" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round"/>
+      <polygon points="98,70 86.5,64 89.5,70 86.5,76" fill="#fde047" stroke="#f472b6" stroke-width="0.7"/>
+      <path d="M48 70 L42 65.5 M48 70 L42 74.5 M52 70 L47 66.5 M52 70 L47 73.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
     </svg>`
   },
   cosmic_white_tiger: {
@@ -1587,35 +1811,52 @@ export const SECRET_AVATARS = {
     textClass: 'text-cyan-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
       <defs>
-        <radialGradient id="b0-t-bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
-          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+        <radialGradient id="b0-tig-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#0369a1" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#090d1f" stop-opacity="0.98"/>
         </radialGradient>
-        <linearGradient id="b0-t-bow" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/>
+        <linearGradient id="b0-tig-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="45%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#a855f7"/>
         </linearGradient>
       </defs>
-      <circle cx="50" cy="50" r="45" fill="url(#b0-t-bg)"/>
-      <circle cx="46" cy="46" r="34" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3"/>
-      <path d="M18 24 L19.5 27 L22.5 28.5 L19.5 30 L18 33 L16.5 30 L13.5 28.5 L16.5 27 Z" fill="#38bdf8"/>
-      <ellipse cx="46" cy="76" rx="18" ry="14" fill="#f8fafc"/>
-      <path d="M32 72 L40 74 M52 74 L60 72" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-      <polygon points="36,21 39,11 46,17 53,11 56,21" fill="#fde047" stroke="#38bdf8" stroke-width="1"/>
-      <circle cx="30" cy="32" r="7" fill="#ffffff"/>
-      <circle cx="30" cy="32" r="3.5" fill="#38bdf8"/>
-      <circle cx="62" cy="32" r="7" fill="#ffffff"/>
-      <circle cx="62" cy="32" r="3.5" fill="#38bdf8"/>
-      <circle cx="46" cy="47" r="19" fill="#ffffff"/>
-      <path d="M41 31 L46 36 L51 31 M29 45 L35 46 M57 46 L63 45" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-      <circle cx="38" cy="46" r="3.5" fill="#0f172a"/><circle cx="38.8" cy="45" r="1.4" fill="#fde047"/>
-      <circle cx="54" cy="46" r="3.5" fill="#0f172a"/><circle cx="54.8" cy="45" r="1.4" fill="#fde047"/>
-      <polygon points="46,53 43,49.5 49,49.5" fill="#38bdf8"/>
-      <path d="M42 56 Q46 59 50 56" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M72 13 C86 27, 86 73, 72 87" fill="none" stroke="url(#b0-t-bow)" stroke-width="4.5" stroke-linecap="round"/>
-      <polyline points="72,13 38,54 72,87" fill="none" stroke="#ffffff" stroke-width="1.6"/>
-      <line x1="36" y1="54" x2="91" y2="54" stroke="#ffffff" stroke-width="3.2"/>
-      <polygon points="98,54 86,47 90,54 86,61" fill="#38bdf8"/>
-      <path d="M38 54 L31 49 M38 54 L31 59" stroke="#facc15" stroke-width="2.4"/>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-tig-bg)"/>
+      <path d="M16 24 L17.3 26.8 L20 28 L17.3 29.2 L16 32 L14.7 29.2 L12 28 L14.7 26.8 Z" fill="#38bdf8"/>
+      <polyline points="76,16 46,74 76,90" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.92"/>
+      <g transform="translate(42, 48) scale(0.82) translate(-50, -50)">
+        <polygon points="39,23 41,13 50,19 59,13 61,23" fill="#fde047" stroke="#38bdf8" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M26 86 C30 74 39 70 50 70 C61 70 70 74 74 86 Z" fill="#e2e8f0"/>
+        <path d="M30 82 Q50 76 70 82" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="27" cy="33" r="8.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+        <circle cx="28" cy="34" r="5" fill="#ffffff"/>
+        <circle cx="73" cy="33" r="8.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+        <circle cx="72" cy="34" r="5" fill="#ffffff"/>
+        <path d="M50 26 C64 26 73 34 76 45 L83 51 L78 57 L81 63 L71 66 C66 74 58 79 50 79 C42 79 34 74 29 66 L19 63 L22 57 L17 51 L24 45 C27 34 36 26 50 26 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+        <path d="M29 36 C36 28 64 28 71 36 C65 32 35 32 29 36 Z" fill="#e2e8f0"/>
+        <path d="M43 31 L57 31 M45 35 L55 35 M43 39 L57 39 M50 30 L50 40" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M24 43 L34 45 M21 51 L33 52 M24 59 L35 58" fill="none" stroke="#1e293b" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M76 43 L66 45 M79 51 L67 52 M76 59 L65 58" fill="none" stroke="#1e293b" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M26 47 L33 48.5 M74 47 L67 48.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M33 46 L44 49 L41 53 L34 51 Z" fill="#0f172a"/>
+        <ellipse cx="38.8" cy="49.6" rx="2.4" ry="1.7" fill="#facc15"/>
+        <ellipse cx="39" cy="49.6" rx="0.9" ry="1.6" fill="#0f172a"/>
+        <path d="M67 46 L56 49 L59 53 L66 51 Z" fill="#0f172a"/>
+        <ellipse cx="61.2" cy="49.6" rx="2.4" ry="1.7" fill="#facc15"/>
+        <ellipse cx="61" cy="49.6" rx="0.9" ry="1.6" fill="#0f172a"/>
+        <ellipse cx="43.5" cy="65.5" rx="6.5" ry="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+        <ellipse cx="56.5" cy="65.5" rx="6.5" ry="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+        <path d="M44.5 57.5 Q50 56 55.5 57.5 L52.5 63 Q50 64.5 47.5 63 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="0.9"/>
+        <path d="M50 63.5 L50 67.5 M42 69 Q46 72 50 68 Q54 72 58 69" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>
+        <polygon points="44,69.5 45.5,73.5 47,69.5" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>
+        <polygon points="53,69.5 54.5,73.5 56,69.5" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>
+      </g>
+      <path d="M74 14 C85 22 88 37 84 53 C88 69 85 83 74 91" fill="none" stroke="url(#b0-tig-bow)" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M74 14 C85 22 88 37 84 53 C88 69 85 83 74 91" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
+      <polygon points="84,50 86.5,53 84,56 81.5,53" fill="#fde047"/>
+      <line x1="44" y1="74" x2="91" y2="74" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round"/>
+      <polygon points="98,74 86.5,68 89.5,74 86.5,80" fill="#38bdf8" stroke="#ffffff" stroke-width="0.7"/>
+      <path d="M47 74 L41 69.5 M47 74 L41 78.5 M51 74 L46 70.5 M51 74 L46 77.5" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
     </svg>`
   },
   prism_wyrm: {
@@ -1624,38 +1865,61 @@ export const SECRET_AVATARS = {
     species: 'Apex · Lv 15 Max',
     emoji: '💎',
     title: 'Eternal Prism Wyrm',
-    traits: 'Diamond-gold dragon • Twin halo • Lv 15 Apex',
+    traits: 'Diamond-gold dragon • Crystal bow • Lv 15 Apex',
     borderClass: 'border-pink-400',
     bgClass: 'bg-fuchsia-500/25',
     badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-500/50',
     textClass: 'text-pink-400',
     svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
       <defs>
-        <radialGradient id="b0-p-bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#f472b6" stop-opacity="0.38"/>
-          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.94"/>
+        <radialGradient id="b0-wyrm-bg" cx="46%" cy="48%" r="54%">
+          <stop offset="0%" stop-color="#86198f" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#090d1f" stop-opacity="0.98"/>
         </radialGradient>
-        <linearGradient id="b0-p-body" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f472b6"/>
+        <linearGradient id="b0-wyrm-scale" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="48%" stop-color="#fde047"/>
+          <stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+        <linearGradient id="b0-wyrm-horn" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f59e0b"/>
+          <stop offset="60%" stop-color="#fef08a"/>
+          <stop offset="100%" stop-color="#ffffff"/>
+        </linearGradient>
+        <linearGradient id="b0-wyrm-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.92"/>
+          <stop offset="50%" stop-color="#a855f7" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#f472b6" stop-opacity="0.92"/>
         </linearGradient>
       </defs>
-      <circle cx="50" cy="50" r="45" fill="url(#b0-p-bg)"/>
-      <circle cx="46" cy="46" r="35" fill="none" stroke="#fde047" stroke-width="1.4" stroke-opacity="0.75"/>
-      <path d="M26 58 Q8 40 14 22 Q26 34 34 46 Z" fill="#a855f7"/>
-      <path d="M62 58 Q76 42 70 26 Q62 36 58 46 Z" fill="#38bdf8"/>
-      <ellipse cx="46" cy="76" rx="18" ry="14" fill="url(#b0-p-body)"/>
-      <path d="M33 31 Q22 14 30 10 Q37 20 40 29 Z" fill="#fde047" stroke="#ffffff" stroke-width="0.9"/>
-      <path d="M55 29 Q62 14 70 12 Q65 22 59 31 Z" fill="#fde047" stroke="#ffffff" stroke-width="0.9"/>
-      <circle cx="46" cy="46" r="19" fill="url(#b0-p-body)"/>
-      <polygon points="46,32 50,37 46,42 42,37" fill="#ffffff"/>
-      <circle cx="38" cy="45" r="3.6" fill="#0f172a"/><circle cx="39" cy="44" r="1.4" fill="#38bdf8"/>
-      <circle cx="54" cy="45" r="3.6" fill="#0f172a"/><circle cx="55" cy="44" r="1.4" fill="#f472b6"/>
-      <path d="M41 54 Q46 58 51 54" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M72 13 C86 27, 86 73, 72 87" fill="none" stroke="url(#b0-p-body)" stroke-width="4.5" stroke-linecap="round"/>
-      <polyline points="72,13 38,54 72,87" fill="none" stroke="#ffffff" stroke-width="1.6"/>
-      <line x1="36" y1="54" x2="91" y2="54" stroke="#fef08a" stroke-width="3.2"/>
-      <polygon points="98,54 86,47 90,54 86,61" fill="#f472b6"/>
-      <path d="M38 54 L31 49 M38 54 L31 59" stroke="#38bdf8" stroke-width="2.4"/>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-wyrm-bg)"/>
+      <polyline points="76,16 48,70 76,90" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.92"/>
+      <g transform="translate(40, 49) scale(0.82) translate(-50, -50)">
+        <path d="M40 64 L10 38 L22 36 L14 22 L32 34 L28 19 L46 44 Z" fill="url(#b0-wyrm-wing)" stroke="#e0f2fe" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M26 88 C24 72 30 58 40 46 L57 52 C51 64 53 76 62 88 Z" fill="url(#b0-wyrm-scale)" stroke="#0f172a" stroke-width="0.8"/>
+        <path d="M44 58 L54 61 L51 67 L41 64 Z M46 68 L56 71 L54 78 L44 74 Z M48 79 L59 81 L58 87 L47 85 Z" fill="#fef9c3" stroke="#f59e0b" stroke-width="0.7"/>
+        <path d="M51 32 C42 22 34 15 24 12 C31 20 36 27 42 36 Z" fill="url(#b0-wyrm-horn)" stroke="#b45309" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M58 30 C54 19 49 12 42 9 C46 17 48 23 51 31 Z" fill="url(#b0-wyrm-horn)" stroke="#b45309" stroke-width="0.8" stroke-linejoin="round"/>
+        <polygon points="44,44 26,48 39,53" fill="#38bdf8" stroke="#ffffff" stroke-width="0.6"/>
+        <polygon points="44,50 28,57 42,58" fill="#f472b6" stroke="#ffffff" stroke-width="0.6"/>
+        <path d="M48 53 L78 55 L74 62 C64 64 53 62 45 57 Z" fill="url(#b0-wyrm-scale)" stroke="#0f172a" stroke-width="0.8"/>
+        <path d="M52 54 L76 54 L72 59 L51 57 Z" fill="#4c0519"/>
+        <polygon points="60,52 62,57 64,52" fill="#ffffff"/>
+        <polygon points="69,51 71,57 73,52" fill="#ffffff"/>
+        <polygon points="64,59 66,55 68,59" fill="#ffffff"/>
+        <path d="M40 42 C45 31 57 29 67 34 L82 39 L87 44 L84 51 L74 52 L55 52 L43 49 Z" fill="url(#b0-wyrm-scale)" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/>
+        <polygon points="79,39 87,31 85,42" fill="#ffffff" stroke="#38bdf8" stroke-width="0.8"/>
+        <path d="M53 36 L67 39 L63 44 L53 42 Z" fill="#0f172a"/>
+        <polygon points="56,38.5 64,40 61,42.5 55,41" fill="#fde047"/>
+        <line x1="60" y1="38.5" x2="59.5" y2="42.5" stroke="#0f172a" stroke-width="1.3"/>
+        <ellipse cx="81" cy="45.5" rx="1.6" ry="1" fill="#0f172a"/>
+      </g>
+      <path d="M74 14 C85 22 88 37 84 53 C88 69 85 83 74 91" fill="none" stroke="url(#b0-wyrm-scale)" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M74 14 C85 22 88 37 84 53 C88 69 85 83 74 91" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.7" stroke-linecap="round"/>
+      <polygon points="84,50 86.5,53 84,56 81.5,53" fill="#ffffff"/>
+      <line x1="46" y1="70" x2="91" y2="70" stroke="#fef08a" stroke-width="2.7" stroke-linecap="round"/>
+      <polygon points="98,70 86.5,64 89.5,70 86.5,76" fill="#f472b6" stroke="#ffffff" stroke-width="0.7"/>
+      <path d="M49 70 L43 65.5 M49 70 L43 74.5 M53 70 L48 66.5 M53 70 L48 73.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
     </svg>`
   }
 };

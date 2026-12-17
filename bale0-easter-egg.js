@@ -5,7 +5,7 @@
 //      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
 import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261214';
-import { SECRET_AVATARS, injectSecretAvatarFrameStyles, renderAvatarBadgeHtml } from './avatar-themes.js?v=20261217';
+import { SECRET_AVATARS, injectSecretAvatarFrameStyles, renderAvatarBadgeHtml } from './avatar-themes.js?v=20261217b';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
 export const BALE0_CLAIMED_TIERS_STORAGE_KEY = 'cal_bale0_claimed_tiers_v1';
