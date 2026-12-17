@@ -5,7 +5,7 @@
 //      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
 import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261214';
-import { SECRET_AVATARS } from './avatar-themes.js?v=20261214';
+import { SECRET_AVATARS, injectSecretAvatarFrameStyles, renderAvatarBadgeHtml } from './avatar-themes.js?v=20261217';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
 export const BALE0_CLAIMED_TIERS_STORAGE_KEY = 'cal_bale0_claimed_tiers_v1';
@@ -417,6 +417,7 @@ export function buildSilhouetteSvg(svgMarkup) {
 }
 
 function ensureStyles() {
+  injectSecretAvatarFrameStyles();
   if (typeof document === 'undefined' || document.getElementById('bale0-styles')) return;
   const style = document.createElement('style');
   style.id = 'bale0-styles';
@@ -425,31 +426,7 @@ function ensureStyles() {
       0% { transform: scale(0.95); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    @keyframes bale0-foil {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
     .bale0-pop { animation: bale0-pop 0.22s ease-out forwards; }
-    .bale0-frame-initiate { background: #34d399; }
-    .bale0-frame-mythic {
-      background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a, #b45309);
-      background-size: 250% 250%;
-      animation: bale0-foil 3.4s ease infinite;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
-    }
-    .bale0-frame-celestial {
-      background: linear-gradient(135deg, #fb7185, #f97316, #fde047, #a855f7, #38bdf8);
-      background-size: 280% 280%;
-      animation: bale0-foil 3s ease infinite;
-      box-shadow: 0 0 14px rgba(244, 63, 94, 0.55);
-    }
-    .bale0-frame-apex {
-      background: linear-gradient(135deg, #38bdf8, #a855f7, #f472b6, #facc15, #34d399, #38bdf8);
-      background-size: 300% 300%;
-      animation: bale0-foil 2.5s linear infinite;
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.65);
-    }
     .bale0-silhouette svg {
       filter: brightness(0) opacity(0.32);
       pointer-events: none;
@@ -1020,7 +997,12 @@ export function initBale0EasterEgg({
         const rank = medals[idx] || `#${idx + 1}`;
         const av = typeof getAvatarForAuthor === 'function' ? getAvatarForAuthor(row.name) : null;
         const avatarMarkup = av && av.svg
-          ? `<div class="w-6 h-6 rounded-full ${av.bgClass || 'bg-slate-100'} border ${av.borderClass || 'border-slate-200'} flex items-center justify-center shrink-0 p-0.5 overflow-hidden">${av.svg}</div>`
+          ? renderAvatarBadgeHtml(av, {
+              sizeClass: 'w-6 h-6',
+              borderWidthClass: 'border',
+              ringPadding: 'p-[2px]',
+              innerBgClass: 'bg-white'
+            })
           : `<span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 inline-flex items-center justify-center text-[11px] shrink-0">🏹</span>`;
         return `
           <div class="flex items-center justify-between gap-2.5 px-3 py-2 text-xs ${idx === 0 ? 'bg-amber-50/70' : ''}">

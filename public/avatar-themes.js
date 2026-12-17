@@ -1693,10 +1693,117 @@ export function getActiveThemePack(themeName = ACTIVE_AVATAR_THEME) {
   return AVATAR_THEME_PACKS[themeName] || AVATAR_THEME_PACKS.default;
 }
 
+export const SECRET_AVATAR_FRAME_CLASSES = {
+  bandit_raccoon: 'bale0-frame-initiate',
+  sherwood_fox: 'bale0-frame-initiate',
+  night_owl: 'bale0-frame-initiate',
+  golden_dragon: 'bale0-frame-mythic',
+  solar_lion: 'bale0-frame-mythic',
+  gilded_griffin: 'bale0-frame-mythic',
+  imperial_wolf: 'bale0-frame-mythic',
+  ember_phoenix: 'bale0-frame-celestial',
+  lunar_stag: 'bale0-frame-celestial',
+  starlight_pegasus: 'bale0-frame-celestial',
+  astral_kitsune: 'bale0-frame-apex',
+  cosmic_white_tiger: 'bale0-frame-apex',
+  prism_wyrm: 'bale0-frame-apex'
+};
+
+export function getSecretAvatarFrameClass(avatarId) {
+  return SECRET_AVATAR_FRAME_CLASSES[String(avatarId || '').trim()] || '';
+}
+
+export function injectSecretAvatarFrameStyles() {
+  if (typeof document === 'undefined' || document.getElementById('bale0-frame-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'bale0-frame-styles';
+  style.textContent = `
+    @keyframes bale0-foil {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes bale0-initiate-pulse {
+      0%, 100% { box-shadow: 0 0 6px rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 13px rgba(52, 211, 153, 0.85); }
+    }
+    @keyframes bale0-mythic-pulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+      50% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); }
+    }
+    @keyframes bale0-celestial-pulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(244, 63, 94, 0.55), 0 0 18px rgba(168, 85, 247, 0.35); }
+      50% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.9), 0 0 28px rgba(56, 189, 248, 0.7); }
+    }
+    @keyframes bale0-apex-pulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(168, 85, 247, 0.7), 0 0 22px rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.95), 0 0 34px rgba(236, 72, 153, 0.75); }
+    }
+    .bale0-frame-initiate {
+      background: linear-gradient(135deg, #34d399, #10b981, #a7f3d0, #059669);
+      background-size: 220% 220%;
+      animation: bale0-foil 3.8s ease infinite, bale0-initiate-pulse 2.8s ease-in-out infinite;
+    }
+    .bale0-frame-mythic {
+      background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a, #b45309);
+      background-size: 250% 250%;
+      animation: bale0-foil 3.4s ease infinite, bale0-mythic-pulse 2.4s ease-in-out infinite;
+    }
+    .bale0-frame-celestial {
+      background: linear-gradient(135deg, #fb7185, #f97316, #fde047, #a855f7, #38bdf8);
+      background-size: 280% 280%;
+      animation: bale0-foil 3s ease infinite, bale0-celestial-pulse 2.2s ease-in-out infinite;
+    }
+    .bale0-frame-apex {
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #f472b6, #facc15, #34d399, #38bdf8);
+      background-size: 300% 300%;
+      animation: bale0-foil 2.5s linear infinite, bale0-apex-pulse 2s ease-in-out infinite;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+export function renderAvatarBadgeHtml(av, {
+  sizeClass = 'w-10 h-10',
+  borderWidthClass = 'border-2',
+  ringPadding = 'p-[2.5px]',
+  innerBgClass = 'bg-slate-900',
+  extraClass = ''
+} = {}) {
+  const avatar = av || DEFAULT_NEUTRAL_AVATAR;
+  const frameClass = getSecretAvatarFrameClass(avatar.id);
+  if (frameClass) {
+    injectSecretAvatarFrameStyles();
+    return `<div class="${sizeClass} rounded-full ${ringPadding} ${frameClass} shrink-0 ${extraClass}"><div class="w-full h-full rounded-full ${innerBgClass} flex items-center justify-center p-0.5 overflow-hidden">${avatar.svg}</div></div>`;
+  }
+  return `<div class="${sizeClass} rounded-full ${avatar.bgClass || 'bg-slate-100'} ${borderWidthClass} ${avatar.borderClass || 'border-slate-300'} flex items-center justify-center shrink-0 p-0.5 overflow-hidden ${extraClass}">${avatar.svg}</div>`;
+}
+
+export function applyAvatarBadgeToElement(el, av, {
+  sizeClass = 'w-14 h-14',
+  borderWidthClass = 'border-2',
+  ringPadding = 'p-[3px]',
+  innerBgClass = 'bg-white',
+  extraClass = ''
+} = {}) {
+  if (!el) return;
+  const avatar = av || DEFAULT_NEUTRAL_AVATAR;
+  const frameClass = getSecretAvatarFrameClass(avatar.id);
+  if (frameClass) {
+    injectSecretAvatarFrameStyles();
+    el.className = `${sizeClass} rounded-full ${ringPadding} ${frameClass} shrink-0 ${extraClass}`;
+    el.innerHTML = `<div class="w-full h-full rounded-full ${innerBgClass} flex items-center justify-center p-0.5 overflow-hidden">${avatar.svg}</div>`;
+  } else {
+    el.className = `${sizeClass} rounded-full ${avatar.bgClass || 'bg-slate-100'} ${borderWidthClass} ${avatar.borderClass || 'border-slate-300'} flex items-center justify-center shrink-0 p-0.5 overflow-hidden ${extraClass}`;
+    el.innerHTML = avatar.svg;
+  }
+}
+
 // Lookup map for every valid avatar ID under the requested theme pack.
 // Always includes HOLIDAY_ICON_AVATARS and SECRET_AVATARS so historical,
 // seasonal, or unlocked secret badges render cleanly in any theme.
 export function getThemeAvatars(themeName = ACTIVE_AVATAR_THEME) {
+  injectSecretAvatarFrameStyles();
   const pack = getActiveThemePack(themeName);
   return {
     ...HOLIDAY_ICON_AVATARS,

@@ -7,6 +7,7 @@ import {
   writeCache,
   animateReveal
 } from './loading-ui.js?v=20261212a';
+import { renderAvatarBadgeHtml } from './avatar-themes.js?v=20261217';
 
 export const MESSAGE_MAX_CHARS = 400;
 export const MESSAGE_AUTHOR_MAX_CHARS = 60;
@@ -301,11 +302,13 @@ export function initMessageBoard({
     if (typeof getAvatarForAuthor !== 'function') return '';
     const av = getAvatarForAuthor(author);
     if (!av || !av.svg) return '';
-    return `
-      <div class="w-7 h-7 rounded-full ${av.bgClass || 'bg-slate-100'} border ${av.borderClass || 'border-slate-300'} flex items-center justify-center shrink-0 overflow-hidden p-0.5 mt-0.5">
-        ${av.svg}
-      </div>
-    `;
+    return renderAvatarBadgeHtml(av, {
+      sizeClass: 'w-7 h-7',
+      borderWidthClass: 'border',
+      ringPadding: 'p-[2px]',
+      innerBgClass: 'bg-white',
+      extraClass: 'mt-0.5'
+    });
   }
 
   function renderList() {

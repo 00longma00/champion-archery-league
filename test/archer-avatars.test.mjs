@@ -21,7 +21,9 @@ import {
   DEFAULT_NEUTRAL_AVATAR,
   getActiveThemePack,
   getThemeAvatars,
-  resolvePresetAvatar
+  resolvePresetAvatar,
+  getSecretAvatarFrameClass,
+  renderAvatarBadgeHtml
 } from '../avatar-themes.js';
 
 const history = [
@@ -193,5 +195,25 @@ test('3 secret legend avatars are valid picks, render in every theme, and are ne
   });
   assert.equal(plan.get('long ma').avatarId, 'sherwood_fox');
   assert.equal(plan.get('long ma').source, 'picked');
+});
+
+test('every secret avatar maps to an animated rarity frame class and renders with flashing frame markup', () => {
+  assert.equal(getSecretAvatarFrameClass('bandit_raccoon'), 'bale0-frame-initiate');
+  assert.equal(getSecretAvatarFrameClass('golden_dragon'), 'bale0-frame-mythic');
+  assert.equal(getSecretAvatarFrameClass('solar_lion'), 'bale0-frame-mythic');
+  assert.equal(getSecretAvatarFrameClass('ember_phoenix'), 'bale0-frame-celestial');
+  assert.equal(getSecretAvatarFrameClass('prism_wyrm'), 'bale0-frame-apex');
+  assert.equal(getSecretAvatarFrameClass('tabby_cat'), '');
+
+  for (const id of SECRET_AVATAR_IDS) {
+    const cls = getSecretAvatarFrameClass(id);
+    assert.ok(cls.startsWith('bale0-frame-'), `${id} has an animated frame class`);
+    const html = renderAvatarBadgeHtml(SECRET_AVATARS[id], { sizeClass: 'w-10 h-10', innerBgClass: 'bg-slate-900' });
+    assert.ok(html.includes(cls), `${id} badge HTML includes ${cls}`);
+    assert.ok(html.includes('bg-slate-900'), `${id} badge HTML uses innerBgClass`);
+  }
+
+  const regularHtml = renderAvatarBadgeHtml(CLASSIC_PET_AVATARS.tabby_cat, { sizeClass: 'w-10 h-10' });
+  assert.equal(regularHtml.includes('bale0-frame-'), false, 'regular avatars do not get secret animated frames');
 });
 

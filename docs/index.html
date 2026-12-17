@@ -536,12 +536,12 @@
   import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261214';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261213b';
+  import { initMessageBoard } from './message-board.js?v=20261217';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261214';
-  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261214';
+  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261217';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
-  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261214b';
+  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261217';
   import {
     injectLoadingStyles,
     topProgress,
@@ -700,9 +700,7 @@
           return `
             <button type="button" onclick="selectAvatar('${av.id}', true)"
               class="flex items-center gap-2 p-2 rounded-xl border text-left transition ${isSelected ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400 shadow-sm' : (isSecret ? 'bg-amber-50/40 border-amber-300 hover:border-amber-400' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50')}">
-              <div class="w-8 h-8 rounded-full ${av.bgClass} border ${av.borderClass} flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
-                ${av.svg}
-              </div>
+              ${renderAvatarBadgeHtml(av, { sizeClass: 'w-8 h-8', borderWidthClass: 'border', ringPadding: 'p-[2px]', innerBgClass: 'bg-white' })}
               <div class="min-w-0">
                 <div class="text-[11px] font-bold text-slate-900 truncate">${av.emoji} ${shortLabel}</div>
                 ${isSecret ? '<div class="text-[9px] font-bold text-amber-700 truncate">✨ Secret Unlocked</div>' : ((av.species && av.species !== "Cat Archer" && av.species !== "Dog Archer" && av.species !== "New Archer") ? `<div class="text-[9px] text-slate-500 truncate">${av.species}</div>` : "")}
@@ -719,8 +717,12 @@
       document.getElementById('selected-avatar-id').value = av.id;
 
       const circle = document.getElementById('live-avatar-circle');
-      circle.className = `w-14 h-14 rounded-full ${av.bgClass} border-2 ${av.borderClass} flex items-center justify-center shrink-0 shadow-sm p-0.5 overflow-hidden`;
-      circle.innerHTML = av.svg;
+      applyAvatarBadgeToElement(circle, av, {
+        sizeClass: 'w-14 h-14',
+        ringPadding: 'p-[3px]',
+        innerBgClass: 'bg-white',
+        extraClass: 'shadow-sm'
+      });
 
       const nameInput = document.getElementById('archer-name').value.trim();
       document.getElementById('live-avatar-name').textContent = nameInput ? `${archerDirectory.display(nameInput)}'s Archer Badge` : 'Your Archer Badge';
@@ -1108,9 +1110,7 @@
         return `
           <div class="py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-3 min-w-0">
-              <div class="w-10 h-10 rounded-full ${av.bgClass} border-2 ${av.borderClass} flex items-center justify-center shrink-0 p-0.5 shadow-sm">
-                ${av.svg}
-              </div>
+              ${renderAvatarBadgeHtml(av, { sizeClass: 'w-10 h-10', ringPadding: 'p-[2.5px]', innerBgClass: 'bg-slate-900', extraClass: 'shadow-sm' })}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <p class="text-xs font-extrabold text-white truncate">${escapeHtml(r.archerName)}</p>

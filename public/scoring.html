@@ -2188,7 +2188,7 @@
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
     import { ACTIVE_AVATAR_THEME, isPresetAvatar } from './archer-avatars.js?v=20261214';
-    import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR } from './avatar-themes.js?v=20261214';
+    import { getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261217';
     import { applySiteTheme } from './site-themes.js?v=20261209a';
     import {
       injectLoadingStyles,
@@ -2323,11 +2323,12 @@
 
     function renderArcherAvatarCircle(name, explicitAvatarId, sizeClass = 'w-11 h-11') {
       const av = getAvatarForArcher(name, explicitAvatarId);
-      return `
-        <div class="${sizeClass} rounded-full ${av.bgClass} border-2 ${av.borderClass} flex items-center justify-center shrink-0 p-0.5 shadow-inner">
-          ${av.svg}
-        </div>
-      `;
+      return renderAvatarBadgeHtml(av, {
+        sizeClass,
+        ringPadding: 'p-[2.5px]',
+        innerBgClass: 'bg-slate-900',
+        extraClass: 'shadow-inner'
+      });
     }
 
     // Find the first unfinished end for a Scoring Group (where at least 1 archer in the group hasn't completed their arrows)
@@ -6024,8 +6025,12 @@
       const catMeta = getBowCategoryMeta(p.bow_category);
       const av = getAvatarForArcher(p.name, p.avatar_id);
       const catIconHolder = document.getElementById('sc-modal-cat-icon');
-      catIconHolder.className = `w-12 h-12 rounded-full ${av.bgClass} border-2 ${av.borderClass} p-0.5 flex items-center justify-center shrink-0 shadow-inner`;
-      catIconHolder.innerHTML = av.svg;
+      applyAvatarBadgeToElement(catIconHolder, av, {
+        sizeClass: 'w-12 h-12',
+        ringPadding: 'p-[2.5px]',
+        innerBgClass: 'bg-slate-900',
+        extraClass: 'shadow-inner'
+      });
       document.getElementById('sc-modal-bale').textContent = p.designation || `${p.bale_number}${p.position}`;
       document.getElementById('sc-modal-name').textContent = p.name;
       document.getElementById('sc-modal-meta').innerHTML =
