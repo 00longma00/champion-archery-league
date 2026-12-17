@@ -264,6 +264,62 @@ export async function submitRsvp({ name, status, avatarId, bowCategory }) {
   return { success: true };
 }
 
+// 2b. Save / Update Archer Badge & Style without submitting an RSVP
+export async function saveArcherProfile({ name, avatarId, bowCategory }) {
+  const currentSunday = getUpcomingSundayStr();
+  const MAX_ARCHERS = 50;
+
+  const cleanName = archerDirectory.display(name);
+  const cleanLower = archerDirectory.key(cleanName);
+  if (!cleanLower) throw new Error('Please enter your name.');
+
+  const [rosterSnap, rsvpDateSnap] = await Promise.all([
+    getDocs(collection(db, "roster")),
+    getDocs(query(collection(db, "rsvps"), where("date", "==", currentSunday)))
+  ]);
+  const rosterDocs = rosterDocsFrom(rosterSnap);
+
+  const rosterId = archerDirectory.rosterDocId(cleanName, rosterDocs);
+  const rosterRef = doc(db, "roster", rosterId);
+  if (!rosterDocs.some(r => r.id === rosterId) && rosterDocs.length >= MAX_ARCHERS) {
+    throw new Error(`League roster is full (maximum ${MAX_ARCHERS} archers allowed).`);
+  }
+
+  const finalAvatarId = isPresetAvatar(avatarId)
+    ? avatarId
+    : rosterAvatarsByArcher(rosterDocs).get(cleanLower)
+      || await previousBadgeFor(cleanName, rosterDocs)
+      || leastUsedAvatar(rosterDocs.map(r => r.avatarId));
+
+  const updateData = {
+    name: cleanName,
+    avatarId: finalAvatarId
+  };
+  if (bowCategory) updateData.bowCategory = bowCategory;
+
+  await setDoc(rosterRef, updateData, { merge: true });
+
+  // If this archer already has an RSVP for the upcoming session, keep its badge/style in sync
+  // without changing their attendance status or creating a new RSVP.
+  const existingRsvpDoc = rsvpDateSnap.docs.find(
+    d => archerDirectory.key(d.data().archerName) === cleanLower
+  );
+  if (existingRsvpDoc) {
+    const rsvpPatch = { avatarId: finalAvatarId };
+    if (bowCategory) rsvpPatch.bowCategory = bowCategory;
+    await setDoc(doc(db, "rsvps", existingRsvpDoc.id), rsvpPatch, { merge: true });
+  }
+
+  forgetRosterCache();
+
+  return {
+    success: true,
+    name: cleanName,
+    avatarId: finalAvatarId,
+    bowCategory: updateData.bowCategory || null
+  };
+}
+
 // 3. Update Admin Status (ON/OFF/PENDING, league time)
 export async function updateAdminStatus({ status, leagueTime }) {
   const currentSunday = getUpcomingSundayStr();

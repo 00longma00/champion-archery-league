@@ -378,6 +378,17 @@
             </select>
           </div>
 
+          <!-- Standalone Save Badge bar (saves badge & archery style without RSVPing) -->
+          <div id="badge-save-bar" class="hidden pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+            <span id="badge-save-status" class="text-[11px] font-semibold text-slate-600">Save badge without RSVPing</span>
+            <button type="button" id="btn-save-badge" onclick="handleSaveBadgeOnly()"
+              style="color:#ffffff !important;"
+              class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-500 border border-emerald-700 px-3 py-1.5 rounded-lg transition shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-check" style="color:#ffffff !important;"></i>
+              <span>Save Badge</span>
+            </button>
+          </div>
+
           <!-- Collapsible picker: preset badges & active theme pack tabs -->
           <div id="avatar-picker-grid" class="hidden pt-3 border-t border-slate-200 space-y-2.5">
             <div id="avatar-picker-tabs" class="hidden flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
@@ -533,7 +544,7 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261214';
+  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261217d';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
   import { initMessageBoard } from './message-board.js?v=20261217b';
@@ -541,7 +552,7 @@
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261214';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261217b';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
-  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261217c';
+  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261217d';
   import {
     injectLoadingStyles,
     topProgress,
@@ -605,6 +616,7 @@
 
     function onBowCategoryChange() {
       manualBowCategoryOverride = true;
+      syncBadgeSaveBar();
     }
 
     // Badge for an archer: the one on their roster entry (any spelling of the name),
@@ -738,6 +750,112 @@
 
       document.getElementById('live-avatar-traits').textContent = av.traits;
       renderAvatarPickerButtons();
+      syncBadgeSaveBar();
+    }
+
+    let badgeSavedNoticeTimer = null;
+
+    function syncBadgeSaveBar({ savedMessage = '' } = {}) {
+      const bar = document.getElementById('badge-save-bar');
+      const statusEl = document.getElementById('badge-save-status');
+      const saveBtn = document.getElementById('btn-save-badge');
+      const grid = document.getElementById('avatar-picker-grid');
+      if (!bar || !statusEl || !saveBtn) return;
+
+      if (badgeSavedNoticeTimer) {
+        clearTimeout(badgeSavedNoticeTimer);
+        badgeSavedNoticeTimer = null;
+      }
+
+      if (savedMessage) {
+        bar.classList.remove('hidden');
+        statusEl.textContent = savedMessage;
+        statusEl.className = 'text-[11px] font-bold text-emerald-700';
+        saveBtn.classList.add('hidden');
+        badgeSavedNoticeTimer = setTimeout(() => {
+          badgeSavedNoticeTimer = null;
+          syncBadgeSaveBar();
+        }, 4500);
+        return;
+      }
+
+      const pickerOpen = Boolean(grid && !grid.classList.contains('hidden'));
+      const hasChanges = manualAvatarOverride || manualBowCategoryOverride;
+      if (!pickerOpen && !hasChanges) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const name = document.getElementById('archer-name')?.value?.trim() || '';
+      bar.classList.remove('hidden');
+      saveBtn.classList.remove('hidden');
+      if (!name) {
+        statusEl.textContent = 'Enter your name above to save your badge';
+        statusEl.className = 'text-[11px] font-semibold text-amber-700';
+      } else if (hasChanges) {
+        statusEl.textContent = 'Unsaved badge / style change — no RSVP needed';
+        statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+      } else {
+        statusEl.textContent = 'Save badge & style without RSVPing';
+        statusEl.className = 'text-[11px] font-semibold text-slate-600';
+      }
+    }
+
+    async function handleSaveBadgeOnly() {
+      const nameInputEl = document.getElementById('archer-name');
+      const name = nameInputEl ? nameInputEl.value.trim() : '';
+      if (!name) {
+        syncBadgeSaveBar();
+        if (nameInputEl) nameInputEl.focus();
+        return;
+      }
+
+      const avatarId = document.getElementById('selected-avatar-id')?.value || '';
+      const bowCategory = document.getElementById('archer-bow-category')?.value || 'BAREBOW';
+      const saveBtn = document.getElementById('btn-save-badge');
+      const originalHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Saving...</span>`;
+      }
+
+      try {
+        const res = await saveArcherProfile({
+          name,
+          avatarId: isPresetAvatar(avatarId) ? avatarId : undefined,
+          bowCategory: bowCategory || undefined
+        });
+
+        const savedAs = res.name || archerDirectory.display(name);
+        if (nameInputEl) nameInputEl.value = savedAs;
+        lastSelectedArcherName = savedAs.toLowerCase();
+        try { localStorage.setItem('archery_league_name', savedAs); } catch (e) {}
+        updateArcherNameHint(savedAs);
+
+        manualAvatarOverride = false;
+        manualBowCategoryOverride = false;
+
+        const grid = document.getElementById('avatar-picker-grid');
+        if (grid && !grid.classList.contains('hidden')) {
+          grid.classList.add('hidden');
+          const toggleText = document.getElementById('avatar-toggle-btn-text');
+          if (toggleText) toggleText.textContent = 'Change Badge';
+          syncAvatarToggleNewBadge(false);
+        }
+
+        await loadState();
+        if (messageBoard) messageBoard.refresh({ silent: true });
+        onArcherNameChange();
+        syncBadgeSaveBar({ savedMessage: '✓ Badge & style saved to your profile!' });
+      } catch (err) {
+        console.error(err);
+        alert(err.message || ('Error saving badge: ' + err));
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = originalHtml || `<i class="fa-solid fa-check"></i> <span>Save Badge</span>`;
+        }
+      }
     }
 
     function toggleAvatarPicker() {
@@ -754,6 +872,7 @@
         activeAvatarPickerTab = (extraTab && isHolidayIconAvatar(currentId)) ? extraTab.id : 'pets';
         renderAvatarPickerButtons();
       }
+      syncBadgeSaveBar();
     }
 
     function equipFromGallery(avatarId) {
@@ -979,6 +1098,7 @@
         selectAvatar(rawName ? (ownBadge || badgeForNewArcher()) : null, false);
       } else {
         document.getElementById('live-avatar-name').textContent = `${archerDirectory.display(rawName)}'s Archer Badge`;
+        syncBadgeSaveBar();
       }
 
       if (!manualBowCategoryOverride || !rawName) {
@@ -1318,8 +1438,33 @@
       });
       initBale0EasterEgg({
         triggerEl: document.getElementById('bale0-secret-dot'),
-        onClaimAvatar: (avatarId) => {
+        onClaimAvatar: async (avatarId, archerNameFromGame) => {
+          const nameInputEl = document.getElementById('archer-name');
+          const resolvedName = (archerNameFromGame && String(archerNameFromGame).trim())
+            || (nameInputEl ? nameInputEl.value.trim() : '');
+          if (resolvedName && nameInputEl && !nameInputEl.value.trim()) {
+            nameInputEl.value = archerDirectory.display(resolvedName);
+            lastSelectedArcherName = nameInputEl.value.toLowerCase();
+          }
           selectAvatar(avatarId, true);
+          if (!resolvedName || !isPresetAvatar(avatarId)) return false;
+          try {
+            const bowCategory = document.getElementById('archer-bow-category')?.value || undefined;
+            const res = await saveArcherProfile({ name: resolvedName, avatarId, bowCategory });
+            const savedAs = res.name || archerDirectory.display(resolvedName);
+            if (nameInputEl) nameInputEl.value = savedAs;
+            lastSelectedArcherName = savedAs.toLowerCase();
+            try { localStorage.setItem('archery_league_name', savedAs); } catch (e) {}
+            manualAvatarOverride = false;
+            await loadState({ silent: true });
+            if (messageBoard) messageBoard.refresh({ silent: true });
+            onArcherNameChange();
+            syncBadgeSaveBar({ savedMessage: '✓ Secret badge saved to your profile!' });
+            return true;
+          } catch (err) {
+            console.warn('Auto-save secret avatar note:', err);
+            return false;
+          }
         },
         fetchLeaderboard: () => getBale0Leaderboard(15),
         submitScore: (entry) => submitBale0Score(entry),
@@ -1359,6 +1504,7 @@
     window.switchAvatarPickerTab = switchAvatarPickerTab;
     window.equipFromGallery = equipFromGallery;
     window.selectAvatar = selectAvatar;
+    window.handleSaveBadgeOnly = handleSaveBadgeOnly;
     window.onBowCategoryChange = onBowCategoryChange;
     window.selectStatus = selectStatus;
     window.onArcherNameChange = onArcherNameChange;

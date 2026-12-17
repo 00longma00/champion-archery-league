@@ -1936,35 +1936,49 @@ export function initBale0EasterEgg({
     });
 
     overlay.querySelectorAll('.bale0-claim-tier-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const tId = btn.dataset.claimTier;
         const chosenId = selectedTierChoices[tId];
         if (!tId || !chosenId) return;
         const res = claimTierAvatar(tId, chosenId);
         const finalId = res.avatarId || chosenId;
         activeClaimedTiers = getClaimedTiers();
-        if (typeof onClaimAvatar === 'function' && finalId) {
-          onClaimAvatar(finalId);
-        }
         syncCloudMilestone(continueLevel);
+        let savedToProfile = false;
+        if (typeof onClaimAvatar === 'function' && finalId) {
+          try {
+            savedToProfile = Boolean(await onClaimAvatar(finalId, activeArcherName));
+          } catch (e) {
+            savedToProfile = false;
+          }
+        }
         const av = SECRET_AVATARS[finalId];
         claimFeedbackMsg = av
-          ? `✅ Claimed & equipped ${av.emoji} ${av.shortLabel}! Submit or update your RSVP to save it to the league roster.`
+          ? (savedToProfile
+            ? `✅ Claimed & saved ${av.emoji} ${av.shortLabel} to your league profile!`
+            : `✅ Claimed & equipped ${av.emoji} ${av.shortLabel}! Enter your name and click Save Badge to save it.`)
           : '✅ Reward claimed & equipped!';
         renderClaimView(continueLevel);
       });
     });
 
     overlay.querySelectorAll('.bale0-equip-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const avId = btn.dataset.equipAvatar;
         if (!avId) return;
+        let savedToProfile = false;
         if (typeof onClaimAvatar === 'function') {
-          onClaimAvatar(avId);
+          try {
+            savedToProfile = Boolean(await onClaimAvatar(avId, activeArcherName));
+          } catch (e) {
+            savedToProfile = false;
+          }
         }
         const av = SECRET_AVATARS[avId];
         claimFeedbackMsg = av
-          ? `✅ Equipped ${av.emoji} ${av.shortLabel}! Submit or update your RSVP to save it to the league roster.`
+          ? (savedToProfile
+            ? `✅ Equipped & saved ${av.emoji} ${av.shortLabel} to your league profile!`
+            : `✅ Equipped ${av.emoji} ${av.shortLabel}! Enter your name and click Save Badge to save it.`)
           : '✅ Avatar equipped!';
         renderClaimView(continueLevel);
       });
