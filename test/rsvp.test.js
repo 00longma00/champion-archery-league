@@ -90,37 +90,32 @@ test('preset avatar selection correctly persists and clears custom avatar state'
   assert.equal(resolvedByName.id, 'bengal_cat', 'Saved preset avatar in roster must take precedence over stale custom avatar');
 });
 
-test('league status resolves to PENDING after previous session completes if nobody has checked in', () => {
-  function computeEffectiveLeagueStatus(event, rsvps = []) {
-    const yesCount = (rsvps || []).filter(r => r && r.status === 'YES').length;
+test('league status resets to PENDING on week rollover but preserves explicit status for current Sunday even with 0 YES RSVPs', () => {
+  function computeEffectiveLeagueStatus(event, currentSunday) {
     let status = (event && event.status) || 'PENDING';
-    if (yesCount === 0) {
+    if (event && event.date !== currentSunday) {
       status = 'PENDING';
     }
-    return { status, yesCount };
+    return { status };
   }
 
-  // Case 1: Previous league session ended with status 'ON', but next Sunday has 0 check-ins
+  // Case 1: Previous league session ended with status 'ON', and we rolled over to a new Sunday
   const previousCompletedSession = { status: 'ON', date: '2026-11-08' };
-  const emptyRsvps = [];
-  const res1 = computeEffectiveLeagueStatus(previousCompletedSession, emptyRsvps);
-  assert.equal(res1.status, 'PENDING', 'Status must reset to PENDING when nobody has checked in for upcoming session');
-  assert.equal(res1.yesCount, 0);
+  const res1 = computeEffectiveLeagueStatus(previousCompletedSession, '2026-11-15');
+  assert.equal(res1.status, 'PENDING', 'Stale status from a previous week must reset to PENDING');
 
-  // Case 2: Only 'NO' RSVPs exist (no check-in to shoot on line)
-  const onlyNoRsvps = [{ archerName: 'Alice', status: 'NO' }];
-  const res2 = computeEffectiveLeagueStatus(previousCompletedSession, onlyNoRsvps);
-  assert.equal(res2.status, 'PENDING', 'Status must remain PENDING if archers only RSVPed NO');
-  assert.equal(res2.yesCount, 0);
+  // Case 2: Organizer explicitly marks this Sunday as OFF (canceled) before anyone RSVPs YES
+  const canceledThisWeek = { status: 'OFF', date: '2026-12-20' };
+  const res2 = computeEffectiveLeagueStatus(canceledThisWeek, '2026-12-20');
+  assert.equal(res2.status, 'OFF', 'Explicit OFF status for the current Sunday must be preserved even with 0 YES RSVPs');
 
-  // Case 3: At least one archer checks in (status YES)
-  const checkedInRsvps = [
-    { archerName: 'Long', status: 'YES' },
-    { archerName: 'Alice', status: 'NO' }
-  ];
-  const activeEvent = { status: 'ON', date: '2026-11-15' };
-  const res3 = computeEffectiveLeagueStatus(activeEvent, checkedInRsvps);
-  assert.equal(res3.status, 'ON', 'Status retains active status once archers have checked in');
-  assert.equal(res3.yesCount, 1);
+  // Case 3: Organizer explicitly marks this Sunday as ON before anyone RSVPs YES
+  const confirmedThisWeek = { status: 'ON', date: '2026-12-20' };
+  const res3 = computeEffectiveLeagueStatus(confirmedThisWeek, '2026-12-20');
+  assert.equal(res3.status, 'ON', 'Explicit ON status for the current Sunday must be preserved even with 0 YES RSVPs');
+
+  // Case 4: Missing date (legacy doc) resets to PENDING
+  const legacyDoc = { status: 'ON' };
+  const res4 = computeEffectiveLeagueStatus(legacyDoc, '2026-12-20');
+  assert.equal(res4.status, 'PENDING', 'Legacy event without date must reset to PENDING');
 });
-

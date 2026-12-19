@@ -544,7 +544,7 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261217d';
+  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261218a';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
   import { initMessageBoard } from './message-board.js?v=20261217b';
@@ -969,13 +969,11 @@
       const yesCount = rsvps.filter(r => r.status === 'YES').length;
       const noCount = rsvps.filter(r => r.status === 'NO').length;
 
-      // Status Badge: Set league status to pending if nobody has checked in (yesCount === 0)
+      // Status Badge: Respect explicit status for the upcoming Sunday; only reset stale status from a previous week
       let status = (appState.event && appState.event.status) || 'PENDING';
-      if (yesCount === 0) {
+      if (appState.event && appState.event.date && appState.event.date !== appState.upcomingSunday) {
         status = 'PENDING';
-        if (appState.event) {
-          appState.event.status = 'PENDING';
-        }
+        appState.event.status = 'PENDING';
       }
 
       const statusBadge = document.getElementById('status-badge');
@@ -1291,8 +1289,8 @@
     function openAdminModal() {
       document.getElementById('admin-modal').classList.remove('hidden');
       if (appState && appState.event) {
-        const yesCount = (appState.rsvps || []).filter(r => r.status === 'YES').length;
-        const currentStatus = yesCount === 0 ? 'PENDING' : (appState.event.status || 'PENDING');
+        const isCurrentWeek = !appState.event.date || appState.event.date === appState.upcomingSunday;
+        const currentStatus = isCurrentWeek ? (appState.event.status || 'PENDING') : 'PENDING';
         document.getElementById('admin-status').value = currentStatus;
         document.getElementById('admin-time').value = appState.config.leagueTime || '6:00 PM';
       }
@@ -1315,7 +1313,7 @@
         await updateAdminStatus({ status, leagueTime });
         alert('League status updated successfully!');
         closeAdminModal();
-        loadState();
+        await loadState();
       } catch (err) {
         console.error(err);
         alert('Failed to update league status: ' + (err.message || err));

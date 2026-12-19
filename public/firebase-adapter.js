@@ -159,16 +159,13 @@ export async function getAppState() {
   }
   rsvps = latestRsvpPerArcher(rsvps);
 
-  // Count archers who have checked in (RSVP YES) for upcoming session
-  const checkedInCount = rsvps.filter(r => r.status === 'YES').length;
-
-  // After previous session completes / if nobody has checked in for this session, set status to PENDING
-  if (checkedInCount === 0) {
-    const previousStatus = event.status;
+  // After previous session completes (stored event is for an older date), reset status to PENDING for the upcoming Sunday.
+  // Preserve explicit status updates (ON / OFF / PENDING) already set for currentSunday even when nobody has RSVP'd YES yet.
+  if (event.date !== currentSunday) {
     event.status = 'PENDING';
     event.date = currentSunday;
-    // Auto-sync PENDING status to Firestore if it was previously set to ON or from a previous date
-    if (stateSnap && stateSnap.exists() && (previousStatus !== 'PENDING' || stateSnap.data().event?.date !== currentSunday)) {
+    // Auto-sync PENDING status to Firestore when rolling over from a previous date
+    if (stateSnap && stateSnap.exists()) {
       updateDoc(doc(db, "app_state", "current"), {
         "event.status": "PENDING",
         "event.date": currentSunday,
