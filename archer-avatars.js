@@ -33,8 +33,14 @@ export const SECRET_AVATAR_IDS = [
   'solar_lion', 'gilded_griffin', 'imperial_wolf',
   // Level 10 (Celestial)
   'ember_phoenix', 'lunar_stag', 'starlight_pegasus',
-  // Level 15 (Apex Max)
-  'astral_kitsune', 'cosmic_white_tiger', 'prism_wyrm'
+  // Level 15 (Apex)
+  'astral_kitsune', 'cosmic_white_tiger', 'prism_wyrm',
+  // Level 20 (Starlight Rare)
+  'abyssal_leviathan', 'storm_kirin', 'eclipse_raven',
+  // Level 25 (Obsidian Gold)
+  'millennium_anubis', 'pharaoh_cobra', 'relic_genbu',
+  // Level 30 (Crown Divine · Max)
+  'trinity_hydra', 'aether_sovereign', 'singularity_kraken'
 ];
 
 export const ALL_PRESET_AVATAR_IDS = [...PRESET_AVATAR_IDS, ...HOLIDAY_AVATAR_IDS, ...SECRET_AVATAR_IDS];

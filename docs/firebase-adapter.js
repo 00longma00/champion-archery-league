@@ -19,7 +19,7 @@ import { deriveHubKey, generateSaltHex, sha256Hex, HUB_KEY_VERSION } from "./hub
 import { leagueEventLockFields, computeEventLockStatus } from "./event-lock.js";
 import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
-import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261214";
+import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261220";
 import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209c";
 import { validateMessageInput, sortMessages, isValidReactionKey, normalizeReactions } from "./message-board.js?v=20261210b";
 import { getUpcomingSundayInLeagueTz, getSundayExpiryIso, normalizeLeagueStatus, resolveWeeklyEventStatus } from "./league-status.js?v=20261220a";
@@ -2243,7 +2243,7 @@ export async function getBale0Progress(name) {
   const bestLevel = Math.max(0, Math.floor(Number(data.bestLevel) || 0));
   const rawTiers = data.claimedTiers && typeof data.claimedTiers === "object" ? data.claimedTiers : {};
   const claimedTiers = {};
-  for (const key of ["first_try", "lv5", "lv10", "lv15"]) {
+  for (const key of ["first_try", "lv5", "lv10", "lv15", "lv20", "lv25", "lv30"]) {
     if (rawTiers[key]) claimedTiers[key] = String(rawTiers[key]);
   }
   return {
@@ -2278,7 +2278,7 @@ export async function saveBale0Progress({ name, currentLevel, bestLevel, hasTrie
   const existingTiers = existing.claimedTiers && typeof existing.claimedTiers === "object" ? existing.claimedTiers : {};
   const incomingTiers = claimedTiers && typeof claimedTiers === "object" ? claimedTiers : {};
   const mergedTiers = {};
-  for (const key of ["first_try", "lv5", "lv10", "lv15"]) {
+  for (const key of ["first_try", "lv5", "lv10", "lv15", "lv20", "lv25", "lv30"]) {
     const val = existingTiers[key] || incomingTiers[key];
     if (val) mergedTiers[key] = String(val);
   }

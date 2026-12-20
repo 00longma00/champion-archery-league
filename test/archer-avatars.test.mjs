@@ -23,6 +23,8 @@ import {
   getThemeAvatars,
   resolvePresetAvatar,
   getSecretAvatarFrameClass,
+  getSecretAvatarFoilClass,
+  getSecretAvatarPipHtml,
   renderAvatarBadgeHtml
 } from '../avatar-themes.js';
 
@@ -131,8 +133,8 @@ test('Christmas theme pack is active and preserves all 18 original classic pets 
 
 test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, and are not auto-assigned', () => {
   assert.equal(HOLIDAY_AVATAR_IDS.length, 9);
-  assert.equal(SECRET_AVATAR_IDS.length, 13);
-  assert.equal(ALL_PRESET_AVATAR_IDS.length, 40);
+  assert.equal(SECRET_AVATAR_IDS.length, 22);
+  assert.equal(ALL_PRESET_AVATAR_IDS.length, 49);
 
   const christmasPack = getActiveThemePack('christmas');
   assert.ok(christmasPack.extraTab, 'christmas pack exposes a separate holiday tab');
@@ -169,7 +171,7 @@ test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, 
   assert.equal(resolvePresetAvatar('unknown_id'), DEFAULT_NEUTRAL_AVATAR);
 });
 
-test('3 secret legend avatars are valid picks, render in every theme, and are never auto-assigned', () => {
+test('secret legend avatars (Lv 0 through Lv 30) are valid picks, render in every theme, and are never auto-assigned', () => {
   const defaultCatalog = getThemeAvatars('default');
   const christmasCatalog = getThemeAvatars('christmas');
 
@@ -190,20 +192,40 @@ test('3 secret legend avatars are valid picks, render in every theme, and are ne
   }
 
   const plan = planArcherAvatars({
-    roster: [{ name: 'Long Ma', avatarId: 'sherwood_fox' }],
+    roster: [{ name: 'Long Ma', avatarId: 'trinity_hydra' }],
     pastEntries: [{ name: 'Long', avatar_id: 'bengal_cat', date: '2026-10-24' }]
   });
-  assert.equal(plan.get('long ma').avatarId, 'sherwood_fox');
+  assert.equal(plan.get('long ma').avatarId, 'trinity_hydra');
   assert.equal(plan.get('long ma').source, 'picked');
 });
 
-test('every secret avatar maps to an animated rarity frame class and renders with flashing frame markup', () => {
+test('every secret avatar maps to an animated rarity frame class and renders with TCG foil and pips for Lv 20/25/30', () => {
   assert.equal(getSecretAvatarFrameClass('bandit_raccoon'), 'bale0-frame-initiate');
   assert.equal(getSecretAvatarFrameClass('golden_dragon'), 'bale0-frame-mythic');
   assert.equal(getSecretAvatarFrameClass('solar_lion'), 'bale0-frame-mythic');
   assert.equal(getSecretAvatarFrameClass('ember_phoenix'), 'bale0-frame-celestial');
   assert.equal(getSecretAvatarFrameClass('prism_wyrm'), 'bale0-frame-apex');
+  assert.equal(getSecretAvatarFrameClass('abyssal_leviathan'), 'bale0-frame-starlight');
+  assert.equal(getSecretAvatarFrameClass('storm_kirin'), 'bale0-frame-starlight');
+  assert.equal(getSecretAvatarFrameClass('eclipse_raven'), 'bale0-frame-starlight');
+  assert.equal(getSecretAvatarFrameClass('millennium_anubis'), 'bale0-frame-obsidian');
+  assert.equal(getSecretAvatarFrameClass('pharaoh_cobra'), 'bale0-frame-obsidian');
+  assert.equal(getSecretAvatarFrameClass('relic_genbu'), 'bale0-frame-obsidian');
+  assert.equal(getSecretAvatarFrameClass('trinity_hydra'), 'bale0-frame-divine');
+  assert.equal(getSecretAvatarFrameClass('aether_sovereign'), 'bale0-frame-divine');
+  assert.equal(getSecretAvatarFrameClass('singularity_kraken'), 'bale0-frame-divine');
   assert.equal(getSecretAvatarFrameClass('tabby_cat'), '');
+
+  assert.equal(getSecretAvatarFoilClass('abyssal_leviathan'), 'bale0-foil-starlight');
+  assert.equal(getSecretAvatarFoilClass('millennium_anubis'), 'bale0-foil-obsidian');
+  assert.equal(getSecretAvatarFoilClass('trinity_hydra'), 'bale0-foil-divine');
+  assert.equal(getSecretAvatarFoilClass('prism_wyrm'), '');
+
+  assert.ok(getSecretAvatarPipHtml('abyssal_leviathan').includes('✦'));
+  assert.ok(getSecretAvatarPipHtml('pharaoh_cobra').includes('★'));
+  assert.ok(getSecretAvatarPipHtml('aether_sovereign').includes('♛'));
+  assert.ok(getSecretAvatarPipHtml('trinity_hydra', { compact: true }).includes('bale0-pip-compact'));
+  assert.equal(getSecretAvatarPipHtml('solar_lion'), '');
 
   for (const id of SECRET_AVATAR_IDS) {
     const cls = getSecretAvatarFrameClass(id);
@@ -211,7 +233,20 @@ test('every secret avatar maps to an animated rarity frame class and renders wit
     const html = renderAvatarBadgeHtml(SECRET_AVATARS[id], { sizeClass: 'w-10 h-10', innerBgClass: 'bg-slate-900' });
     assert.ok(html.includes(cls), `${id} badge HTML includes ${cls}`);
     assert.ok(html.includes('bg-slate-900'), `${id} badge HTML uses innerBgClass`);
+    const foilCls = getSecretAvatarFoilClass(id);
+    if (foilCls) {
+      assert.ok(html.includes(foilCls), `${id} badge HTML includes ${foilCls}`);
+      assert.ok(html.includes('bale0-pip'), `${id} badge HTML includes rarity pip for roster display`);
+    }
   }
+
+  // Repeated renders of the same high-tier avatar namespace gradient IDs uniquely
+  const firstRender = renderAvatarBadgeHtml(SECRET_AVATARS.trinity_hydra, { sizeClass: 'w-10 h-10' });
+  const secondRender = renderAvatarBadgeHtml(SECRET_AVATARS.trinity_hydra, { sizeClass: 'w-10 h-10' });
+  assert.notEqual(firstRender, secondRender, 'repeated roster badges get distinct SVG gradient IDs');
+
+  const compactHtml = renderAvatarBadgeHtml(SECRET_AVATARS.trinity_hydra, { sizeClass: 'w-6 h-6' });
+  assert.ok(compactHtml.includes('bale0-pip-compact'), 'small leaderboard badges use compact rarity pip');
 
   const regularHtml = renderAvatarBadgeHtml(CLASSIC_PET_AVATARS.tabby_cat, { sizeClass: 'w-10 h-10' });
   assert.equal(regularHtml.includes('bale0-frame-'), false, 'regular avatars do not get secret animated frames');

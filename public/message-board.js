@@ -7,7 +7,7 @@ import {
   writeCache,
   animateReveal
 } from './loading-ui.js?v=20261212a';
-import { renderAvatarBadgeHtml } from './avatar-themes.js?v=20261217b';
+import { renderAvatarBadgeHtml } from './avatar-themes.js?v=20261220';
 
 export const MESSAGE_MAX_CHARS = 400;
 export const MESSAGE_AUTHOR_MAX_CHARS = 60;

@@ -544,15 +544,15 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261220a';
+  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261220b';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261217b';
+  import { initMessageBoard } from './message-board.js?v=20261220';
   import { archerDirectory } from './archer-names.js';
-  import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261214';
-  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261217b';
+  import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261220';
+  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261220';
   import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
-  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261217d';
+  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261220';
   import {
     injectLoadingStyles,
     topProgress,
@@ -715,7 +715,7 @@
               ${renderAvatarBadgeHtml(av, { sizeClass: 'w-8 h-8', borderWidthClass: 'border', ringPadding: 'p-[2px]', innerBgClass: 'bg-white' })}
               <div class="min-w-0">
                 <div class="text-[11px] font-bold text-slate-900 truncate">${av.emoji} ${shortLabel}</div>
-                ${isSecret ? '<div class="text-[9px] font-bold text-amber-700 truncate">✨ Secret Unlocked</div>' : ((av.species && av.species !== "Cat Archer" && av.species !== "Dog Archer" && av.species !== "New Archer") ? `<div class="text-[9px] text-slate-500 truncate">${av.species}</div>` : "")}
+                ${isSecret ? `<div class="text-[9px] font-bold text-amber-700 truncate">${av.species ? escapeHtml(av.species) : '✨ Secret Unlocked'}</div>` : ((av.species && av.species !== "Cat Archer" && av.species !== "Dog Archer" && av.species !== "New Archer") ? `<div class="text-[9px] text-slate-500 truncate">${av.species}</div>` : "")}
               </div>
             </button>
           `;

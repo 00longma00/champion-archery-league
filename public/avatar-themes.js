@@ -7,7 +7,7 @@
 // archer-avatars.js switches every archer's badge cleanly and reversibly without
 // touching Firestore records.
 
-import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261214';
+import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261220';
 
 export const CLASSIC_PET_AVATARS = {
   tabby_cat: {
@@ -1727,7 +1727,7 @@ export const SECRET_AVATARS = {
   astral_kitsune: {
     id: 'astral_kitsune',
     shortLabel: 'Astral Kitsune',
-    species: 'Apex · Lv 15 Max',
+    species: 'Apex · Lv 15',
     emoji: '✨',
     title: 'Astral Kitsune Grandmaster',
     traits: '9-tail cosmic fox • Floating crown • Lv 15 Apex',
@@ -1801,7 +1801,7 @@ export const SECRET_AVATARS = {
   cosmic_white_tiger: {
     id: 'cosmic_white_tiger',
     shortLabel: 'Cosmic Tiger',
-    species: 'Apex · Lv 15 Max',
+    species: 'Apex · Lv 15',
     emoji: '🐯',
     title: 'Cosmic White Tiger Grandmaster',
     traits: 'Celestial Byakko • Crown halo • Lv 15 Apex',
@@ -1862,7 +1862,7 @@ export const SECRET_AVATARS = {
   prism_wyrm: {
     id: 'prism_wyrm',
     shortLabel: 'Prism Wyrm',
-    species: 'Apex · Lv 15 Max',
+    species: 'Apex · Lv 15',
     emoji: '💎',
     title: 'Eternal Prism Wyrm',
     traits: 'Diamond-gold dragon • Crystal bow • Lv 15 Apex',
@@ -1921,6 +1921,641 @@ export const SECRET_AVATARS = {
       <polygon points="98,70 86.5,64 89.5,70 86.5,76" fill="#f472b6" stroke="#ffffff" stroke-width="0.7"/>
       <path d="M49 70 L43 65.5 M49 70 L43 74.5 M53 70 L48 66.5 M53 70 L48 73.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
     </svg>`
+  },
+  abyssal_leviathan: {
+    id: 'abyssal_leviathan',
+    shortLabel: 'Abyssal Leviathan',
+    species: 'Starlight · Lv 20',
+    emoji: '🌊',
+    title: 'Abyssal Leviathan Sovereign',
+    traits: 'Crystal sea-serpent • Hydro-prism bow • Lv 20 Starlight',
+    attribute: 'TIDAL',
+    bowSpec: 'Hydro-Prism Bow',
+    serial: 'B0-013/021',
+    tagline: 'Bioluminescent fin crest & faceted hydro-crystal broadhead',
+    borderClass: 'border-sky-300',
+    bgClass: 'bg-sky-950/90',
+    badgeClass: 'bale0-pill-starlight',
+    textClass: 'text-sky-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-lev-bg" cx="44%" cy="44%" r="55%">
+          <stop offset="0%" stop-color="#0e7490" stop-opacity="0.94"/>
+          <stop offset="65%" stop-color="#082f49" stop-opacity="0.97"/>
+          <stop offset="100%" stop-color="#020617" stop-opacity="0.99"/>
+        </radialGradient>
+        <linearGradient id="b0-lev-scale" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="40%" stop-color="#38bdf8"/>
+          <stop offset="82%" stop-color="#0284c7"/>
+          <stop offset="100%" stop-color="#1e3a8a"/>
+        </linearGradient>
+        <linearGradient id="b0-lev-fin" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#7dd3fc"/>
+          <stop offset="100%" stop-color="#818cf8"/>
+        </linearGradient>
+        <linearGradient id="b0-lev-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="35%" stop-color="#7dd3fc"/>
+          <stop offset="70%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#e0f2fe"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-lev-bg)"/>
+      <path d="M18 22 L19.2 25 L22 26.2 L19.2 27.4 L18 30.4 L16.8 27.4 L14 26.2 L16.8 25 Z" fill="#e0f2fe" opacity="0.9"/>
+      <circle cx="24" cy="76" r="1.2" fill="#7dd3fc" opacity="0.8"/>
+      <polyline points="75,15 47,69 75,90" fill="none" stroke="#e0f2fe" stroke-width="1.4" stroke-opacity="0.92"/>
+      <g transform="translate(41, 50) scale(0.83) translate(-50, -50)">
+        <path d="M37 64 C16 58 8 42 10 22 C19 29 27 36 36 44 C24 31 19 21 21 12 C31 20 39 30 45 43 Z" fill="url(#b0-lev-fin)" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M36 59 C22 54 15 44 15 32 C23 37 30 43 37 50 Z" fill="#e0f2fe" opacity="0.8"/>
+        <path d="M22 86 C14 78 13 68 20 62 C25 68 29 73 36 77 Z" fill="url(#b0-lev-fin)" opacity="0.9"/>
+        <path d="M23 89 C20 71 27 56 39 45 L58 51 C51 64 53 76 62 89 Z" fill="url(#b0-lev-scale)" stroke="#082f49" stroke-width="0.9"/>
+        <path d="M43 58 L54 61 L51 68 L40 65 Z M45 69 L56 72 L54 79 L43 76 Z M47 80 L59 82 L58 88 L46 86 Z" fill="#f0f9ff" stroke="#38bdf8" stroke-width="0.7"/>
+        <polygon points="44,44 26,45 38,52" fill="#bae6fd" stroke="#ffffff" stroke-width="0.7"/>
+        <polygon points="45,50 28,56 42,58" fill="#818cf8" stroke="#e0f2fe" stroke-width="0.6"/>
+        <path d="M48 52 L79 54 L74 61 C63 63 53 60 45 56 Z" fill="url(#b0-lev-scale)" stroke="#082f49" stroke-width="0.8"/>
+        <path d="M52 53 L76 53.5 L72 58 L51 56 Z" fill="#082f49"/>
+        <polygon points="61,51.5 63,56.5 65,51.5" fill="#ffffff"/>
+        <polygon points="70,51 72,56.5 74,51.5" fill="#ffffff"/>
+        <path d="M39 41 C45 29 59 27 69 33 L84 39 L89 45 L85 51 L73 51.5 L54 51 L42 48 Z" fill="url(#b0-lev-scale)" stroke="#ffffff" stroke-width="0.95" stroke-linejoin="round"/>
+        <path d="M47 32 C41 20 35 13 27 10 C34 17 39 24 44 33 Z" fill="url(#b0-lev-fin)" stroke="#ffffff" stroke-width="0.8"/>
+        <polygon points="62,28 66,33 62,38 58,33" fill="#ffffff" stroke="#38bdf8" stroke-width="0.9"/>
+        <polygon points="79,38 87,32 85,42" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.8"/>
+        <path d="M52 36 L67 39 L63 44.5 L52 42.5 Z" fill="#020617"/>
+        <polygon points="55,38.8 64,40.4 61,42.8 54.5,41.2" fill="#e0f2fe"/>
+        <line x1="59.8" y1="38.8" x2="59.2" y2="42.8" stroke="#0284c7" stroke-width="1.3"/>
+        <ellipse cx="81" cy="45.5" rx="1.6" ry="1" fill="#082f49"/>
+      </g>
+      <path d="M74 13 L83 25 L86 43 L83 53 L86 63 L83 80 L74 91" fill="none" stroke="url(#b0-lev-bow)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M74 13 L83 25 L86 43 L83 53 L86 63 L83 80 L74 91" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.85" stroke-linejoin="round"/>
+      <polygon points="83,49.5 86.5,53 83,56.5 79.5,53" fill="#ffffff" stroke="#38bdf8" stroke-width="0.8"/>
+      <line x1="45" y1="69" x2="90" y2="69" stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="98,69 86,63 89.5,69 86,75" fill="#7dd3fc" stroke="#ffffff" stroke-width="0.8"/>
+      <path d="M48 69 L42 64.5 M48 69 L42 73.5 M53 69 L47.5 65.5 M53 69 L47.5 72.5" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  storm_kirin: {
+    id: 'storm_kirin',
+    shortLabel: 'Storm Kirin',
+    species: 'Starlight · Lv 20',
+    emoji: '⚡',
+    title: 'Storm Kirin Tempest',
+    traits: 'Lightning horn • Crackling mane • Lv 20 Starlight',
+    attribute: 'TEMPEST',
+    bowSpec: 'Plasma-Chrome Bow',
+    serial: 'B0-014/021',
+    tagline: 'Mythic Qilin with jagged storm-mane & thunderbolt arrow',
+    borderClass: 'border-indigo-300',
+    bgClass: 'bg-indigo-950/90',
+    badgeClass: 'bale0-pill-starlight',
+    textClass: 'text-sky-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-kir-bg" cx="45%" cy="44%" r="55%">
+          <stop offset="0%" stop-color="#4338ca" stop-opacity="0.93"/>
+          <stop offset="68%" stop-color="#1e1b4b" stop-opacity="0.97"/>
+          <stop offset="100%" stop-color="#050816" stop-opacity="0.99"/>
+        </radialGradient>
+        <linearGradient id="b0-kir-mane" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#7dd3fc"/>
+          <stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient>
+        <linearGradient id="b0-kir-body" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="65%" stop-color="#e0e7ff"/>
+          <stop offset="100%" stop-color="#94a3b8"/>
+        </linearGradient>
+        <linearGradient id="b0-kir-horn" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="55%" stop-color="#e0f2fe"/>
+          <stop offset="100%" stop-color="#fef08a"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-kir-bg)"/>
+      <path d="M17 20 L21 26 L18 27 L22 33" fill="none" stroke="#bae6fd" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+      <polyline points="75,15 47,68 75,90" fill="none" stroke="#e0f2fe" stroke-width="1.4" stroke-opacity="0.92"/>
+      <g transform="translate(41, 50) scale(0.83) translate(-50, -50)">
+        <path d="M46 28 L20 20 L31 35 L11 38 L27 49 L10 59 L28 65 L17 80 L40 76 L50 56 Z" fill="url(#b0-kir-mane)" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M44 35 L25 32 L33 43 L18 49 L32 58 L24 70 L42 66 Z" fill="#ffffff" opacity="0.65"/>
+        <path d="M29 88 C33 69 40 50 49 34 C56 27 65 27 70 33 C65 44 63 54 66 64 C68 73 67 81 62 88 Z" fill="url(#b0-kir-body)" stroke="#6366f1" stroke-width="0.9"/>
+        <path d="M44 60 L51 64 L58 60 M42 69 L50 74 L58 69 M40 78 L49 83 L57 78" fill="none" stroke="#818cf8" stroke-width="1.4" stroke-linecap="round"/>
+        <polygon points="48,30 39,14 55,26" fill="#e0e7ff" stroke="#6366f1" stroke-width="0.8"/>
+        <polygon points="56,28 55,14 63,25" fill="#ffffff" stroke="#6366f1" stroke-width="0.8"/>
+        <path d="M62 29 L73 16 L70 19 L82 9 L73 25 L75 23 L67 34 Z" fill="url(#b0-kir-horn)" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M47 35 C51 26 62 24 70 29 L85 40 C90 44 89 52 83 55 L71 56 C66 57 61 55 57 52 C51 54 46 50 45 44 C44 40 45 37 47 35 Z" fill="#ffffff" stroke="#818cf8" stroke-width="0.95" stroke-linejoin="round"/>
+        <path d="M74 55 C79 62 76 68 69 70 C72 64 71 60 67 56 Z" fill="url(#b0-kir-mane)"/>
+        <path d="M81 48 C88 47 93 52 91 59" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M58 36 L70 38.5 L67 43 L58 41 Z" fill="#0f172a"/>
+        <circle cx="64.5" cy="39.8" r="2.1" fill="#38bdf8"/>
+        <circle cx="64.8" cy="39.3" r="0.9" fill="#ffffff"/>
+        <path d="M56 34.5 L71 37.5" fill="none" stroke="#818cf8" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="83" cy="46.5" rx="1.5" ry="1" fill="#4338ca"/>
+      </g>
+      <path d="M74 13 L83 25 L86 43 L83 53 L86 63 L83 80 L74 91" fill="none" stroke="url(#b0-kir-mane)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M74 13 L83 25 L86 43 L83 53 L86 63 L83 80 L74 91" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.85" stroke-linejoin="round"/>
+      <polygon points="83,49.5 86.5,53 83,56.5 79.5,53" fill="#fef08a" stroke="#38bdf8" stroke-width="0.8"/>
+      <line x1="45" y1="68" x2="90" y2="68" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="98,68 86,62 89.5,68 86,74" fill="#fef08a" stroke="#38bdf8" stroke-width="0.8"/>
+      <path d="M48 68 L42 63.5 M48 68 L42 72.5 M53 68 L47.5 64.5 M53 68 L47.5 71.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  eclipse_raven: {
+    id: 'eclipse_raven',
+    shortLabel: 'Eclipse Raven',
+    species: 'Starlight · Lv 20',
+    emoji: '🐦‍⬛',
+    title: 'Eclipse Raven Sentinel',
+    traits: 'Diamond pinions • Corona halo • Lv 20 Starlight',
+    attribute: 'ECLIPSE',
+    bowSpec: 'Corona Prism Bow',
+    serial: 'B0-015/021',
+    tagline: 'Starlight-armored crow silhouetted against a silver eclipse',
+    borderClass: 'border-violet-300',
+    bgClass: 'bg-purple-950/90',
+    badgeClass: 'bale0-pill-starlight',
+    textClass: 'text-sky-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-rav-bg" cx="46%" cy="42%" r="55%">
+          <stop offset="0%" stop-color="#581c87" stop-opacity="0.93"/>
+          <stop offset="68%" stop-color="#1e1b4b" stop-opacity="0.97"/>
+          <stop offset="100%" stop-color="#05040f" stop-opacity="0.99"/>
+        </radialGradient>
+        <linearGradient id="b0-rav-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="30%" stop-color="#6366f1"/>
+          <stop offset="72%" stop-color="#1e1b4b"/>
+          <stop offset="100%" stop-color="#090817"/>
+        </linearGradient>
+        <linearGradient id="b0-rav-beak" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#cbd5e1"/>
+          <stop offset="100%" stop-color="#64748b"/>
+        </linearGradient>
+        <linearGradient id="b0-rav-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="50%" stop-color="#c084fc"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-rav-bg)"/>
+      <polyline points="75,15 47,68 75,90" fill="none" stroke="#f5d0fe" stroke-width="1.4" stroke-opacity="0.9"/>
+      <g transform="translate(41, 50) scale(0.83) translate(-50, -50)">
+        <circle cx="50" cy="30" r="18" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.85"/>
+        <circle cx="50" cy="30" r="15.5" fill="#090817" opacity="0.72"/>
+        <path d="M43 68 C21 63 9 46 6 22 C16 29 25 36 34 44 C22 32 16 22 17 14 C27 22 36 34 44 49 Z" fill="url(#b0-rav-wing)" stroke="#c4b5fd" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M41 64 C26 58 17 48 14 35 C23 41 31 48 40 55 Z" fill="#c084fc" opacity="0.5"/>
+        <path d="M57 68 C78 63 89 46 92 22 C82 29 73 36 65 44 C76 32 82 22 81 14 C71 22 63 34 56 49 Z" fill="url(#b0-rav-wing)" stroke="#c4b5fd" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M59 64 C73 58 81 48 84 35 C76 41 68 48 60 55 Z" fill="#38bdf8" opacity="0.45"/>
+        <path d="M34 88 C35 70 40 57 50 55 C60 57 65 70 66 88 Z" fill="#1e1b4b" stroke="#818cf8" stroke-width="0.9"/>
+        <path d="M37 64 L50 76 L63 64 L59 86 L41 86 Z" fill="#0f172a" stroke="#e0f2fe" stroke-width="1"/>
+        <polygon points="50,67 54.5,73.5 50,80 45.5,73.5" fill="#c084fc" stroke="#ffffff" stroke-width="0.9"/>
+        <path d="M45 27 C33 19 25 18 19 23 C28 23 36 26 43 31 Z" fill="#312e81" stroke="#e0f2fe" stroke-width="0.7"/>
+        <path d="M47 24 C38 14 31 12 26 15 C34 17 40 21 46 27 Z" fill="#c084fc"/>
+        <path d="M36 42 C36 28 48 21 60 26 C66 29 70 35 70 43 C67 51 60 56 51 57 C41 57 36 51 36 42 Z" fill="#0f172a" stroke="#c4b5fd" stroke-width="0.95"/>
+        <path d="M63 33 C74 32 85 37 88 46 C79 42 73 42 63 43 Z" fill="url(#b0-rav-beak)" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M63 42.5 L77 44 L71 48.5 L62 46.5 Z" fill="#475569" stroke="#cbd5e1" stroke-width="0.6"/>
+        <path d="M49 34 L63 36.5 L59 41 L49 39 Z" fill="#020617"/>
+        <circle cx="56" cy="37.8" r="2.3" fill="#e879f9"/>
+        <circle cx="56.6" cy="37.2" r="0.9" fill="#ffffff"/>
+        <path d="M47 32.5 L64 35.8" fill="none" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <path d="M74 13 L83 25 L86 43 L83 53 L86 63 L83 80 L74 91" fill="none" stroke="url(#b0-rav-bow)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M74 13 L83 25 L86 43 L83 53 L86 63 L83 80 L74 91" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.8" stroke-linejoin="round"/>
+      <polygon points="83,49.5 86.5,53 83,56.5 79.5,53" fill="#ffffff" stroke="#c084fc" stroke-width="0.8"/>
+      <line x1="45" y1="68" x2="90" y2="68" stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="98,68 86,62 89.5,68 86,74" fill="#e879f9" stroke="#ffffff" stroke-width="0.8"/>
+      <path d="M48 68 L42 63.5 M48 68 L42 72.5 M53 68 L47.5 64.5 M53 68 L47.5 71.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  millennium_anubis: {
+    id: 'millennium_anubis',
+    shortLabel: 'Millennium Anubis',
+    species: 'Obsidian Gold · Lv 25',
+    emoji: '🏺',
+    title: 'Millennium Anubis Arbiter',
+    traits: 'Onyx jackal • 24K Nemes collar • Lv 25 Gold',
+    attribute: 'RELIC',
+    bowSpec: 'Pharaoh Filigree Bow',
+    serial: 'B0-016/021',
+    tagline: 'Pitch-black jackal deity etched in 24K gold & ruby filigree',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-zinc-950',
+    badgeClass: 'bale0-pill-obsidian',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-anu-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#2c1d07" stop-opacity="0.96"/>
+          <stop offset="68%" stop-color="#0c0a09" stop-opacity="0.98"/>
+          <stop offset="100%" stop-color="#040406" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="b0-anu-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="48%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#92400e"/>
+        </linearGradient>
+        <linearGradient id="b0-anu-onyx" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#27272a"/>
+          <stop offset="55%" stop-color="#111113"/>
+          <stop offset="100%" stop-color="#050507"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-anu-bg)"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#f59e0b" stroke-width="0.8" stroke-opacity="0.35" stroke-dasharray="3 2.5"/>
+      <polyline points="75,15 47,73 75,90" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-opacity="0.92"/>
+      <g transform="translate(42, 50) scale(0.83) translate(-50, -50)">
+        <path d="M18 88 C21 68 33 58 50 58 C67 58 79 68 82 88 Z" fill="url(#b0-anu-onyx)" stroke="url(#b0-anu-gold)" stroke-width="1.4"/>
+        <path d="M23 79 Q50 66 77 79 L74 87 Q50 76 26 87 Z" fill="url(#b0-anu-gold)"/>
+        <path d="M27 82 Q50 72 73 82" fill="none" stroke="#09090b" stroke-width="2"/>
+        <polygon points="50,70 57,82 43,82" fill="#fde047" stroke="#78350f" stroke-width="1"/>
+        <circle cx="50" cy="77.5" r="2" fill="#ef4444"/>
+        <polygon points="29,43 24,8 43,31" fill="url(#b0-anu-onyx)" stroke="url(#b0-anu-gold)" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="32,38 28,17 40,32" fill="url(#b0-anu-gold)" opacity="0.88"/>
+        <line x1="28" y1="24" x2="36" y2="26" stroke="#09090b" stroke-width="1.5"/>
+        <polygon points="71,43 76,8 57,31" fill="url(#b0-anu-onyx)" stroke="url(#b0-anu-gold)" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="68,38 72,17 60,32" fill="url(#b0-anu-gold)" opacity="0.88"/>
+        <line x1="72" y1="24" x2="64" y2="26" stroke="#09090b" stroke-width="1.5"/>
+        <path d="M50 28 C61 28 69 36 72 47 L66 60 C61 68 56 75 50 76 C44 75 39 68 34 60 L28 47 C31 36 39 28 50 28 Z" fill="url(#b0-anu-onyx)" stroke="url(#b0-anu-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M31 40 Q50 34 69 40" fill="none" stroke="url(#b0-anu-gold)" stroke-width="2.4" stroke-linecap="round"/>
+        <polygon points="50,30 54,36 50,42 46,36" fill="#fde047" stroke="#92400e" stroke-width="0.9"/>
+        <circle cx="50" cy="36" r="1.6" fill="#ef4444"/>
+        <path d="M31 50 L39 55 L36 62 M69 50 L61 55 L64 62" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M33 46 L45 49 L42 53 L34 50.5 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="0.8"/>
+        <circle cx="39.5" cy="49.5" r="1.5" fill="#dc2626"/>
+        <path d="M67 46 L55 49 L58 53 L66 50.5 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="0.8"/>
+        <circle cx="60.5" cy="49.5" r="1.5" fill="#dc2626"/>
+        <path d="M46 43 L54 43 L52.5 64 L47.5 64 Z" fill="#18181b" stroke="#f59e0b" stroke-width="0.7"/>
+        <polygon points="50,70 45.5,64.5 54.5,64.5" fill="#fde047" stroke="#92400e" stroke-width="0.7"/>
+      </g>
+      <path d="M73 14 L81 24 L85 41 L82 53 L85 65 L81 81 L73 91" fill="none" stroke="#09090b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M73 14 L81 24 L85 41 L82 53 L85 65 L81 81 L73 91" fill="none" stroke="url(#b0-anu-gold)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="82,49.5 85.5,53 82,56.5 78.5,53" fill="#ef4444" stroke="#fef08a" stroke-width="0.9"/>
+      <line x1="45" y1="73" x2="90" y2="73" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="98,73 86,67 89.5,73 86,79" fill="#fef08a" stroke="#92400e" stroke-width="0.8"/>
+      <path d="M48 73 L42 68.5 M48 73 L42 77.5 M53 73 L47.5 69.5 M53 73 L47.5 76.5" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  pharaoh_cobra: {
+    id: 'pharaoh_cobra',
+    shortLabel: 'Pharaoh Cobra',
+    species: 'Obsidian Gold · Lv 25',
+    emoji: '🐍',
+    title: 'Pharaoh Cobra Sovereign',
+    traits: 'Gilded royal hood • Sun-disk crown • Lv 25 Gold',
+    attribute: 'DYNASTY',
+    bowSpec: 'Twin-Fang Gold Bow',
+    serial: 'B0-017/021',
+    tagline: 'Flared obsidian-gold serpent hood with blazing ruby fangs',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-zinc-950',
+    badgeClass: 'bale0-pill-obsidian',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-cob-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#3b0c12" stop-opacity="0.95"/>
+          <stop offset="68%" stop-color="#0c0a09" stop-opacity="0.98"/>
+          <stop offset="100%" stop-color="#040406" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="b0-cob-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="48%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#92400e"/>
+        </linearGradient>
+        <linearGradient id="b0-cob-onyx" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#27272a"/>
+          <stop offset="60%" stop-color="#0f0f12"/>
+          <stop offset="100%" stop-color="#040406"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-cob-bg)"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#f59e0b" stroke-width="0.8" stroke-opacity="0.35" stroke-dasharray="3 2.5"/>
+      <polyline points="75,15 47,73 75,90" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-opacity="0.92"/>
+      <g transform="translate(42, 50) scale(0.83) translate(-50, -50)">
+        <path d="M36 27 C31 19 33 11 40 9 C38 15 39 20 43 25 Z" fill="url(#b0-cob-gold)"/>
+        <path d="M64 27 C69 19 67 11 60 9 C62 15 61 20 57 25 Z" fill="url(#b0-cob-gold)"/>
+        <circle cx="50" cy="17" r="7.5" fill="#ef4444" stroke="#fef08a" stroke-width="1.8"/>
+        <path d="M50 25 C69 24 85 35 86 51 C86 64 73 73 61 75 L61 88 L39 88 L39 75 C27 73 14 64 14 51 C15 35 31 24 50 25 Z" fill="url(#b0-cob-onyx)" stroke="url(#b0-cob-gold)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M21 44 Q33 41 42 47 M19 54 Q32 52 41 56 M24 64 Q34 62 41 65" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+        <path d="M79 44 Q67 41 58 47 M81 54 Q68 52 59 56 M76 64 Q66 62 59 65" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="26" cy="49" rx="3.2" ry="4.5" fill="#dc2626" stroke="#fde047" stroke-width="0.9"/>
+        <ellipse cx="74" cy="49" rx="3.2" ry="4.5" fill="#dc2626" stroke="#fde047" stroke-width="0.9"/>
+        <path d="M41 63 L59 63 L58 88 L42 88 Z" fill="url(#b0-cob-gold)"/>
+        <path d="M42 69 L58 69 M42 75 L58 75 M42 81 L58 81" stroke="#09090b" stroke-width="1.8"/>
+        <path d="M50 27 C60 27 66 34 66 44 C66 53 58 61 50 63 C42 61 34 53 34 44 C34 34 40 27 50 27 Z" fill="url(#b0-cob-onyx)" stroke="url(#b0-cob-gold)" stroke-width="1.5"/>
+        <polygon points="50,30 54,36 50,41 46,36" fill="#fde047"/>
+        <path d="M36 42 L46 45 L44 49 L37 46.5 Z" fill="#fde047"/>
+        <line x1="41.5" y1="43.5" x2="41" y2="48" stroke="#dc2626" stroke-width="1.5"/>
+        <path d="M64 42 L54 45 L56 49 L63 46.5 Z" fill="#fde047"/>
+        <line x1="58.5" y1="43.5" x2="59" y2="48" stroke="#dc2626" stroke-width="1.5"/>
+        <polygon points="43,57 44.8,63 46.5,58" fill="#ffffff"/>
+        <polygon points="57,57 55.2,63 53.5,58" fill="#ffffff"/>
+        <path d="M50 61 L50 67 L47 71 M50 67 L53 71" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <path d="M73 14 L81 24 L85 41 L82 53 L85 65 L81 81 L73 91" fill="none" stroke="#09090b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M73 14 L81 24 L85 41 L82 53 L85 65 L81 81 L73 91" fill="none" stroke="url(#b0-cob-gold)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="82,49.5 85.5,53 82,56.5 78.5,53" fill="#ef4444" stroke="#fef08a" stroke-width="0.9"/>
+      <line x1="45" y1="73" x2="90" y2="73" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="98,73 86,67 89.5,73 86,79" fill="#ef4444" stroke="#fef08a" stroke-width="0.8"/>
+      <path d="M48 73 L42 68.5 M48 73 L42 77.5 M53 73 L47.5 69.5 M53 73 L47.5 76.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  relic_genbu: {
+    id: 'relic_genbu',
+    shortLabel: 'Relic Genbu',
+    species: 'Obsidian Gold · Lv 25',
+    emoji: '🐢',
+    title: 'Relic Genbu Bastion',
+    traits: 'Onyx-gold shell • Coiled spirit viper • Lv 25 Gold',
+    attribute: 'BASTION',
+    bowSpec: 'Hex-Shield Gold Bow',
+    serial: 'B0-018/021',
+    tagline: 'Black-gold armored dragon-tortoise completing the Four Symbols',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-zinc-950',
+    badgeClass: 'bale0-pill-obsidian',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-gen-bg" cx="46%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#0b2b22" stop-opacity="0.95"/>
+          <stop offset="68%" stop-color="#090b0c" stop-opacity="0.98"/>
+          <stop offset="100%" stop-color="#040406" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="b0-gen-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="50%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#92400e"/>
+        </linearGradient>
+        <linearGradient id="b0-gen-onyx" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#27272a"/>
+          <stop offset="60%" stop-color="#111113"/>
+          <stop offset="100%" stop-color="#040406"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-gen-bg)"/>
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#f59e0b" stroke-width="0.8" stroke-opacity="0.35" stroke-dasharray="3 2.5"/>
+      <polyline points="75,15 47,72 75,90" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-opacity="0.92"/>
+      <g transform="translate(41, 50) scale(0.83) translate(-50, -50)">
+        <path d="M22 60 C10 48 9 30 19 18 C25 14 33 17 31 24 C29 29 22 27 21 34 C20 42 26 48 31 53" fill="none" stroke="url(#b0-gen-gold)" stroke-width="4.8" stroke-linecap="round"/>
+        <path d="M25 14 L34 18 L28 24 L21 20 Z" fill="url(#b0-gen-gold)" stroke="#09090b" stroke-width="0.7"/>
+        <circle cx="29" cy="18.5" r="1.2" fill="#10b981"/>
+        <path d="M14 78 C11 52 24 31 46 31 C65 31 74 47 71 78 Z" fill="url(#b0-gen-onyx)" stroke="url(#b0-gen-gold)" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="36,41 48,41 53,52 46,62 34,62 29,52" fill="#18181b" stroke="url(#b0-gen-gold)" stroke-width="1.6"/>
+        <path d="M29 52 L17 53 M36 41 L29 34 M48 41 L55 34 M53 52 L67 51 M34 62 L24 72 M46 62 L55 72" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+        <polygon points="41,47 45,51.5 41,56 37,51.5" fill="#10b981" stroke="#fef08a" stroke-width="0.9"/>
+        <path d="M14 78 Q44 71 71 78 L66 88 Q43 83 20 88 Z" fill="url(#b0-gen-gold)" stroke="#09090b" stroke-width="1"/>
+        <path d="M51 64 C52 50 57 38 68 35 L85 40 L89 49 L82 57 L68 58 C65 65 62 72 57 78 Z" fill="url(#b0-gen-onyx)" stroke="url(#b0-gen-gold)" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M62 37 C56 28 50 23 44 21 C51 28 55 33 58 39 Z" fill="url(#b0-gen-gold)"/>
+        <polygon points="56,50 45,52 54,57" fill="#f59e0b"/>
+        <path d="M66 42 L78 44 L75 49 L66 47 Z" fill="#fef08a"/>
+        <circle cx="72" cy="45.8" r="1.6" fill="#059669"/>
+        <path d="M68 54 L84 53 L80 58 L67 58 Z" fill="url(#b0-gen-gold)"/>
+      </g>
+      <path d="M73 14 L81 24 L85 41 L82 53 L85 65 L81 81 L73 91" fill="none" stroke="#09090b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M73 14 L81 24 L85 41 L82 53 L85 65 L81 81 L73 91" fill="none" stroke="url(#b0-gen-gold)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="82,49.5 85.5,53 82,56.5 78.5,53" fill="#10b981" stroke="#fef08a" stroke-width="0.9"/>
+      <line x1="45" y1="72" x2="90" y2="72" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="98,72 86,66 89.5,72 86,78" fill="#10b981" stroke="#fef08a" stroke-width="0.8"/>
+      <path d="M48 72 L42 67.5 M48 72 L42 76.5 M53 72 L47.5 68.5 M53 72 L47.5 75.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  trinity_hydra: {
+    id: 'trinity_hydra',
+    shortLabel: 'Trinity Hydra',
+    species: '♛ Crown Divine · Lv 30',
+    emoji: '🐉',
+    title: 'Trinity Hydra Immortal',
+    traits: '3-headed cosmic dragon • Double-arc halo bow • Lv 30 Crown',
+    attribute: 'DIVINE',
+    bowSpec: 'Double-Arc Halo Bow',
+    serial: 'B0-019/021',
+    tagline: 'Three-headed cosmic sovereign framed in celestial gold',
+    borderClass: 'border-amber-300',
+    bgClass: 'bg-slate-950',
+    badgeClass: 'bale0-pill-divine',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-hyd-bg" cx="46%" cy="42%" r="56%">
+          <stop offset="0%" stop-color="#581c87" stop-opacity="0.94"/>
+          <stop offset="55%" stop-color="#1e1b4b" stop-opacity="0.97"/>
+          <stop offset="100%" stop-color="#030712" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="b0-hyd-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="35%" stop-color="#fef08a"/>
+          <stop offset="75%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+        <linearGradient id="b0-hyd-left" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#4338ca"/>
+        </linearGradient>
+        <linearGradient id="b0-hyd-right" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="50%" stop-color="#f472b6"/>
+          <stop offset="100%" stop-color="#7e22ce"/>
+        </linearGradient>
+        <linearGradient id="b0-hyd-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="35%" stop-color="#ffffff"/>
+          <stop offset="68%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-hyd-bg)"/>
+      <circle cx="42" cy="36" r="24" fill="none" stroke="#fde047" stroke-width="1.1" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+      <polyline points="75,14 47,72 75,91" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.95"/>
+      <g transform="translate(41, 51) scale(0.84) translate(-50, -50)">
+        <path d="M40 72 L8 42 L20 42 L12 26 L30 39 L37 58 Z" fill="url(#b0-hyd-left)" stroke="#e0f2fe" stroke-width="0.7" opacity="0.88"/>
+        <path d="M60 72 L92 42 L80 42 L88 26 L70 39 L63 58 Z" fill="url(#b0-hyd-right)" stroke="#fce7f3" stroke-width="0.7" opacity="0.88"/>
+        <path d="M33 89 C34 73 41 64 50 64 C59 64 66 73 67 89 Z" fill="url(#b0-hyd-gold)" stroke="#78350f" stroke-width="0.9"/>
+        <polygon points="50,69 56,77 50,85 44,77" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+        <path d="M41 72 C31 61 24 51 23 39 L34 40 C35 50 40 58 46 67 Z" fill="url(#b0-hyd-left)" stroke="#0f172a" stroke-width="0.7"/>
+        <path d="M34 38 L22 25 L26 36 Z" fill="#fef08a"/>
+        <path d="M34 38 L18 33 L10 38 L14 44 L25 45 L35 43 Z" fill="url(#b0-hyd-left)" stroke="#ffffff" stroke-width="0.85" stroke-linejoin="round"/>
+        <circle cx="23" cy="39" r="1.7" fill="#fef08a"/>
+        <path d="M59 72 C69 61 76 51 77 39 L66 40 C65 50 60 58 54 67 Z" fill="url(#b0-hyd-right)" stroke="#0f172a" stroke-width="0.7"/>
+        <path d="M66 38 L78 25 L74 36 Z" fill="#fef08a"/>
+        <path d="M66 38 L82 33 L90 38 L86 44 L75 45 L65 43 Z" fill="url(#b0-hyd-right)" stroke="#ffffff" stroke-width="0.85" stroke-linejoin="round"/>
+        <circle cx="77" cy="39" r="1.7" fill="#fef08a"/>
+        <path d="M43 69 L44 38 L56 38 L57 69 Z" fill="url(#b0-hyd-gold)" stroke="#78350f" stroke-width="0.8"/>
+        <path d="M46 46 L54 46 M46 53 L54 53 M46 60 L54 60" stroke="#fef9c3" stroke-width="1.3"/>
+        <polygon points="39,17 42,8 50,14 58,8 61,17" fill="#fde047" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="50" cy="13.5" r="1.6" fill="#38bdf8"/>
+        <path d="M42 26 C34 18 29 12 24 9 C31 15 35 20 39 29 Z" fill="url(#b0-hyd-gold)" stroke="#ffffff" stroke-width="0.7"/>
+        <path d="M58 26 C66 18 71 12 76 9 C69 15 65 20 61 29 Z" fill="url(#b0-hyd-gold)" stroke="#ffffff" stroke-width="0.7"/>
+        <path d="M50 19 C60 19 66 26 65 36 L58 46 Q50 50 42 46 L35 36 C34 26 40 19 50 19 Z" fill="url(#b0-hyd-gold)" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M40 31 L48 34 L46 37.5 L40 35 Z" fill="#0f172a"/><circle cx="44" cy="34.2" r="1.5" fill="#38bdf8"/>
+        <path d="M60 31 L52 34 L54 37.5 L60 35 Z" fill="#0f172a"/><circle cx="56" cy="34.2" r="1.5" fill="#f472b6"/>
+        <polygon points="45,44 46.8,48.5 48.5,44.5" fill="#ffffff"/>
+        <polygon points="55,44 53.2,48.5 51.5,44.5" fill="#ffffff"/>
+      </g>
+      <path d="M72 12 C86 20 90 36 86 53 C90 70 86 85 72 93" fill="none" stroke="url(#b0-hyd-gold)" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M76 17 C83 25 85 38 82 53 C85 68 83 80 76 88" fill="none" stroke="url(#b0-hyd-bow)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M84 48 L86 51.5 L89.5 53 L86 54.5 L84 58 L82 54.5 L78.5 53 L82 51.5 Z" fill="#ffffff" stroke="#fde047" stroke-width="0.6"/>
+      <line x1="44" y1="72" x2="91" y2="72" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <polygon points="99,72 86,65.5 89.5,72 86,78.5" fill="#fde047" stroke="#ffffff" stroke-width="0.8"/>
+      <path d="M47 72 L40 67 M47 72 L40 77 M51.5 72 L45.5 67.5 M51.5 72 L45.5 76.5 M56 72 L51 68.5 M56 72 L51 75.5" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>`
+  },
+  aether_sovereign: {
+    id: 'aether_sovereign',
+    shortLabel: 'Aether Sovereign',
+    species: '♛ Crown Divine · Lv 30',
+    emoji: '🌟',
+    title: 'Aether Sovereign Creator',
+    traits: 'Sacred wheel-halo • Opal guardian • Lv 30 Crown',
+    attribute: 'CREATOR',
+    bowSpec: 'Opal Creation Bow',
+    serial: 'B0-020/021',
+    tagline: 'Radiant pearl & gold celestial deity with creation wheel halo',
+    borderClass: 'border-amber-300',
+    bgClass: 'bg-slate-950',
+    badgeClass: 'bale0-pill-divine',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-aet-bg" cx="44%" cy="44%" r="56%">
+          <stop offset="0%" stop-color="#3730a3" stop-opacity="0.94"/>
+          <stop offset="55%" stop-color="#1e1b4b" stop-opacity="0.97"/>
+          <stop offset="100%" stop-color="#040714" stop-opacity="1"/>
+        </radialGradient>
+        <linearGradient id="b0-aet-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="35%" stop-color="#fef08a"/>
+          <stop offset="72%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+        <linearGradient id="b0-aet-pearl" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="68%" stop-color="#f1f5f9"/>
+          <stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+        <linearGradient id="b0-aet-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="48%" stop-color="#34d399"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-aet-bg)"/>
+      <path d="M41 48 L14 26 M41 48 L12 52 M41 48 L22 76 M41 48 L56 14" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.28"/>
+      <polyline points="75,14 47,70 75,91" fill="none" stroke="#fef9c3" stroke-width="1.5" stroke-opacity="0.95"/>
+      <g transform="translate(41, 50) scale(0.83) translate(-50, -50)">
+        <circle cx="48" cy="48" r="32" fill="none" stroke="url(#b0-aet-gold)" stroke-width="3.6"/>
+        <circle cx="48" cy="48" r="28" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.6"/>
+        <polygon points="48,7 52,18 44,18" fill="url(#b0-aet-gold)" stroke="#ffffff" stroke-width="0.7"/>
+        <polygon points="89,48 78,52 78,44" fill="url(#b0-aet-gold)" stroke="#ffffff" stroke-width="0.7"/>
+        <polygon points="7,48 18,44 18,52" fill="url(#b0-aet-gold)" stroke="#ffffff" stroke-width="0.7"/>
+        <circle cx="24" cy="24" r="3.4" fill="#10b981" stroke="#fef08a" stroke-width="1.3"/>
+        <circle cx="72" cy="24" r="3.4" fill="#38bdf8" stroke="#fef08a" stroke-width="1.3"/>
+        <circle cx="24" cy="72" r="3.4" fill="#f472b6" stroke="#fef08a" stroke-width="1.3"/>
+        <circle cx="72" cy="72" r="3.4" fill="#fde047" stroke="#ffffff" stroke-width="1.3"/>
+        <path d="M44 26 C26 30 16 44 13 62 C22 54 30 48 39 42 Z" fill="#fef08a" opacity="0.45"/>
+        <path d="M31 89 C34 69 40 50 48 34 L63 36 C60 51 64 68 68 89 Z" fill="url(#b0-aet-pearl)" stroke="#94a3b8" stroke-width="0.8"/>
+        <path d="M40 89 C42 74 45 63 50 58 C55 63 58 74 60 89 Z" fill="#334155"/>
+        <path d="M46 61 L50 75 L54 61" fill="none" stroke="#fde047" stroke-width="2"/>
+        <polygon points="50,65 54,71 50,77 46,71" fill="#10b981" stroke="#fef08a" stroke-width="0.9"/>
+        <path d="M51 28 C37 19 25 14 14 17 C24 23 35 28 46 34 Z" fill="url(#b0-aet-pearl)" stroke="#fde047" stroke-width="0.9"/>
+        <path d="M55 26 C46 15 38 9 29 9 C38 15 44 21 50 29 Z" fill="#ffffff" stroke="#fde047" stroke-width="0.8"/>
+        <path d="M46 31 C50 22 61 21 69 27 L83 39 C87 43 85 50 79 52 L65 53 C58 53 51 50 47 45 C44 40 44 35 46 31 Z" fill="url(#b0-aet-pearl)" stroke="#cbd5e1" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M52 29 L67 34 L64 41 L51 37 Z" fill="#334155" stroke="#fde047" stroke-width="0.9"/>
+        <polygon points="62,25 65.5,29.5 62,34 58.5,29.5" fill="#10b981" stroke="#fef08a" stroke-width="0.9"/>
+        <path d="M56 33.5 L66 36 L63.5 39.5 L56 37.5 Z" fill="#ef4444"/>
+        <circle cx="61.5" cy="36.5" r="1.4" fill="#fef08a"/>
+        <circle cx="62" cy="36" r="0.6" fill="#ffffff"/>
+      </g>
+      <path d="M72 12 C86 20 90 36 86 53 C90 70 86 85 72 93" fill="none" stroke="url(#b0-aet-gold)" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M76 17 C83 25 85 38 82 53 C85 68 83 80 76 88" fill="none" stroke="url(#b0-aet-bow)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="84" cy="53" r="3.4" fill="#10b981" stroke="#fef08a" stroke-width="1.1"/>
+      <line x1="44" y1="70" x2="91" y2="70" stroke="#fef9c3" stroke-width="2.8" stroke-linecap="round"/>
+      <polygon points="99,70 86,63.5 89.5,70 86,76.5" fill="#10b981" stroke="#fef08a" stroke-width="0.85"/>
+      <path d="M47 70 L40 65 M47 70 L40 75 M51.5 70 L45.5 65.5 M51.5 70 L45.5 74.5 M56 70 L51 66.5 M56 70 L51 73.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>`
+  },
+  singularity_kraken: {
+    id: 'singularity_kraken',
+    shortLabel: 'Singularity Kraken',
+    species: '♛ Crown Divine · Lv 30',
+    emoji: '🌌',
+    title: 'Singularity Kraken Monarch',
+    traits: 'Galaxy mantle • Starlight tentacles • Lv 30 Crown',
+    attribute: 'COSMIC',
+    bowSpec: 'Event-Horizon Bow',
+    serial: 'B0-021/021',
+    tagline: 'Cosmic crowned deep-space monarch wielding an event-horizon bow',
+    borderClass: 'border-amber-300',
+    bgClass: 'bg-slate-950',
+    badgeClass: 'bale0-pill-divine',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <defs>
+        <radialGradient id="b0-krk-bg" cx="46%" cy="44%" r="56%">
+          <stop offset="0%" stop-color="#701a75" stop-opacity="0.92"/>
+          <stop offset="56%" stop-color="#1e1b4b" stop-opacity="0.97"/>
+          <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+        </radialGradient>
+        <radialGradient id="b0-krk-mantle" cx="42%" cy="34%" r="64%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="45%" stop-color="#7c3aed"/>
+          <stop offset="85%" stop-color="#312e81"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </radialGradient>
+        <linearGradient id="b0-krk-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="38%" stop-color="#fef08a"/>
+          <stop offset="75%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+        <linearGradient id="b0-krk-bow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#e879f9"/>
+          <stop offset="100%" stop-color="#fde047"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#b0-krk-bg)"/>
+      <ellipse cx="42" cy="40" rx="34" ry="12" transform="rotate(-18 42 40)" fill="none" stroke="#fde047" stroke-width="1.2" stroke-opacity="0.45"/>
+      <polyline points="75,14 47,71 75,91" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.95"/>
+      <g transform="translate(41, 51) scale(0.84) translate(-50, -50)">
+        <polygon points="36,20 39,9 46,16 50,7 54,16 61,9 64,20" fill="url(#b0-krk-gold)" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="50" cy="15" r="2" fill="#e879f9"/>
+        <path d="M40 64 C24 68 12 61 9 48 C14 47 18 52 21 56 C26 59 33 59 39 57 Z" fill="url(#b0-krk-mantle)" stroke="#fde047" stroke-width="0.9"/>
+        <path d="M42 68 C24 78 14 82 11 72 C17 70 24 71 33 65 Z" fill="url(#b0-krk-mantle)" stroke="#38bdf8" stroke-width="0.9"/>
+        <path d="M45 71 C36 84 30 90 24 89 C27 83 34 78 41 69 Z" fill="url(#b0-krk-mantle)" stroke="#f472b6" stroke-width="0.9"/>
+        <path d="M60 64 C76 68 88 61 91 48 C86 47 82 52 79 56 C74 59 67 59 61 57 Z" fill="url(#b0-krk-mantle)" stroke="#fde047" stroke-width="0.9"/>
+        <path d="M58 68 C76 78 86 82 89 72 C83 70 76 71 67 65 Z" fill="url(#b0-krk-mantle)" stroke="#38bdf8" stroke-width="0.9"/>
+        <path d="M55 71 C64 84 70 90 76 89 C73 83 66 78 59 69 Z" fill="url(#b0-krk-mantle)" stroke="#f472b6" stroke-width="0.9"/>
+        <circle cx="15" cy="54" r="1.8" fill="#fef08a"/><circle cx="24" cy="60" r="1.8" fill="#38bdf8"/>
+        <circle cx="85" cy="54" r="1.8" fill="#fef08a"/><circle cx="76" cy="60" r="1.8" fill="#38bdf8"/>
+        <circle cx="21" cy="76" r="1.6" fill="#fef08a"/><circle cx="79" cy="76" r="1.6" fill="#fef08a"/>
+        <path d="M27 42 C18 35 15 26 20 20 C26 24 31 30 34 37 Z" fill="#a855f7" stroke="#fef08a" stroke-width="0.8"/>
+        <path d="M73 42 C82 35 85 26 80 20 C74 24 69 30 66 37 Z" fill="#a855f7" stroke="#fef08a" stroke-width="0.8"/>
+        <path d="M50 18 C65 18 75 30 73 48 C72 59 64 68 50 70 C36 68 28 59 27 48 C25 30 35 18 50 18 Z" fill="url(#b0-krk-mantle)" stroke="url(#b0-krk-gold)" stroke-width="1.5"/>
+        <circle cx="38" cy="31" r="1.3" fill="#ffffff"/>
+        <circle cx="62" cy="29" r="1.1" fill="#fef08a"/>
+        <circle cx="57" cy="38" r="1" fill="#38bdf8"/>
+        <circle cx="50" cy="35" r="5" fill="#020617" stroke="#fde047" stroke-width="1.6"/>
+        <path d="M50 28 L51.6 33.4 L57 35 L51.6 36.6 L50 42 L48.4 36.6 L43 35 L48.4 33.4 Z" fill="#ffffff"/>
+        <path d="M32 47 L45 50.5 L42 55.5 L33 52.5 Z" fill="#020617"/>
+        <ellipse cx="38.5" cy="51.2" rx="3" ry="1.9" fill="#fde047"/>
+        <circle cx="39" cy="51" r="0.9" fill="#ffffff"/>
+        <path d="M68 47 L55 50.5 L58 55.5 L67 52.5 Z" fill="#020617"/>
+        <ellipse cx="61.5" cy="51.2" rx="3" ry="1.9" fill="#fde047"/>
+        <circle cx="61" cy="51" r="0.9" fill="#ffffff"/>
+        <path d="M39 62 Q50 68 61 62" fill="none" stroke="url(#b0-krk-gold)" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <path d="M72 12 C86 20 90 36 86 53 C90 70 86 85 72 93" fill="none" stroke="url(#b0-krk-gold)" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M76 17 C83 25 85 38 82 53 C85 68 83 80 76 88" fill="none" stroke="url(#b0-krk-bow)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M84 48 L86 51.5 L89.5 53 L86 54.5 L84 58 L82 54.5 L78.5 53 L82 51.5 Z" fill="#ffffff" stroke="#e879f9" stroke-width="0.6"/>
+      <line x1="44" y1="71" x2="91" y2="71" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <polygon points="99,71 86,64.5 89.5,71 86,77.5" fill="#e879f9" stroke="#fef08a" stroke-width="0.85"/>
+      <path d="M47 71 L40 66 M47 71 L40 76 M51.5 71 L45.5 66.5 M51.5 71 L45.5 75.5 M56 71 L51 67.5 M56 71 L51 74.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>`
   }
 };
 
@@ -1970,11 +2605,64 @@ export const SECRET_AVATAR_FRAME_CLASSES = {
   starlight_pegasus: 'bale0-frame-celestial',
   astral_kitsune: 'bale0-frame-apex',
   cosmic_white_tiger: 'bale0-frame-apex',
-  prism_wyrm: 'bale0-frame-apex'
+  prism_wyrm: 'bale0-frame-apex',
+  abyssal_leviathan: 'bale0-frame-starlight',
+  storm_kirin: 'bale0-frame-starlight',
+  eclipse_raven: 'bale0-frame-starlight',
+  millennium_anubis: 'bale0-frame-obsidian',
+  pharaoh_cobra: 'bale0-frame-obsidian',
+  relic_genbu: 'bale0-frame-obsidian',
+  trinity_hydra: 'bale0-frame-divine',
+  aether_sovereign: 'bale0-frame-divine',
+  singularity_kraken: 'bale0-frame-divine'
+};
+
+export const SECRET_AVATAR_FOIL_CLASSES = {
+  abyssal_leviathan: 'bale0-foil-starlight',
+  storm_kirin: 'bale0-foil-starlight',
+  eclipse_raven: 'bale0-foil-starlight',
+  millennium_anubis: 'bale0-foil-obsidian',
+  pharaoh_cobra: 'bale0-foil-obsidian',
+  relic_genbu: 'bale0-foil-obsidian',
+  trinity_hydra: 'bale0-foil-divine',
+  aether_sovereign: 'bale0-foil-divine',
+  singularity_kraken: 'bale0-foil-divine'
+};
+
+export const SECRET_AVATAR_PIPS = {
+  abyssal_leviathan: { cls: 'bale0-pip-starlight', glyph: '✦' },
+  storm_kirin: { cls: 'bale0-pip-starlight', glyph: '✦' },
+  eclipse_raven: { cls: 'bale0-pip-starlight', glyph: '✦' },
+  millennium_anubis: { cls: 'bale0-pip-obsidian', glyph: '★' },
+  pharaoh_cobra: { cls: 'bale0-pip-obsidian', glyph: '★' },
+  relic_genbu: { cls: 'bale0-pip-obsidian', glyph: '★' },
+  trinity_hydra: { cls: 'bale0-pip-divine', glyph: '♛' },
+  aether_sovereign: { cls: 'bale0-pip-divine', glyph: '♛' },
+  singularity_kraken: { cls: 'bale0-pip-divine', glyph: '♛' }
 };
 
 export function getSecretAvatarFrameClass(avatarId) {
   return SECRET_AVATAR_FRAME_CLASSES[String(avatarId || '').trim()] || '';
+}
+
+export function getSecretAvatarFoilClass(avatarId) {
+  return SECRET_AVATAR_FOIL_CLASSES[String(avatarId || '').trim()] || '';
+}
+
+export function getSecretAvatarPipHtml(avatarId, { compact = false } = {}) {
+  const pip = SECRET_AVATAR_PIPS[String(avatarId || '').trim()];
+  if (!pip) return '';
+  return `<span aria-hidden="true" class="bale0-pip ${pip.cls}${compact ? ' bale0-pip-compact' : ''}">${pip.glyph}</span>`;
+}
+
+let avatarSvgInstanceSeq = 0;
+export function uniqueAvatarSvg(svgMarkup) {
+  const raw = String(svgMarkup || '');
+  if (!raw.includes('id="b0-')) return raw;
+  const suffix = `-i${++avatarSvgInstanceSeq}`;
+  return raw
+    .replace(/id="(b0-[^"]+)"/g, (_, id) => `id="${id}${suffix}"`)
+    .replace(/url\(#(b0-[^)]+)\)/g, (_, id) => `url(#${id}${suffix})`);
 }
 
 export function injectSecretAvatarFrameStyles() {
@@ -1982,10 +2670,33 @@ export function injectSecretAvatarFrameStyles() {
   const style = document.createElement('style');
   style.id = 'bale0-frame-styles';
   style.textContent = `
+    @property --bale0-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
     @keyframes bale0-foil {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
+    }
+    @keyframes bale0-spin-angle {
+      0% { --bale0-angle: 0deg; }
+      100% { --bale0-angle: 360deg; }
+    }
+    @keyframes bale0-sheen-sweep {
+      0%, 58% { transform: translateX(-165%) skewX(-24deg); opacity: 0; }
+      65% { opacity: 0.92; }
+      92% { transform: translateX(185%) skewX(-24deg); opacity: 0.88; }
+      100% { transform: translateX(205%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes bale0-twinkle {
+      0%, 100% { transform: scale(0.84) rotate(0deg); opacity: 0.72; }
+      50% { transform: scale(1.16) rotate(18deg); opacity: 1; }
+    }
+    @keyframes bale0-crown-bob {
+      0%, 100% { transform: translateX(-50%) translateY(0px) scale(1); }
+      50% { transform: translateX(-50%) translateY(-1.8px) scale(1.07); }
     }
     @keyframes bale0-initiate-pulse {
       0%, 100% { box-shadow: 0 0 6px rgba(16, 185, 129, 0.45); }
@@ -2002,6 +2713,18 @@ export function injectSecretAvatarFrameStyles() {
     @keyframes bale0-apex-pulse {
       0%, 100% { box-shadow: 0 0 12px rgba(168, 85, 247, 0.7), 0 0 22px rgba(56, 189, 248, 0.5); }
       50% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.95), 0 0 34px rgba(236, 72, 153, 0.75); }
+    }
+    @keyframes bale0-starlight-pulse {
+      0%, 100% { box-shadow: 0 0 9px rgba(186, 230, 253, 0.72), 0 0 20px rgba(129, 140, 248, 0.5); }
+      50% { box-shadow: 0 0 16px rgba(255, 255, 255, 0.96), 0 0 28px rgba(56, 189, 248, 0.85), 0 0 38px rgba(232, 121, 249, 0.45); }
+    }
+    @keyframes bale0-obsidian-pulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.65), 0 0 12px rgba(245, 158, 11, 0.6), 0 0 22px rgba(120, 53, 15, 0.5); }
+      50% { box-shadow: 0 0 0 1.5px rgba(254, 240, 138, 0.95), 0 0 20px rgba(250, 204, 21, 0.95), 0 0 32px rgba(239, 68, 68, 0.45); }
+    }
+    @keyframes bale0-divine-pulse {
+      0%, 100% { box-shadow: 0 0 0 1.5px rgba(254, 240, 138, 0.9), 0 0 16px rgba(250, 204, 21, 0.85), 0 0 28px rgba(168, 85, 247, 0.65); }
+      50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.98), 0 0 24px rgba(250, 204, 21, 1), 0 0 40px rgba(56, 189, 248, 0.85), 0 0 52px rgba(244, 114, 182, 0.5); }
     }
     .bale0-frame-initiate {
       background: linear-gradient(135deg, #34d399, #10b981, #a7f3d0, #059669);
@@ -2023,6 +2746,152 @@ export function injectSecretAvatarFrameStyles() {
       background-size: 300% 300%;
       animation: bale0-foil 2.5s linear infinite, bale0-apex-pulse 2s ease-in-out infinite;
     }
+    .bale0-frame-starlight {
+      position: relative;
+      background: linear-gradient(135deg, #ffffff, #7dd3fc, #818cf8, #f0abfc, #38bdf8, #ffffff);
+      background: conic-gradient(from var(--bale0-angle), #ffffff, #7dd3fc, #818cf8, #f0abfc, #e0f2fe, #38bdf8, #ffffff);
+      animation: bale0-spin-angle 4.2s linear infinite, bale0-starlight-pulse 2.2s ease-in-out infinite;
+    }
+    .bale0-frame-obsidian {
+      position: relative;
+      background: linear-gradient(135deg, #09090b, #f59e0b, #fef08a, #78350f, #09090b, #facc15);
+      background: conic-gradient(from var(--bale0-angle), #09090b, #b45309, #fef08a, #f59e0b, #09090b, #18181b, #fde047, #d97706, #09090b);
+      animation: bale0-spin-angle 5.2s linear infinite, bale0-obsidian-pulse 2.4s ease-in-out infinite;
+    }
+    .bale0-frame-divine {
+      position: relative;
+      background: linear-gradient(135deg, #fef08a, #ffffff, #38bdf8, #c084fc, #f472b6, #fde047);
+      background: conic-gradient(from var(--bale0-angle), #fef08a, #ffffff, #38bdf8, #c084fc, #f472b6, #fde047, #f59e0b, #ffffff, #fef08a);
+      animation: bale0-spin-angle 2.6s linear infinite, bale0-divine-pulse 1.9s ease-in-out infinite;
+    }
+    .bale0-foil-inner {
+      position: relative;
+      overflow: hidden;
+    }
+    .bale0-foil-starlight::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(-45deg, rgba(186,230,253,0.12) 0 1px, transparent 1px 5px);
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+    .bale0-foil-starlight::after {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(110deg, transparent 34%, rgba(255,255,255,0.7) 48%, rgba(186,230,253,0.46) 53%, transparent 66%);
+      animation: bale0-sheen-sweep 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .bale0-foil-obsidian::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: inherit;
+      border: 1px dashed rgba(250, 204, 21, 0.42);
+      pointer-events: none;
+    }
+    .bale0-foil-obsidian::after {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(115deg, transparent 34%, rgba(254,240,138,0.6) 48%, rgba(245,158,11,0.38) 54%, transparent 66%);
+      animation: bale0-sheen-sweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .bale0-foil-divine::after {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(112deg, transparent 30%, rgba(255,255,255,0.78) 45%, rgba(250,204,21,0.55) 50%, rgba(56,189,248,0.45) 55%, transparent 70%);
+      animation: bale0-sheen-sweep 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .bale0-pip {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-weight: 900;
+      user-select: none;
+    }
+    .bale0-pip-starlight {
+      top: -3px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #020617;
+      border: 1px solid #7dd3fc;
+      color: #e0f2fe;
+      font-size: 8px;
+      box-shadow: 0 1px 4px rgba(56, 189, 248, 0.65);
+      animation: bale0-twinkle 2.1s ease-in-out infinite;
+    }
+    .bale0-pip-obsidian {
+      top: -3px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #09090b;
+      border: 1px solid #fcd34d;
+      color: #fde047;
+      font-size: 8px;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.7);
+    }
+    .bale0-pip-divine {
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0 4px;
+      height: 13px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #fcd34d, #fef9c3, #f59e0b);
+      border: 1px solid rgba(146, 64, 14, 0.75);
+      color: #451a03;
+      font-size: 8px;
+      box-shadow: 0 1px 6px rgba(250, 204, 21, 0.85);
+      animation: bale0-crown-bob 2.2s ease-in-out infinite;
+    }
+    .bale0-pip-compact.bale0-pip-starlight,
+    .bale0-pip-compact.bale0-pip-obsidian {
+      top: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      font-size: 6.5px;
+    }
+    .bale0-pip-compact.bale0-pip-divine {
+      top: -5px;
+      padding: 0 3px;
+      height: 10px;
+      font-size: 6.5px;
+    }
+    .bale0-pill-starlight {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a) !important;
+      color: #e0f2fe !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 1px 4px rgba(56, 189, 248, 0.28);
+    }
+    .bale0-pill-obsidian {
+      background: linear-gradient(135deg, #09090b, #272013) !important;
+      color: #fde047 !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.32);
+    }
+    .bale0-pill-divine {
+      background: linear-gradient(135deg, #1e1b4b, #581c87, #78350f) !important;
+      color: #fef08a !important;
+      border-color: #facc15 !important;
+      box-shadow: 0 1px 6px rgba(250, 204, 21, 0.4);
+    }
   `;
   document.head.appendChild(style);
 }
@@ -2038,7 +2907,11 @@ export function renderAvatarBadgeHtml(av, {
   const frameClass = getSecretAvatarFrameClass(avatar.id);
   if (frameClass) {
     injectSecretAvatarFrameStyles();
-    return `<div class="${sizeClass} rounded-full ${ringPadding} ${frameClass} shrink-0 ${extraClass}"><div class="w-full h-full rounded-full ${innerBgClass} flex items-center justify-center p-0.5 overflow-hidden">${avatar.svg}</div></div>`;
+    const foilClass = getSecretAvatarFoilClass(avatar.id);
+    const compact = /\bw-[567]\b/.test(sizeClass);
+    const pipHtml = getSecretAvatarPipHtml(avatar.id, { compact });
+    const innerFoil = foilClass ? `bale0-foil-inner ${foilClass} ` : '';
+    return `<div class="relative ${sizeClass} rounded-full ${ringPadding} ${frameClass} shrink-0 ${extraClass}">${pipHtml}<div class="${innerFoil}w-full h-full rounded-full ${innerBgClass} flex items-center justify-center p-0.5 overflow-hidden">${uniqueAvatarSvg(avatar.svg)}</div></div>`;
   }
   return `<div class="${sizeClass} rounded-full ${avatar.bgClass || 'bg-slate-100'} ${borderWidthClass} ${avatar.borderClass || 'border-slate-300'} flex items-center justify-center shrink-0 p-0.5 overflow-hidden ${extraClass}">${avatar.svg}</div>`;
 }
@@ -2055,8 +2928,12 @@ export function applyAvatarBadgeToElement(el, av, {
   const frameClass = getSecretAvatarFrameClass(avatar.id);
   if (frameClass) {
     injectSecretAvatarFrameStyles();
-    el.className = `${sizeClass} rounded-full ${ringPadding} ${frameClass} shrink-0 ${extraClass}`;
-    el.innerHTML = `<div class="w-full h-full rounded-full ${innerBgClass} flex items-center justify-center p-0.5 overflow-hidden">${avatar.svg}</div>`;
+    const foilClass = getSecretAvatarFoilClass(avatar.id);
+    const compact = /\bw-[567]\b/.test(sizeClass);
+    const pipHtml = getSecretAvatarPipHtml(avatar.id, { compact });
+    const innerFoil = foilClass ? `bale0-foil-inner ${foilClass} ` : '';
+    el.className = `relative ${sizeClass} rounded-full ${ringPadding} ${frameClass} shrink-0 ${extraClass}`;
+    el.innerHTML = `${pipHtml}<div class="${innerFoil}w-full h-full rounded-full ${innerBgClass} flex items-center justify-center p-0.5 overflow-hidden">${uniqueAvatarSvg(avatar.svg)}</div>`;
   } else {
     el.className = `${sizeClass} rounded-full ${avatar.bgClass || 'bg-slate-100'} ${borderWidthClass} ${avatar.borderClass || 'border-slate-300'} flex items-center justify-center shrink-0 p-0.5 overflow-hidden ${extraClass}`;
     el.innerHTML = avatar.svg;

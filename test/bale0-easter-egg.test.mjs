@@ -174,20 +174,32 @@ test('hybrid progress saves shot-by-shot locally and merges higher cloud milesto
   assert.equal(jumpCloud.jumpedFromCloud, true);
 });
 
-test('4-tier milestone reward ladder unlocks progressively (First Try, Lv 5, Lv 10, Lv 15) with 1-of-3 per tier', () => {
-  assert.deepEqual(BALE0_REWARD_TIERS.map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15']);
+test('7-tier milestone reward ladder unlocks progressively (First Try through Lv 30) with 1-of-3 per tier', () => {
+  assert.deepEqual(BALE0_REWARD_TIERS.map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15', 'lv20', 'lv25', 'lv30']);
   assert.equal(getUnlockedRewardTiers({ hasTried: false, bestLevel: 0 }).length, 0);
   assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 0 }).map((t) => t.id), ['first_try']);
   assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 5 }).map((t) => t.id), ['first_try', 'lv5']);
   assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 10 }).map((t) => t.id), ['first_try', 'lv5', 'lv10']);
   assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 15 }).map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15']);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 20 }).map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15', 'lv20']);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 25 }).map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15', 'lv20', 'lv25']);
+  assert.deepEqual(getUnlockedRewardTiers({ hasTried: true, bestLevel: 30 }).map((t) => t.id), ['first_try', 'lv5', 'lv10', 'lv15', 'lv20', 'lv25', 'lv30']);
   assert.equal(isRewardTierUnlocked(BALE0_REWARD_TIERS[1], { hasTried: true, bestLevel: 4 }), false);
+  assert.equal(isRewardTierUnlocked(BALE0_REWARD_TIERS[4], { hasTried: true, bestLevel: 19 }), false);
+  assert.equal(isRewardTierUnlocked(BALE0_REWARD_TIERS[5], { hasTried: true, bestLevel: 24 }), false);
+  assert.equal(isRewardTierUnlocked(BALE0_REWARD_TIERS[6], { hasTried: true, bestLevel: 29 }), false);
 
   const storage = createMemoryStorage();
   // Reject claiming an avatar that doesn't belong to the tier
   assert.deepEqual(claimTierAvatar('first_try', 'solar_lion', storage), {
     claimed: false,
     tierId: 'first_try',
+    avatarId: null,
+    alreadyClaimed: false
+  });
+  assert.deepEqual(claimTierAvatar('lv30', 'abyssal_leviathan', storage), {
+    claimed: false,
+    tierId: 'lv30',
     avatarId: null,
     alreadyClaimed: false
   });
@@ -198,26 +210,48 @@ test('4-tier milestone reward ladder unlocks progressively (First Try, Lv 5, Lv 
   const c1Dup = claimTierAvatar('first_try', 'sherwood_fox', storage);
   assert.deepEqual(c1Dup, { claimed: false, tierId: 'first_try', avatarId: 'bandit_raccoon', alreadyClaimed: true });
 
-  // Claim Lv 5 & Lv 10 independently
+  // Claim Lv 5, Lv 10, Lv 20, Lv 25, and Lv 30 independently
   assert.equal(claimTierAvatar('lv5', 'gilded_griffin', storage).claimed, true);
   assert.equal(claimTierAvatar('lv10', 'ember_phoenix', storage).claimed, true);
+  assert.equal(claimTierAvatar('lv20', 'storm_kirin', storage).claimed, true);
+  assert.equal(claimTierAvatar('lv25', 'millennium_anubis', storage).claimed, true);
+  assert.equal(claimTierAvatar('lv30', 'trinity_hydra', storage).claimed, true);
+  assert.equal(claimTierAvatar('lv30', 'aether_sovereign', storage).alreadyClaimed, true);
 
   const claimed = getClaimedTiers(storage);
   assert.deepEqual(claimed, {
     first_try: 'bandit_raccoon',
     lv5: 'gilded_griffin',
-    lv10: 'ember_phoenix'
+    lv10: 'ember_phoenix',
+    lv20: 'storm_kirin',
+    lv25: 'millennium_anubis',
+    lv30: 'trinity_hydra'
   });
-  assert.equal(countUnclaimedRewardTiers({ hasTried: true, bestLevel: 15, claimedTiers: claimed }), 1);
+  assert.equal(countUnclaimedRewardTiers({ hasTried: true, bestLevel: 30, claimedTiers: claimed }), 1);
 
   // Legacy golden_dragon is preserved alongside tiered claims, highest prestige first
   claimSecretAvatar('golden_dragon', storage);
   assert.deepEqual(getAllClaimedSecretAvatars(storage), [
+    'trinity_hydra',
+    'millennium_anubis',
+    'storm_kirin',
     'ember_phoenix',
     'gilded_griffin',
     'bandit_raccoon',
     'golden_dragon'
   ]);
+
+  // Merging cloud progress carries Lv 20/25/30 tier claims cleanly
+  const merged = mergeBale0Progress(
+    { level: 18, bestLevel: 17, hasTried: true, claimedTiers: { first_try: 'bandit_raccoon' } },
+    { currentLevel: 31, bestLevel: 30, hasTried: true, claimedTiers: { lv20: 'abyssal_leviathan', lv25: 'pharaoh_cobra', lv30: 'singularity_kraken' } }
+  );
+  assert.deepEqual(merged.claimedTiers, {
+    first_try: 'bandit_raccoon',
+    lv20: 'abyssal_leviathan',
+    lv25: 'pharaoh_cobra',
+    lv30: 'singularity_kraken'
+  });
 });
 
 test('selected archer name persists locally for auto-sync and auto-save', () => {

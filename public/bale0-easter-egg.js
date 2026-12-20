@@ -4,8 +4,15 @@
 //   3. Clearing Level 1 unlocks the 1-of-3 secret legend avatar claim, and players can keep advancing through
 //      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
-import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261214';
-import { SECRET_AVATARS, injectSecretAvatarFrameStyles, renderAvatarBadgeHtml } from './avatar-themes.js?v=20261217b';
+import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261220';
+import {
+  SECRET_AVATARS,
+  getSecretAvatarFoilClass,
+  getSecretAvatarPipHtml,
+  injectSecretAvatarFrameStyles,
+  renderAvatarBadgeHtml,
+  uniqueAvatarSvg
+} from './avatar-themes.js?v=20261220';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
 export const BALE0_CLAIMED_TIERS_STORAGE_KEY = 'cal_bale0_claimed_tiers_v1';
@@ -43,11 +50,47 @@ export const BALE0_REWARD_TIERS = [
   {
     id: 'lv15',
     label: 'Level 15',
-    rarity: 'Apex · Max',
+    rarity: 'Apex',
     minLevel: 15,
     options: ['astral_kitsune', 'cosmic_white_tiger', 'prism_wyrm'],
     pillClass: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300',
     frameClass: 'bale0-frame-apex'
+  },
+  {
+    id: 'lv20',
+    label: 'Level 20',
+    rarity: 'Starlight Rare',
+    symbol: '✦✦',
+    foilCode: 'STARLIGHT',
+    tcgStyle: 'starlight',
+    minLevel: 20,
+    options: ['abyssal_leviathan', 'storm_kirin', 'eclipse_raven'],
+    pillClass: 'bale0-pill-starlight',
+    frameClass: 'bale0-frame-starlight'
+  },
+  {
+    id: 'lv25',
+    label: 'Level 25',
+    rarity: 'Obsidian Gold',
+    symbol: '★★★',
+    foilCode: 'QCR · 24K',
+    tcgStyle: 'obsidian',
+    minLevel: 25,
+    options: ['millennium_anubis', 'pharaoh_cobra', 'relic_genbu'],
+    pillClass: 'bale0-pill-obsidian',
+    frameClass: 'bale0-frame-obsidian'
+  },
+  {
+    id: 'lv30',
+    label: 'Level 30',
+    rarity: 'Crown Divine · Max',
+    symbol: '♛',
+    foilCode: 'CROWN · DIVINE',
+    tcgStyle: 'divine',
+    minLevel: 30,
+    options: ['trinity_hydra', 'aether_sovereign', 'singularity_kraken'],
+    pillClass: 'bale0-pill-divine',
+    frameClass: 'bale0-frame-divine'
   }
 ];
 
@@ -498,6 +541,189 @@ function ensureStyles() {
     @media (orientation: portrait) {
       .bale0-fullscreen #bale0-rotate-hint { display: flex; }
     }
+    /* TCG Chase Card Styles for Lv 20 / Lv 25 / Lv 30 Vault Cards */
+    .bale0-tcg-shell {
+      position: relative;
+      border-radius: 16px;
+      padding: 3px;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, box-shadow 0.2s ease;
+      will-change: transform;
+      display: block;
+      width: 100%;
+    }
+    .bale0-tcg-shell-starlight {
+      background: linear-gradient(135deg, #e2e8f0, #ffffff, #7dd3fc, #818cf8, #f0abfc, #bae6fd);
+      background: conic-gradient(from var(--bale0-angle), #e2e8f0, #ffffff, #7dd3fc, #818cf8, #f0abfc, #bae6fd, #ffffff, #e2e8f0);
+      animation: bale0-spin-angle 5s linear infinite;
+      box-shadow: 0 8px 20px -8px rgba(56, 189, 248, 0.45);
+    }
+    .bale0-tcg-shell-obsidian {
+      background: linear-gradient(135deg, #fde047, #92400e, #09090b, #f59e0b, #fef08a, #78350f, #09090b, #facc15);
+      background-size: 260% 260%;
+      animation: bale0-foil 4.2s ease infinite;
+      box-shadow: 0 10px 22px -8px rgba(245, 158, 11, 0.5);
+    }
+    .bale0-tcg-shell-divine {
+      background: linear-gradient(135deg, #fef08a, #ffffff, #38bdf8, #c084fc, #f472b6, #facc15);
+      background: conic-gradient(from var(--bale0-angle), #fef08a, #ffffff, #38bdf8, #c084fc, #f472b6, #facc15, #f59e0b, #ffffff, #fef08a);
+      animation: bale0-spin-angle 3s linear infinite;
+      box-shadow: 0 12px 26px -8px rgba(250, 204, 21, 0.58), 0 0 18px rgba(168, 85, 247, 0.3);
+    }
+    .bale0-tcg-body {
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+    .bale0-tcg-body-starlight {
+      background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 48%, #0c2340 100%);
+      color: #f8fafc;
+    }
+    .bale0-tcg-body-starlight::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(224, 242, 254, 0.1) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(-45deg, rgba(165, 180, 252, 0.1) 0 1px, transparent 1px 7px),
+        radial-gradient(circle at 20% 12%, rgba(125, 211, 252, 0.2), transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(232, 121, 249, 0.16), transparent 45%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bale0-tcg-body-obsidian {
+      background: radial-gradient(circle at 50% 24%, #261a08 0%, #0d0c0b 55%, #050506 100%);
+      color: #fef3c7;
+    }
+    .bale0-tcg-body-obsidian::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 9px;
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      background-image: repeating-linear-gradient(135deg, rgba(250, 204, 21, 0.045) 0 1px, transparent 1px 9px);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bale0-tcg-body-divine {
+      background: radial-gradient(circle at 50% 22%, #3b1764 0%, #17153b 48%, #070b18 100%);
+      color: #ffffff;
+    }
+    .bale0-tcg-body-divine::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-radial-gradient(circle at 50% 38%, rgba(254, 240, 138, 0.085) 0 1px, transparent 1px 5px),
+        linear-gradient(135deg, rgba(56, 189, 248, 0.14), transparent 40%, rgba(244, 114, 182, 0.14) 75%, rgba(250, 204, 21, 0.18));
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bale0-tcg-sweep {
+      position: absolute;
+      inset: -30%;
+      pointer-events: none;
+      z-index: 2;
+      animation: bale0-sheen-sweep 4.4s ease-in-out infinite;
+    }
+    .bale0-tcg-sweep-starlight {
+      background: linear-gradient(112deg, transparent 36%, rgba(255,255,255,0.36) 47%, rgba(125,211,252,0.3) 51%, rgba(232,121,249,0.2) 55%, transparent 65%);
+    }
+    .bale0-tcg-sweep-obsidian {
+      background: linear-gradient(112deg, transparent 36%, rgba(254,240,138,0.34) 48%, rgba(245,158,11,0.22) 53%, transparent 64%);
+    }
+    .bale0-tcg-sweep-divine {
+      background: linear-gradient(112deg, transparent 32%, rgba(255,255,255,0.4) 44%, rgba(250,204,21,0.34) 49%, rgba(56,189,248,0.26) 54%, rgba(244,114,182,0.22) 59%, transparent 68%);
+    }
+    .bale0-tcg-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      mix-blend-mode: color-dodge;
+      z-index: 3;
+    }
+    .bale0-tcg-shell:not([disabled]):hover .bale0-tcg-glare { opacity: 0.9; }
+    .bale0-foil-text-starlight {
+      background: linear-gradient(90deg, #e2e8f0, #ffffff, #bae6fd, #f0abfc, #ffffff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: bale0-foil 3.6s linear infinite;
+    }
+    .bale0-foil-text-obsidian {
+      background: linear-gradient(90deg, #f59e0b, #fef08a, #fbbf24, #ffffff, #f59e0b);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: bale0-foil 3.8s linear infinite;
+    }
+    .bale0-foil-text-divine {
+      background: linear-gradient(90deg, #fef08a, #ffffff, #7dd3fc, #f472b6, #fde047, #ffffff);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: bale0-foil 2.8s linear infinite;
+    }
+    .bale0-crown-ribbon {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0 7px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #fcd34d, #fef9c3, #f59e0b);
+      border: 1px solid rgba(146, 64, 14, 0.75);
+      color: #451a03;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 2px 8px rgba(250, 204, 21, 0.75);
+      z-index: 15;
+      pointer-events: none;
+      animation: bale0-crown-bob 2.2s ease-in-out infinite;
+    }
+    @keyframes bale0-reveal-flip {
+      0% { transform: perspective(900px) rotateY(180deg) scale(0.55); opacity: 0; filter: brightness(2.5); }
+      55% { transform: perspective(900px) rotateY(-8deg) scale(1.04); opacity: 1; filter: brightness(1.3); }
+      100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes bale0-reveal-rays {
+      0% { transform: rotate(0deg) scale(0.95); opacity: 0.45; }
+      50% { transform: rotate(180deg) scale(1.08); opacity: 0.85; }
+      100% { transform: rotate(360deg) scale(0.95); opacity: 0.45; }
+    }
+    .bale0-reveal-card { animation: bale0-reveal-flip 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .bale0-reveal-rays { animation: bale0-reveal-rays 10s linear infinite; }
+    .bale0-tcg-art-bg { background-color: #020617 !important; }
+    .bale0-tcg-txt-white { color: #ffffff !important; }
+    .bale0-tcg-txt-muted { color: rgba(226, 232, 240, 0.88) !important; }
+    .bale0-tcg-txt-dim { color: rgba(255, 255, 255, 0.74) !important; }
+    .bale0-tcg-txt-gold { color: #fde047 !important; }
+    .bale0-tcg-txt-sky { color: #7dd3fc !important; }
+    .bale0-tcg-txt-fuchsia { color: #f5d0fe !important; }
+    .bale0-tcg-txt-emerald { color: #6ee7b7 !important; }
+    .bale0-tcg-wm-gold { color: rgba(252, 211, 77, 0.14) !important; }
+    .bale0-reveal-backdrop { background-color: rgba(2, 6, 23, 0.84) !important; }
+    .bale0-reveal-box {
+      background-color: #0f172a !important;
+      border: 1px solid rgba(250, 204, 21, 0.5) !important;
+      color: #f8fafc !important;
+    }
+    .bale0-reveal-close {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    .bale0-reveal-close:hover { background-color: #334155 !important; }
   `;
   document.head.appendChild(style);
 }
@@ -526,6 +752,7 @@ export function initBale0EasterEgg({
   let hasUnlockedReward = activeHasTried;
   const selectedTierChoices = {};
   let claimFeedbackMsg = '';
+  let pendingReveal = null; // { tierId, avatarId }
   let isFullscreen = false;
   let nativeFullscreenActive = false;
   let rafId = null;
@@ -543,6 +770,9 @@ export function initBale0EasterEgg({
     if (!name) return;
     const best = Math.max(activeBestLevel, getBestLevel());
     const fallbackClaimed = getClaimedSecretAvatar()
+      || activeClaimedTiers.lv30
+      || activeClaimedTiers.lv25
+      || activeClaimedTiers.lv20
       || activeClaimedTiers.lv15
       || activeClaimedTiers.lv10
       || activeClaimedTiers.lv5
@@ -1743,8 +1973,113 @@ export function initBale0EasterEgg({
   }
 
   // =========================================================================
-  // VIEW 2: 4-TIER MILESTONE REWARDS VAULT (1-of-3 per tier, capped at Lv 15)
+  // VIEW 2: 7-TIER MILESTONE REWARDS VAULT (1-of-3 per tier, up to Lv 30 Crown)
   // =========================================================================
+  function buildTcgVaultCardHtml(tier, av, {
+    isSelected = false,
+    isClaimedCard = false,
+    isLockedOut = false,
+    isReveal = false
+  } = {}) {
+    const styleKey = tier.tcgStyle || 'starlight';
+    const distanceMeters = getLevelConfig(tier.minLevel).distanceMeters;
+    const foilClass = getSecretAvatarFoilClass(av.id);
+    const pipHtml = styleKey === 'divine' ? '' : getSecretAvatarPipHtml(av.id);
+    const glareBg = styleKey === 'starlight'
+      ? 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.72), rgba(125,211,252,0.38) 34%, rgba(232,121,249,0.2) 60%, transparent 80%)'
+      : (styleKey === 'obsidian'
+          ? 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(254,240,138,0.72), rgba(245,158,11,0.36) 36%, rgba(180,83,9,0.16) 62%, transparent 80%)'
+          : 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.8), rgba(250,204,21,0.44) 30%, rgba(192,132,252,0.32) 56%, rgba(56,189,248,0.22) 72%, transparent 86%)');
+    const watermarkHtml = styleKey === 'obsidian'
+      ? '<div class="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0 font-black text-[88px] leading-none tracking-tighter bale0-tcg-wm-gold">25</div>'
+      : (styleKey === 'divine'
+          ? '<div class="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0 font-black text-[88px] leading-none tracking-tighter bale0-tcg-wm-gold">♛</div>'
+          : '');
+    const cornerBracketsHtml = styleKey === 'obsidian'
+      ? `<span class="pointer-events-none absolute top-2 left-2 w-2.5 h-2.5 border-t-2 border-l-2 border-amber-400/75 rounded-tl-sm z-10"></span>
+         <span class="pointer-events-none absolute top-2 right-2 w-2.5 h-2.5 border-t-2 border-r-2 border-amber-400/75 rounded-tr-sm z-10"></span>
+         <span class="pointer-events-none absolute bottom-2 left-2 w-2.5 h-2.5 border-b-2 border-l-2 border-amber-400/75 rounded-bl-sm z-10"></span>
+         <span class="pointer-events-none absolute bottom-2 right-2 w-2.5 h-2.5 border-b-2 border-r-2 border-amber-400/75 rounded-br-sm z-10"></span>`
+      : '';
+    const subColorClass = styleKey === 'starlight'
+      ? 'bale0-tcg-txt-sky'
+      : (styleKey === 'obsidian' ? 'bale0-tcg-txt-gold' : 'bale0-tcg-txt-fuchsia');
+    const stateClasses = isReveal
+      ? 'w-60 mx-auto cursor-default'
+      : (isClaimedCard
+          ? 'ring-2 ring-emerald-400 ring-offset-2 ring-offset-white cursor-default'
+          : (isLockedOut
+              ? 'opacity-40 grayscale-[35%] cursor-not-allowed'
+              : (isSelected
+                  ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-white cursor-pointer'
+                  : 'cursor-pointer hover:brightness-105')));
+    const tag = isReveal ? 'div' : 'button';
+    const btnAttrs = isReveal
+      ? ''
+      : `type="button" data-tier-id="${tier.id}" data-secret-id="${av.id}" ${isLockedOut ? 'disabled' : ''}`;
+    const footerStatus = isReveal
+      ? `<span class="font-extrabold bale0-tcg-txt-gold">${tier.symbol || '★'} CLAIMED</span>`
+      : (isClaimedCard
+          ? '<span class="font-sans font-extrabold text-[10px] bale0-tcg-txt-emerald">✓ Claimed</span>'
+          : (isLockedOut
+              ? '<span class="font-sans font-bold text-[10px] bale0-tcg-txt-dim">🔒 Locked</span>'
+              : (isSelected
+                  ? '<span class="font-sans font-extrabold text-[10px] bale0-tcg-txt-gold">✓ Selected</span>'
+                  : '<span class="font-sans font-bold text-[10px] bale0-tcg-txt-dim">Pick</span>')));
+
+    return `
+      <${tag} ${btnAttrs}
+        class="bale0-avatar-choice bale0-tcg-shell bale0-tcg-shell-${styleKey} ${stateClasses}">
+        ${styleKey === 'divine' ? '<span class="bale0-crown-ribbon">♛ <span>CROWN</span></span>' : ''}
+        <div class="bale0-tcg-body bale0-tcg-body-${styleKey} p-2.5 sm:p-3">
+          ${watermarkHtml}
+          ${cornerBracketsHtml}
+          <div class="bale0-tcg-sweep bale0-tcg-sweep-${styleKey}"></div>
+          <div class="bale0-tcg-glare" style="background: ${glareBg};"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-1.5 pb-1.5 border-b ${styleKey === 'obsidian' ? 'border-amber-400/30' : 'border-white/15'}">
+            <div class="min-w-0">
+              <div class="text-[9px] font-mono font-bold uppercase tracking-wider truncate ${subColorClass}">
+                ${escapeHtml(av.attribute || 'LEGEND')} · ${escapeHtml(tier.foilCode || tier.rarity)}
+              </div>
+              <div class="text-xs font-black leading-tight truncate bale0-foil-text-${styleKey}">
+                ${escapeHtml(av.shortLabel)}
+              </div>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-[11px] font-black bale0-tcg-txt-gold leading-none">${tier.symbol || '★'}</span>
+              <span class="text-[9px] font-mono font-bold bale0-tcg-txt-dim mt-0.5">${distanceMeters}m</span>
+            </div>
+          </div>
+
+          <div class="relative z-10 my-2.5 flex items-center justify-center">
+            <div class="relative ${isReveal ? 'w-32 h-32' : 'w-20 h-20 sm:w-24 sm:h-24'} rounded-2xl p-[3px] ${tier.frameClass}">
+              ${pipHtml}
+              <div class="bale0-foil-inner ${foilClass} bale0-tcg-art-bg w-full h-full rounded-[13px] p-1 flex items-center justify-center">
+                ${uniqueAvatarSvg(av.svg)}
+              </div>
+            </div>
+          </div>
+
+          <div class="relative z-10 rounded-lg px-2 py-1.5 space-y-0.5 ${styleKey === 'obsidian' ? 'bg-black/65 border border-amber-400/35' : 'bg-black/40 border border-white/15'}">
+            <div class="flex items-center justify-between gap-1 text-[10px] font-extrabold bale0-tcg-txt-white">
+              <span class="truncate">${av.emoji} ${escapeHtml(av.bowSpec || av.traits.split(' • ')[0])}</span>
+              <span class="text-[9px] font-mono bale0-tcg-txt-gold shrink-0">LV ${tier.minLevel}</span>
+            </div>
+            <div class="text-[9.5px] bale0-tcg-txt-muted leading-snug line-clamp-2">
+              ${escapeHtml(av.tagline || av.traits)}
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-auto pt-2 flex items-center justify-between gap-1 text-[9px] font-mono bale0-tcg-txt-dim">
+            <span class="font-bold tracking-wider truncate">${escapeHtml(av.serial || `B0-LV${tier.minLevel}`)}</span>
+            ${footerStatus}
+          </div>
+        </div>
+      </${tag}>
+    `;
+  }
+
   function renderClaimView(continueLevel = currentLevel + 1) {
     currentView = 'claim';
     if (!overlay) return;
@@ -1768,6 +2103,7 @@ export function initBale0EasterEgg({
       }
       const chosenId = claimedId || selectedTierChoices[tier.id];
       const chosenAv = SECRET_AVATARS[chosenId];
+      const isTcgTier = Boolean(tier.tcgStyle);
 
       let statusHtml = '';
       if (claimedId) {
@@ -1787,9 +2123,16 @@ export function initBale0EasterEgg({
         const isSelected = unlocked && !claimedId && chosenId === id;
 
         if (!unlocked) {
+          const lockedBorder = tier.tcgStyle === 'divine'
+            ? 'border-amber-200 bg-gradient-to-b from-slate-50 to-amber-50/40'
+            : (tier.tcgStyle === 'obsidian'
+                ? 'border-amber-200/70 bg-slate-100/80'
+                : (tier.tcgStyle === 'starlight'
+                    ? 'border-sky-200/80 bg-sky-50/35'
+                    : 'border-slate-200 bg-slate-50/90'));
           return `
             <button type="button" data-tier-id="${tier.id}" disabled
-              class="bale0-avatar-choice text-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50/90 cursor-not-allowed space-y-2">
+              class="bale0-avatar-choice text-center p-3 rounded-2xl border-2 ${lockedBorder} cursor-not-allowed space-y-2">
               <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl p-[3px] bg-slate-200">
                 <div class="bale0-silhouette w-full h-full rounded-[13px] bg-slate-100 p-1 flex items-center justify-center overflow-hidden">
                   ${buildSilhouetteSvg(av.svg)}
@@ -1797,10 +2140,14 @@ export function initBale0EasterEgg({
               </div>
               <div>
                 <div class="text-xs font-extrabold text-slate-400 tracking-widest leading-tight">???</div>
-                <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">🔒 Locked</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">🔒 ${tier.symbol ? `${tier.symbol} Sealed` : 'Locked'}</div>
               </div>
             </button>
           `;
+        }
+
+        if (isTcgTier) {
+          return buildTcgVaultCardHtml(tier, av, { isSelected, isClaimedCard, isLockedOut });
         }
 
         return `
@@ -1816,7 +2163,7 @@ export function initBale0EasterEgg({
             }">
             <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl p-[3px] ${tier.frameClass}">
               <div class="w-full h-full rounded-[13px] ${av.bgClass} p-1 flex items-center justify-center overflow-hidden">
-                ${av.svg}
+                ${uniqueAvatarSvg(av.svg)}
               </div>
             </div>
             <div>
@@ -1841,21 +2188,25 @@ export function initBale0EasterEgg({
         tierActionHtml = `
           <button type="button" data-claim-tier="${tier.id}"
             class="bale0-claim-tier-btn px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
-            Claim &amp; Equip ${chosenAv.emoji} ${chosenAv.shortLabel} (1 of 3)
+            ${isTcgTier ? '🃏 ' : ''}Claim &amp; Equip ${chosenAv.emoji} ${chosenAv.shortLabel} (1 of 3)
           </button>
         `;
       }
+
+      const gridClass = (isTcgTier && unlocked) ? 'grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1' : 'grid grid-cols-3 gap-2';
+      const tierDistanceTag = tier.minLevel > 0 ? `<span class="text-[11px] font-mono font-bold text-slate-400">${getLevelConfig(tier.minLevel).distanceMeters}m</span>` : '';
 
       return `
         <div class="rounded-2xl border ${unlocked && !claimedId ? 'border-amber-300 bg-amber-50/25' : 'border-slate-200 bg-slate-50/50'} p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tier.pillClass}">${tier.rarity}</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tier.pillClass}">${tier.symbol ? `${tier.symbol} ` : ''}${tier.rarity}</span>
               <span class="text-sm font-black text-slate-900">${tier.label}</span>
+              ${tierDistanceTag}
             </div>
             ${statusHtml}
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="${gridClass}">
             ${cardsHtml}
           </div>
           ${tierActionHtml ? `<div class="flex justify-end">${tierActionHtml}</div>` : ''}
@@ -1867,7 +2218,7 @@ export function initBale0EasterEgg({
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/70 px-3 py-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-10 h-10 rounded-xl p-[2px] bale0-frame-mythic shrink-0">
-            <div class="w-full h-full rounded-[10px] ${legacyDragon.bgClass} p-0.5 flex items-center justify-center overflow-hidden">${legacyDragon.svg}</div>
+            <div class="w-full h-full rounded-[10px] ${legacyDragon.bgClass} p-0.5 flex items-center justify-center overflow-hidden">${uniqueAvatarSvg(legacyDragon.svg)}</div>
           </div>
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-amber-900">${legacyDragon.emoji} ${legacyDragon.shortLabel} · Legacy Founder Badge</div>
@@ -1881,6 +2232,49 @@ export function initBale0EasterEgg({
       </div>
     ` : '';
 
+    let revealOverlayHtml = '';
+    if (pendingReveal) {
+      const rTier = BALE0_REWARD_TIERS.find((t) => t.id === pendingReveal.tierId);
+      const rAv = SECRET_AVATARS[pendingReveal.avatarId];
+      if (rTier && rTier.tcgStyle && rAv) {
+        const rayColor = rTier.tcgStyle === 'starlight'
+          ? '#38bdf8'
+          : (rTier.tcgStyle === 'obsidian' ? '#f59e0b' : '#facc15');
+        revealOverlayHtml = `
+          <div id="bale0-pack-reveal" class="fixed inset-0 z-[10000] bale0-reveal-backdrop backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="relative w-full max-w-sm rounded-2xl bale0-reveal-box p-5 text-center space-y-4 overflow-hidden shadow-2xl">
+              <div class="pointer-events-none absolute -inset-16 opacity-35 bale0-reveal-rays"
+                style="background: repeating-conic-gradient(from 0deg, ${rayColor} 0deg 10deg, transparent 10deg 24deg);">
+              </div>
+              <div class="relative z-10 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${rTier.pillClass}">
+                    ${rTier.symbol || '★'} ${rTier.rarity} · Unlocked
+                  </span>
+                  <button type="button" id="bale0-reveal-close" aria-label="Close reveal"
+                    class="w-7 h-7 rounded-lg bale0-reveal-close text-xs font-bold cursor-pointer">
+                    ✕
+                  </button>
+                </div>
+                <div class="bale0-reveal-card py-1">
+                  ${buildTcgVaultCardHtml(rTier, rAv, { isReveal: true })}
+                </div>
+                <p class="text-xs font-semibold bale0-tcg-txt-gold">
+                  Equipped on your league badge &amp; roster!
+                </p>
+                <div class="flex items-center justify-center gap-2 pt-1">
+                  <button type="button" id="bale0-reveal-done"
+                    class="px-5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer transition">
+                    Awesome!
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     overlay.innerHTML = `
       <div class="bale0-pop relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3.5">
         <div class="flex items-start justify-between gap-2">
@@ -1891,7 +2285,7 @@ export function initBale0EasterEgg({
               ${bestLevel > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Best: Lv ${bestLevel}</span>` : ''}
             </div>
             <h2 class="text-base sm:text-lg font-black text-slate-900">Unlock Rarer Badges as You Climb</h2>
-            <p class="text-xs text-slate-500">Pick <strong>1 of 3</strong> secret avatars at each milestone (First Try, Lv 5, Lv 10, Lv 15). Claimed badges stay in your RSVP avatar picker.</p>
+            <p class="text-xs text-slate-500">Pick <strong>1 of 3</strong> secret avatars at each milestone (First Try, Lv 5, Lv 10, Lv 15, Lv 20, Lv 25, Lv 30). Claimed badges stay in your RSVP avatar picker &amp; roster.</p>
           </div>
           <button type="button" id="bale0-close" aria-label="Close"
             class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-sm font-bold cursor-pointer shrink-0">
@@ -1918,11 +2312,51 @@ export function initBale0EasterEgg({
           </button>
         </div>
       </div>
+      ${revealOverlayHtml}
     `;
 
-    overlay.querySelector('#bale0-close').addEventListener('click', closeModal);
-    overlay.querySelector('#bale0-vault-done').addEventListener('click', closeModal);
-    overlay.querySelector('#bale0-keep-playing').addEventListener('click', () => renderGameView(continueLevel));
+    overlay.querySelector('#bale0-close').addEventListener('click', () => {
+      pendingReveal = null;
+      closeModal();
+    });
+    overlay.querySelector('#bale0-vault-done').addEventListener('click', () => {
+      pendingReveal = null;
+      closeModal();
+    });
+    overlay.querySelector('#bale0-keep-playing').addEventListener('click', () => {
+      pendingReveal = null;
+      renderGameView(continueLevel);
+    });
+
+    const revealEl = overlay.querySelector('#bale0-pack-reveal');
+    if (revealEl) {
+      const dismissReveal = () => {
+        pendingReveal = null;
+        renderClaimView(continueLevel);
+      };
+      revealEl.querySelector('#bale0-reveal-close')?.addEventListener('click', dismissReveal);
+      revealEl.querySelector('#bale0-reveal-done')?.addEventListener('click', dismissReveal);
+      revealEl.addEventListener('click', (e) => {
+        if (e.target === revealEl) dismissReveal();
+      });
+    }
+
+    overlay.querySelectorAll('.bale0-tcg-shell:not([disabled])').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const rotY = (x - 0.5) * 14;
+        const rotX = (0.5 - y) * 14;
+        card.style.transform = `perspective(700px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(1.02)`;
+        card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
 
     overlay.querySelectorAll('.bale0-avatar-choice:not([disabled])').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1940,6 +2374,7 @@ export function initBale0EasterEgg({
         const tId = btn.dataset.claimTier;
         const chosenId = selectedTierChoices[tId];
         if (!tId || !chosenId) return;
+        const tierObj = BALE0_REWARD_TIERS.find((t) => t.id === tId);
         const res = claimTierAvatar(tId, chosenId);
         const finalId = res.avatarId || chosenId;
         activeClaimedTiers = getClaimedTiers();
@@ -1958,6 +2393,9 @@ export function initBale0EasterEgg({
             ? `✅ Claimed & saved ${av.emoji} ${av.shortLabel} to your league profile!`
             : `✅ Claimed & equipped ${av.emoji} ${av.shortLabel}! Enter your name and click Save Badge to save it.`)
           : '✅ Reward claimed & equipped!';
+        if (res.claimed && tierObj && tierObj.tcgStyle && av) {
+          pendingReveal = { tierId: tierObj.id, avatarId: finalId };
+        }
         renderClaimView(continueLevel);
       });
     });

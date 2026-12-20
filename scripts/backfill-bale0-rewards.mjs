@@ -1,4 +1,4 @@
-// One-time backfill for Bale 0 4-Tier Milestone Rewards (First Try, Lv 5, Lv 10, Lv 15).
+// One-time backfill for Bale 0 7-Tier Milestone Rewards (First Try, Lv 5, Lv 10, Lv 15, Lv 20, Lv 25, Lv 30).
 // Uses the Firestore REST API directly (zero external npm dependencies required).
 //   - Reads bale0_progress, bale0_leaderboard, and roster.
 //   - Ensures every existing Bale 0 archer has a bale0_progress doc with:
@@ -7,7 +7,7 @@
 //       - currentLevel: max(progress.currentLevel, bestLevel + 1)
 //       - claimedTiers: preserved + migrates legacy sherwood_fox/night_owl into first_try
 //       - claimedAvatar: preserved (keeps golden_dragon intact for legacy holders)
-//   - Leaves newly unlocked higher tiers (Lv 5 / Lv 10 / Lv 15) unclaimed so archers can
+//   - Leaves newly unlocked higher tiers (Lv 5 / Lv 10 / Lv 15 / Lv 20 / Lv 25 / Lv 30) unclaimed so archers can
 //     pick their preferred 1-of-3 avatar in the Bale 0 Rewards Vault.
 //
 //   node scripts/backfill-bale0-rewards.mjs           # dry run: print the plan
@@ -19,7 +19,7 @@ const PROJECT_ID = 'archery-league-f6c44';
 const BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
 const FIRST_TRY_OPTIONS = new Set(['bandit_raccoon', 'sherwood_fox', 'night_owl']);
-const TIER_KEYS = ['first_try', 'lv5', 'lv10', 'lv15'];
+const TIER_KEYS = ['first_try', 'lv5', 'lv10', 'lv15', 'lv20', 'lv25', 'lv30'];
 
 function fromFirestoreValue(val) {
   if (!val || typeof val !== 'object') return null;
@@ -118,6 +118,9 @@ function getUnlockedTierNames(hasTried, bestLevel) {
   if (bestLevel >= 5) out.push('lv5');
   if (bestLevel >= 10) out.push('lv10');
   if (bestLevel >= 15) out.push('lv15');
+  if (bestLevel >= 20) out.push('lv20');
+  if (bestLevel >= 25) out.push('lv25');
+  if (bestLevel >= 30) out.push('lv30');
   return out;
 }
 
