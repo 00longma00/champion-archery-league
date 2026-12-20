@@ -22,6 +22,7 @@ import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261214";
 import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209c";
 import { validateMessageInput, sortMessages, isValidReactionKey, normalizeReactions } from "./message-board.js?v=20261210b";
+import { getUpcomingSundayInLeagueTz, getSundayExpiryIso, normalizeLeagueStatus, resolveWeeklyEventStatus } from "./league-status.js?v=20261220a";
 import {
   chunk,
   parseArrows,
@@ -119,26 +120,19 @@ function latestRsvpPerArcher(rsvps) {
   return Array.from(byKey.values());
 }
 
-// Helper: Calculate next upcoming Sunday
-export function getUpcomingSundayStr() {
-  const now = new Date();
-  const day = now.getDay(); // 0 is Sunday
-  const daysUntilSunday = (7 - day) % 7;
-  const target = new Date(now);
-  target.setDate(now.getDate() + daysUntilSunday);
-  const yyyy = target.getFullYear();
-  const mm = String(target.getMonth() + 1).padStart(2, '0');
-  const dd = String(target.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
+// Helper: Calculate next upcoming Sunday in the league's timezone (America/Los_Angeles)
+export function getUpcomingSundayStr(now = new Date()) {
+  return getUpcomingSundayInLeagueTz(now);
 }
 
 // 1. Get State for index.html (Roster, Config, RSVPs for upcoming Sunday)
 export async function getAppState() {
-  const currentSunday = getUpcomingSundayStr();
+  const now = new Date();
+  const currentSunday = getUpcomingSundayStr(now);
   
   // Fetch App Config, Roster, and upcoming Sunday RSVPs in parallel
   let config = { leagueTime: "6:00 PM", defaultStatus: "PENDING" };
-  let event = { status: "PENDING" };
+  let stateData = null;
   let archers = [];
   let rsvps = [];
 
@@ -149,9 +143,8 @@ export async function getAppState() {
   ]);
 
   if (stateSnap && stateSnap.exists()) {
-    const data = stateSnap.data();
-    if (data.config) config = { ...config, ...data.config };
-    if (data.event) event = { ...event, ...data.event };
+    stateData = stateSnap.data();
+    if (stateData.config) config = { ...config, ...stateData.config };
   }
   archers = rosterByArcher(rosterDocs);
   if (rsvpSnap) {
@@ -159,20 +152,10 @@ export async function getAppState() {
   }
   rsvps = latestRsvpPerArcher(rsvps);
 
-  // After previous session completes (stored event is for an older date), reset status to PENDING for the upcoming Sunday.
-  // Preserve explicit status updates (ON / OFF / PENDING) already set for currentSunday even when nobody has RSVP'd YES yet.
-  if (event.date !== currentSunday) {
-    event.status = 'PENDING';
-    event.date = currentSunday;
-    // Auto-sync PENDING status to Firestore when rolling over from a previous date
-    if (stateSnap && stateSnap.exists()) {
-      updateDoc(doc(db, "app_state", "current"), {
-        "event.status": "PENDING",
-        "event.date": currentSunday,
-        "event.updatedAt": new Date().toISOString()
-      }).catch(err => console.warn("Auto-sync pending status to Firestore:", err));
-    }
-  }
+  // Strictly read-only: resolve per-date status from weeklyEvents[currentSunday]
+  // (immune to stale cached clients clobbering legacy event.status) and
+  // automatically treat expired statuses (past Sunday 11:59:59 PM PT) as PENDING.
+  const event = resolveWeeklyEventStatus(stateData, currentSunday, now);
 
   return {
     upcomingSunday: currentSunday,
@@ -319,17 +302,27 @@ export async function saveArcherProfile({ name, avatarId, bowCategory }) {
 
 // 3. Update Admin Status (ON/OFF/PENDING, league time)
 export async function updateAdminStatus({ status, leagueTime }) {
-  const currentSunday = getUpcomingSundayStr();
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const currentSunday = getUpcomingSundayStr(nowDate);
+  const now = nowDate.toISOString();
+  const normalizedStatus = normalizeLeagueStatus(status);
+  const expiresAt = getSundayExpiryIso(currentSunday);
 
-  const update = {
-    "config.leagueTime": leagueTime || "6:00 PM",
-    "event.status": status || "PENDING",
-    "event.date": currentSunday,
-    "event.updatedAt": now
+  const eventEntry = {
+    status: normalizedStatus,
+    date: currentSunday,
+    updatedAt: now,
+    expiresAt
   };
-  await updateDoc(doc(db, "app_state", "current"), update);
-  return { success: true };
+
+  await setDoc(doc(db, "app_state", "current"), {
+    config: { leagueTime: leagueTime || "6:00 PM" },
+    event: eventEntry,
+    weeklyEvents: {
+      [currentSunday]: eventEntry
+    }
+  }, { merge: true });
+  return { success: true, event: eventEntry };
 }
 
 // ============================================================================

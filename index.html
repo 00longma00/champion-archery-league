@@ -544,7 +544,7 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261218a';
+  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261220a';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
   import { initMessageBoard } from './message-board.js?v=20261217b';
@@ -969,11 +969,16 @@
       const yesCount = rsvps.filter(r => r.status === 'YES').length;
       const noCount = rsvps.filter(r => r.status === 'NO').length;
 
-      // Status Badge: Respect explicit status for the upcoming Sunday; only reset stale status from a previous week
+      // Status Badge: Respect explicit status for the upcoming Sunday until end of that Sunday (11:59:59 PM PT)
       let status = (appState.event && appState.event.status) || 'PENDING';
-      if (appState.event && appState.event.date && appState.event.date !== appState.upcomingSunday) {
+      const statusExpired = Boolean(
+        appState.event &&
+        appState.event.expiresAt &&
+        Date.now() >= Date.parse(appState.event.expiresAt)
+      );
+      if (statusExpired || (appState.event && appState.event.date && appState.event.date !== appState.upcomingSunday)) {
         status = 'PENDING';
-        appState.event.status = 'PENDING';
+        if (appState.event) appState.event.status = 'PENDING';
       }
 
       const statusBadge = document.getElementById('status-badge');
@@ -1290,7 +1295,8 @@
       document.getElementById('admin-modal').classList.remove('hidden');
       if (appState && appState.event) {
         const isCurrentWeek = !appState.event.date || appState.event.date === appState.upcomingSunday;
-        const currentStatus = isCurrentWeek ? (appState.event.status || 'PENDING') : 'PENDING';
+        const isExpired = Boolean(appState.event.expiresAt && Date.now() >= Date.parse(appState.event.expiresAt));
+        const currentStatus = (isCurrentWeek && !isExpired) ? (appState.event.status || 'PENDING') : 'PENDING';
         document.getElementById('admin-status').value = currentStatus;
         document.getElementById('admin-time').value = appState.config.leagueTime || '6:00 PM';
       }
