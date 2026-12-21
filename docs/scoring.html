@@ -1050,10 +1050,14 @@
               <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[11px]">
                   <span id="ana-target-chart-heading" class="font-bold text-slate-200 truncate">14-Day Overlay</span>
-                  <div class="flex items-center gap-3 text-slate-400 shrink-0">
+                  <div class="flex flex-wrap items-center gap-2.5 text-slate-400 shrink-0">
                     <label class="flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
                       <input id="ana-target-chk-arrows" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
                       <span>Arrows</span>
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
+                      <input id="ana-target-chk-groups" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
+                      <span>P50/P90</span>
                     </label>
                     <label id="ana-target-trail-wrap" class="flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
                       <input id="ana-target-chk-trail" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
@@ -2225,6 +2229,7 @@
       deserializeTargetPattern,
       computeTargetStats,
       buildTargetRingsMarkup,
+      buildGroupingCirclesMarkup,
       buildTargetSvgMarkup,
       clockToAngleRad,
       xyToClock,
@@ -2235,7 +2240,7 @@
       isNfaaFace,
       filterRecentTargetSessions,
       analyzeTargetTrend
-    } from './target-pattern.js?v=20261208f';
+    } from './target-pattern.js?v=20261221a';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -8498,6 +8503,7 @@
 
       const isSingleDay = analyticsTargetScopeMode === 'SINGLE';
       const showArrows = document.getElementById('ana-target-chk-arrows')?.checked !== false;
+      const showGroups = document.getElementById('ana-target-chk-groups')?.checked !== false;
       const showTrail = document.getElementById('ana-target-chk-trail')?.checked !== false;
 
       // In 14d Trend mode, overlay up to the 6 most recent shoots within the last 14 days
@@ -8603,15 +8609,29 @@
         }
       }
 
+      if (showGroups && agg.count >= 2) {
+        body += buildGroupingCirclesMarkup(agg, cx, cy, pxPerRing, {
+          keys: ['p50', 'p90'],
+          outerPx,
+          viewBoxSize: 300,
+          showLabels: true
+        });
+      }
+
       if (showTrail && sessionStats.length > 0) {
         if (isSingleDay) {
           const st = sessionStats[0].stats;
           const mx = cx + st.meanX * pxPerRing;
           const my = cy + st.meanY * pxPerRing;
-          body += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${Math.max(4, st.sx * pxPerRing).toFixed(1)}" ry="${Math.max(4, st.sy * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2" stroke-dasharray="5 3"/>`;
           body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
           body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
         } else {
+          if (showGroups && agg.count > 0) {
+            const amx = cx + agg.meanX * pxPerRing;
+            const amy = cy + agg.meanY * pxPerRing;
+            body += `<line x1="${(amx - 6).toFixed(1)}" y1="${amy.toFixed(1)}" x2="${(amx + 6).toFixed(1)}" y2="${amy.toFixed(1)}" stroke="#059669" stroke-width="2"/>`;
+            body += `<line x1="${amx.toFixed(1)}" y1="${(amy - 6).toFixed(1)}" x2="${amx.toFixed(1)}" y2="${(amy + 6).toFixed(1)}" stroke="#059669" stroke-width="2"/>`;
+          }
           if (sessionStats.length > 1) {
             const d = sessionStats.map((item, idx) =>
               `${idx === 0 ? 'M' : 'L'} ${(cx + item.stats.meanX * pxPerRing).toFixed(1)} ${(cy + item.stats.meanY * pxPerRing).toFixed(1)}`
@@ -8632,12 +8652,27 @@
         svgWrap.innerHTML = `<svg viewBox="0 0 300 300" class="w-full max-w-[260px] h-auto select-none" role="img" aria-label="${isSingleDay ? 'Single day target reconstruction' : '14-day target overlay'}">${body}</svg>`;
       }
 
+      const p50r = agg.percentiles ? agg.percentiles.p50 : 0;
+      const p90r = agg.percentiles ? agg.percentiles.p90 : 0;
+      const groupingLegendHtml = (showGroups && agg.count >= 2)
+        ? `
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+            <span>P50 ${p50r.toFixed(2)}r</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/10 border border-orange-500/30 text-[10px] font-mono text-orange-300">
+            <span class="w-2 h-2 rounded-full bg-orange-400 inline-block"></span>
+            <span>P90 ${p90r.toFixed(2)}r</span>
+          </span>
+        `
+        : '';
+
       const legendEl = document.getElementById('analytics-target-legend');
       if (legendEl) {
         if (isSingleDay) {
-          const item = sessionStats[0];
           legendEl.innerHTML = `
-            <span class="text-slate-400">Green dashed ellipse = typical 1σ spread · Tap <strong class="text-slate-200">← 14d Trend</strong> to compare across recent shoots.</span>
+            ${groupingLegendHtml}
+            <span class="w-full text-[10px] text-slate-400">Solid emerald = P50 core (50% of arrows) · Dashed orange = P90 match group (90%).</span>
           `;
         } else {
           legendEl.innerHTML = sessionStats.map(item => {
@@ -8648,7 +8683,7 @@
                 <span>#${item.order} ${escapeHtml(String(item.session.date || '').slice(5))}</span>
               </button>
             `;
-          }).join('') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.</span>`;
+          }).join('') + (groupingLegendHtml ? `<div class="w-full flex flex-wrap items-center gap-1.5 pt-1">${groupingLegendHtml}</div>` : '') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.</span>`;
         }
       }
 
@@ -8657,8 +8692,8 @@
       const tSub = document.getElementById('ana-target-tightness-sub');
       const dEl = document.getElementById('ana-target-diag');
       const dSub = document.getElementById('ana-target-diag-sub');
-      if (tEl) tEl.textContent = `${agg.radius.toFixed(2)} rings`;
-      if (tSub) tSub.textContent = agg.tightnessLabel;
+      if (tEl) tEl.textContent = agg.count >= 2 ? `P50 ${p50r.toFixed(2)}r · P90 ${p90r.toFixed(2)}r` : `${agg.radius.toFixed(2)} rings`;
+      if (tSub) tSub.textContent = `${agg.tightnessLabel} · 1σ ${agg.radius.toFixed(2)}r`;
       if (dEl) dEl.textContent = agg.diagnosis;
       if (dSub) dSub.textContent = agg.diagnosisDetail;
 
@@ -8973,12 +9008,21 @@
       const tabActive = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-emerald-500/40 transition whitespace-nowrap';
       const tabIdle = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap';
 
+      const p50r = st.percentiles ? st.percentiles.p50 : 0;
+      const p90r = st.percentiles ? st.percentiles.p90 : 0;
+
       const bodyHtml = isDiag
         ? buildInlineDiagnosticWheelHtml(st, { cardKey, hand: viewState.hand, selectedZone: viewState.zone })
         : `
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-3.5 items-center">
-            <div class="flex justify-center">
-              ${buildTargetSvgMarkup(pat, { size, zoomed: true, pins: true, heat: true, center: true, clock: true })}
+            <div class="flex flex-col items-center gap-1.5">
+              ${buildTargetSvgMarkup(pat, { size, zoomed: true, pins: true, heat: true, center: true, clock: true, groupingLabels: true })}
+              ${st.count >= 2 ? `
+                <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span><span>P50</span></span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-400 inline-block"></span><span>P90</span></span>
+                </div>
+              ` : ''}
             </div>
             <div class="space-y-2.5 min-w-0 text-xs">
               <div class="grid grid-cols-2 gap-2">
@@ -8988,8 +9032,8 @@
                   <div class="text-[10px] text-slate-400">${st.offset.toFixed(2)}r off X</div>
                 </div>
                 <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                  <div class="text-[10px] text-slate-400">Spread (1σ)</div>
-                  <div class="text-xs font-black text-emerald-400 tabular-nums">${st.radius.toFixed(2)} rings</div>
+                  <div class="text-[10px] text-slate-400">Grouping (P50 / P90)</div>
+                  <div class="text-xs font-black text-emerald-400 tabular-nums">${st.count >= 2 ? `${p50r.toFixed(2)}r / ${p90r.toFixed(2)}r` : `${st.radius.toFixed(2)}r`}</div>
                   <div class="text-[10px] text-slate-400">${escapeHtml(hvLabel)}</div>
                 </div>
               </div>
@@ -9282,7 +9326,9 @@
 
       const st = tpModalDraft ? computeTargetStats(tpModalDraft) : computeTargetStats([]);
       document.getElementById('tp-stat-center').textContent = st.count ? formatClock(st.centerClock) : '—';
-      document.getElementById('tp-stat-spread').textContent = st.count ? `${st.radius.toFixed(2)}r` : '—';
+      document.getElementById('tp-stat-spread').textContent = st.count >= 2 && st.percentiles
+        ? `${st.percentiles.p50.toFixed(1)} / ${st.percentiles.p90.toFixed(1)}r`
+        : (st.count ? `${st.radius.toFixed(2)}r` : '—');
       document.getElementById('tp-stat-offset').textContent = st.count ? `${st.offset.toFixed(2)}r` : '—';
       document.getElementById('tp-stat-count').textContent = String(st.count);
 
@@ -9304,13 +9350,19 @@
 
       if (!tpModalDraft || st.count === 0) return;
 
-      // Group center & typical spread dashed circle
+      // Concentric P50/P90 grouping circles & group center crosshair
       const mx = cx + st.meanX * pxPerRing;
       const my = cy + st.meanY * pxPerRing;
-      svg.appendChild(mk('circle', {
-        cx: mx, cy: my, r: Math.max(4, st.radius * pxPerRing),
-        fill: 'rgba(16,185,129,0.14)', stroke: '#10b981', 'stroke-width': 1.6, 'stroke-dasharray': '4 3', class: 'pointer-events-none'
-      }));
+      if (st.count >= 2) {
+        const grpMarkup = buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, {
+          keys: ['p50', 'p90'],
+          outerPx,
+          viewBoxSize: 300,
+          showLabels: true,
+          pointerEventsNone: true
+        });
+        if (grpMarkup) svg.insertAdjacentHTML('beforeend', grpMarkup);
+      }
       svg.appendChild(mk('line', { x1: mx - 7, y1: my, x2: mx + 7, y2: my, stroke: '#059669', 'stroke-width': 2.2, class: 'pointer-events-none' }));
       svg.appendChild(mk('line', { x1: mx, y1: my - 7, x2: mx, y2: my + 7, stroke: '#059669', 'stroke-width': 2.2, class: 'pointer-events-none' }));
 

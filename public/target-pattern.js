@@ -392,6 +392,15 @@ export function computeTargetPoints(pattern) {
   });
 }
 
+function computeRadialPercentile(sortedDists, p) {
+  if (!sortedDists || sortedDists.length === 0) return 0;
+  const idx = (p / 100) * (sortedDists.length - 1);
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  if (lo === hi) return sortedDists[lo];
+  return sortedDists[lo] + (sortedDists[hi] - sortedDists[lo]) * (idx - lo);
+}
+
 export function computeTargetStats(patternOrArrows, faceType = "USAA_SINGLE") {
   let pts = [];
   let effectiveFace = faceType;
@@ -427,6 +436,7 @@ export function computeTargetStats(patternOrArrows, faceType = "USAA_SINGLE") {
       sx: 0,
       sy: 0,
       radius: 0,
+      percentiles: { p50: 0, p80: 0, p90: 0, p95: 0 },
       centerRing: "X",
       centerClock: 12,
       hvRatio: 1,
@@ -442,6 +452,13 @@ export function computeTargetStats(patternOrArrows, faceType = "USAA_SINGLE") {
   const sx = Math.sqrt(pts.reduce((s, p) => s + (p.rx - meanX) ** 2, 0) / pts.length);
   const sy = Math.sqrt(pts.reduce((s, p) => s + (p.ry - meanY) ** 2, 0) / pts.length);
   const radius = Math.sqrt(pts.reduce((s, p) => s + (p.rx - meanX) ** 2 + (p.ry - meanY) ** 2, 0) / pts.length);
+  const sortedDists = pts.map(p => Math.hypot(p.rx - meanX, p.ry - meanY)).sort((a, b) => a - b);
+  const percentiles = {
+    p50: computeRadialPercentile(sortedDists, 50),
+    p80: computeRadialPercentile(sortedDists, 80),
+    p90: computeRadialPercentile(sortedDists, 90),
+    p95: computeRadialPercentile(sortedDists, 95)
+  };
   const centerRing = radiusToRingPos(offset, effectiveFace).ring;
   const centerClock = xyToClock(meanX, meanY);
   const hvRatio = sy / Math.max(0.05, sx);
@@ -467,6 +484,7 @@ export function computeTargetStats(patternOrArrows, faceType = "USAA_SINGLE") {
     sx,
     sy,
     radius,
+    percentiles,
     centerRing,
     centerClock,
     hvRatio,
@@ -650,6 +668,76 @@ export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, fac
   return { markup: out, pxPerRing };
 }
 
+let _groupingClipSeq = 0;
+
+export const GROUPING_CIRCLE_STYLES = {
+  p50: {
+    key: "p50",
+    label: "P50",
+    stroke: "#10b981",
+    fill: "rgba(16,185,129,0.16)",
+    dash: "",
+    strokeWidth: 2.0
+  },
+  p90: {
+    key: "p90",
+    label: "P90",
+    stroke: "#f97316",
+    fill: "rgba(249,115,22,0.06)",
+    dash: "5 3.5",
+    strokeWidth: 1.8
+  }
+};
+
+/**
+ * Builds clipped SVG markup for concentric percentile grouping circles (default: P50 + P90)
+ * centered at the group mean. Draws outermost circle first so inner fills layer cleanly.
+ */
+export function buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, options = {}) {
+  if (!st || st.count < 2 || !st.percentiles) return "";
+  const keys = Array.isArray(options.keys) && options.keys.length > 0 ? options.keys : ["p50", "p90"];
+  const outerPx = Number(options.outerPx) || 116;
+  const vb = Number(options.viewBoxSize) || cx * 2;
+  const showLabels = Boolean(options.showLabels);
+  const pointerNone = options.pointerEventsNone ? ` class="pointer-events-none"` : "";
+
+  const mx = cx + st.meanX * pxPerRing;
+  const my = cy + st.meanY * pxPerRing;
+
+  const items = keys
+    .map(k => ({
+      style: GROUPING_CIRCLE_STYLES[k],
+      radiusRings: Number(st.percentiles[k]) || 0
+    }))
+    .filter(item => item.style && item.radiusRings > 0)
+    .sort((a, b) => b.radiusRings - a.radiusRings);
+
+  if (items.length === 0) return "";
+
+  const clipId = options.clipId || `tp-grp-clip-${++_groupingClipSeq}`;
+  let circles = "";
+  for (const { style, radiusRings } of items) {
+    const rPx = Math.max(4, radiusRings * pxPerRing);
+    const dashAttr = style.dash ? ` stroke-dasharray="${style.dash}"` : "";
+    circles += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${style.fill}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}"${dashAttr} data-grouping-ring="${style.key}"${pointerNone}/>`;
+  }
+
+  let labels = "";
+  if (showLabels) {
+    const labelAngles = [-Math.PI / 4, -3 * Math.PI / 4];
+    items.forEach(({ style, radiusRings }, idx) => {
+      const rPx = Math.max(4, radiusRings * pxPerRing);
+      const ang = labelAngles[idx % labelAngles.length];
+      const lx = Math.max(20, Math.min(vb - 20, mx + rPx * Math.cos(ang)));
+      const ly = Math.max(14, Math.min(vb - 14, my + rPx * Math.sin(ang)));
+      labels += `<rect x="${(lx - 14).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="28" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.88" stroke="${style.stroke}" stroke-width="1"${pointerNone}/>`;
+      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff"${pointerNone}>${style.label}</text>`;
+    });
+  }
+
+  return `<defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 6).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${clipId})">${circles}</g>${labels}`;
+}
+
 export function buildTargetSvgMarkup(pattern, options = {}) {
   const pat = deserializeTargetPattern(pattern);
   const size = options.size || 220;
@@ -658,6 +746,9 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   const showHeat = Boolean(options.heat);
   const showCenter = options.center !== false;
   const showClock = Boolean(options.clock);
+  const showGrouping = options.grouping !== false;
+  const groupingKeys = Array.isArray(options.groupingKeys) ? options.groupingKeys : ["p50", "p90"];
+  const showGroupingLabels = options.groupingLabels !== undefined ? Boolean(options.groupingLabels) : size >= 200;
   const pinRadius = options.pinRadius || (size <= 80 ? 2.4 : 4.2);
 
   const vb = 260;
@@ -697,12 +788,19 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
     }
   }
 
-  // Group Center & typical spread ellipse
+  // Concentric P50/P90 grouping circles & Group Center crosshair
   if (showCenter && st.count > 0) {
     const mx = cx + st.meanX * pxPerRing;
     const my = cy + st.meanY * pxPerRing;
     if (size > 80) {
-      body += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${Math.max(4, st.sx * pxPerRing).toFixed(1)}" ry="${Math.max(4, st.sy * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+      if (showGrouping) {
+        body += buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, {
+          keys: groupingKeys,
+          outerPx,
+          viewBoxSize: vb,
+          showLabels: showGroupingLabels
+        });
+      }
       body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
       body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
     } else {

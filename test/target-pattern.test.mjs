@@ -13,6 +13,7 @@ import {
   computeTargetStats,
   clockToZoneIdx,
   getDiagnosticZone,
+  buildGroupingCirclesMarkup,
   buildTargetSvgMarkup,
   filterRecentTargetSessions,
   analyzeTargetTrend
@@ -263,4 +264,38 @@ test("analyzeTargetTrend distinguishes single-day, equipment shift, systemic bia
   assert.equal(stable.kind, "STABLE_CENTERED");
   assert.equal(stable.severity, "good");
 });
+
+test("computeTargetStats calculates monotonic radial percentiles (p50 <= p80 <= p90 <= p95)", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  const st = computeTargetStats(parsed);
+  assert.ok(st.percentiles);
+  assert.ok(st.percentiles.p50 > 0);
+  assert.ok(st.percentiles.p50 <= st.percentiles.p80);
+  assert.ok(st.percentiles.p80 <= st.percentiles.p90);
+  assert.ok(st.percentiles.p90 <= st.percentiles.p95);
+
+  const empty = computeTargetStats([]);
+  assert.deepEqual(empty.percentiles, { p50: 0, p80: 0, p90: 0, p95: 0 });
+});
+
+test("buildGroupingCirclesMarkup and buildTargetSvgMarkup render clipped P50 and P90 circles", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  const st = computeTargetStats(parsed);
+  const markup = buildGroupingCirclesMarkup(st, 150, 150, 22, { showLabels: true, outerPx: 132 });
+  assert.ok(markup.includes('data-grouping-ring="p90"'));
+  assert.ok(markup.includes('data-grouping-ring="p50"'));
+  assert.ok(markup.includes("<clipPath"));
+  assert.ok(markup.includes(">P50<"));
+  assert.ok(markup.includes(">P90<"));
+  // Outer ring (p90) must be rendered before inner ring (p50) for clean fill layering
+  assert.ok(markup.indexOf('data-grouping-ring="p90"') < markup.indexOf('data-grouping-ring="p50"'));
+
+  // Full-size reconstructed target includes P50/P90 circles; tiny thumbnail skips them
+  const fullSvg = buildTargetSvgMarkup(parsed, { size: 200 });
+  assert.ok(fullSvg.includes('data-grouping-ring="p50"'));
+  assert.ok(fullSvg.includes('data-grouping-ring="p90"'));
+  const thumbSvg = buildTargetSvgMarkup(parsed, { size: 64 });
+  assert.equal(thumbSvg.includes('data-grouping-ring="p50"'), false);
+});
+
 
