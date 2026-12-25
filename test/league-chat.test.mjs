@@ -6,6 +6,7 @@ import {
   CHAT_INITIAL_UNREAD_WINDOW_MS,
   sortChatMessages,
   keepRecentChatMessages,
+  mergeChatMessages,
   getLatestMessageTimestamp,
   isMessageUnread,
   countUnreadMessages,
@@ -42,6 +43,20 @@ test('keepRecentChatMessages caps chat history to the 10 most recent messages in
   const kept = keepRecentChatMessages(items);
   assert.equal(kept.length, 10);
   assert.deepEqual(kept.map(m => m.id), ['m5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12', 'm13', 'm14']);
+});
+
+test('mergeChatMessages deduplicates older and live chat batches in chronological order', () => {
+  const older = [
+    { id: 'm1', created_at: '2026-12-10T10:00:00Z', message: 'old 1' },
+    { id: 'm2', created_at: '2026-12-11T10:00:00Z', message: 'overlap old' }
+  ];
+  const live = [
+    { id: 'm2', created_at: '2026-12-11T10:00:00Z', message: 'overlap updated' },
+    { id: 'm3', created_at: '2026-12-12T10:00:00Z', message: 'new 3' }
+  ];
+  const merged = mergeChatMessages(older, live);
+  assert.deepEqual(merged.map(m => m.id), ['m1', 'm2', 'm3']);
+  assert.equal(merged[1].message, 'overlap updated');
 });
 
 test('getLatestMessageTimestamp returns newest valid ISO timestamp', () => {

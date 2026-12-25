@@ -2179,6 +2179,20 @@ export async function getChatMessages(maxMessages = 10) {
   return mapChatSnapshot(snap);
 }
 
+export async function getOlderChatMessages(beforeCreatedAt, maxMessages = 10) {
+  const cursor = String(beforeCreatedAt || "").trim();
+  if (!cursor) return [];
+  const safeLimit = Math.max(1, Math.min(100, Number(maxMessages) || 10));
+  const q = query(
+    collection(db, "chat_messages"),
+    where("created_at", "<", cursor),
+    orderBy("created_at", "desc"),
+    limit(safeLimit)
+  );
+  const snap = await getDocs(q);
+  return mapChatSnapshot(snap);
+}
+
 export function subscribeChatMessages(onUpdate, { maxMessages = 10, onError } = {}) {
   const safeLimit = Math.max(1, Math.min(100, Number(maxMessages) || 10));
   const q = query(

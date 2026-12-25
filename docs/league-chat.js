@@ -42,6 +42,17 @@ export function keepRecentChatMessages(items, maxMessages = CHAT_MAX_MESSAGES) {
   return sorted.length > limit ? sorted.slice(sorted.length - limit) : sorted;
 }
 
+export function mergeChatMessages(olderItems, newerItems) {
+  const byId = new Map();
+  for (const list of [olderItems, newerItems]) {
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      if (item && item.id) byId.set(item.id, item);
+    }
+  }
+  return sortChatMessages(Array.from(byId.values()));
+}
+
 export function getLatestMessageTimestamp(items) {
   if (!Array.isArray(items) || items.length === 0) return '';
   let latestIso = '';
@@ -148,7 +159,9 @@ function saveReactedTokens(tokenSet) {
 
 export function initLeagueChat({
   containerId = 'league-chat-card',
+  actionsSlotId = '',
   fetchMessages,
+  fetchOlderMessages,
   subscribeMessages,
   postMessage,
   toggleReaction,
@@ -161,8 +174,14 @@ export function initLeagueChat({
 } = {}) {
   const container = typeof document !== 'undefined' ? document.getElementById(containerId) : null;
   if (!container) return null;
+  const externalActionsSlot = actionsSlotId && typeof document !== 'undefined'
+    ? document.getElementById(actionsSlotId)
+    : null;
 
   let cachedMessages = [];
+  let olderMessages = [];
+  let hasMoreOlder = false;
+  let loadingOlder = false;
   let hasLoaded = false;
   let isActiveTab = false;
   let manageMode = false;
@@ -183,58 +202,66 @@ export function initLeagueChat({
   const ownPostedIds = new Set();
   const reactedTokens = loadReactedTokens();
 
-  const headerTitleHtml = compactHeader
+  function getAllMessages() {
+    return mergeChatMessages(olderMessages, cachedMessages);
+  }
+
+  const actionsHtml = `
+    <button type="button" id="chat-mark-read-btn"
+      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition cursor-pointer">
+      <i class="fa-solid fa-check-double mr-1"></i>Clear new
+    </button>
+    <button type="button" id="chat-manage-btn"
+      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
+      <i class="fa-solid fa-sliders mr-1"></i>Manage
+    </button>
+  `;
+
+  if (externalActionsSlot) {
+    externalActionsSlot.innerHTML = actionsHtml;
+  }
+
+  const inlineHeaderHtml = externalActionsSlot
     ? ''
     : `
-      <i class="fa-solid fa-comments text-amber-400"></i>
-      <h3 class="text-sm font-extrabold text-white tracking-tight">League Chat</h3>
+      <div class="flex items-center justify-between gap-2 flex-wrap ${compactHeader ? '' : 'pb-2.5 border-b border-slate-800/80'}">
+        <div class="flex items-center gap-2 min-w-0">
+          ${compactHeader ? '' : `
+            <i class="fa-solid fa-comments text-amber-400"></i>
+            <h3 class="text-sm font-extrabold text-white tracking-tight">League Chat</h3>
+          `}
+        </div>
+        <div class="flex items-center gap-1.5">${actionsHtml}</div>
+      </div>
     `;
 
   container.innerHTML = `
-    <div class="flex items-center justify-between gap-2 flex-wrap ${compactHeader ? '' : 'pb-3 border-b border-slate-800/80'}">
-      <div class="flex items-center gap-2 min-w-0">
-        ${headerTitleHtml}
-        <span id="chat-count-badge" class="hidden text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">0</span>
-        <span id="chat-live-pill" class="hidden text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live
-        </span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="chat-mark-read-btn"
-          class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition cursor-pointer">
-          <i class="fa-solid fa-check-double mr-1"></i>Clear new
-        </button>
-        <button type="button" id="chat-manage-btn"
-          class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
-          <i class="fa-solid fa-sliders mr-1"></i>Manage
-        </button>
-      </div>
-    </div>
+    ${inlineHeaderHtml}
 
-    <div class="relative mt-3">
-      <div id="chat-list" class="relative space-y-2 max-h-[55vh] overflow-y-auto pr-1 scroll-smooth">
-        <p class="text-xs text-slate-500 text-center py-6">Loading chat...</p>
+    <div class="relative ${externalActionsSlot ? '' : 'mt-2'}">
+      <div id="chat-list" class="relative space-y-2 max-h-[50vh] overflow-y-auto pr-1 scroll-smooth">
+        <p class="text-xs text-slate-500 text-center py-4">Loading...</p>
       </div>
       <button type="button" id="chat-jump-btn"
         class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg transition cursor-pointer flex items-center gap-1.5">
         <i class="fa-solid fa-arrow-down text-[10px]"></i>
-        <span>New messages</span>
+        <span>New</span>
       </button>
     </div>
 
-    <form id="chat-form" class="mt-3 pt-3 border-t border-slate-800/80 space-y-2">
+    <form id="chat-form" class="mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-1.5">
       <div class="flex items-center justify-between gap-2">
         <input id="chat-author" type="text" maxlength="${MESSAGE_AUTHOR_MAX_CHARS}"
           placeholder="Your name (optional)"
-          class="flex-1 min-w-0 bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition" />
-        <span id="chat-char-count" class="text-[11px] font-mono text-slate-500 shrink-0">0 / ${MESSAGE_MAX_CHARS}</span>
+          class="flex-1 min-w-0 bg-slate-950 border border-slate-700/80 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition" />
+        <span id="chat-char-count" class="hidden text-[11px] font-mono text-slate-500 shrink-0">0 / ${MESSAGE_MAX_CHARS}</span>
       </div>
       <div class="flex items-end gap-2">
-        <textarea id="chat-message" rows="2" maxlength="${MESSAGE_MAX_CHARS}"
-          placeholder="Say hi, coordinate carpools, ask about gear..."
+        <textarea id="chat-message" rows="1" maxlength="${MESSAGE_MAX_CHARS}"
+          placeholder="Message..."
           class="flex-1 min-w-0 bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition resize-none"></textarea>
         <button id="chat-submit" type="submit"
-          class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-sm cursor-pointer shrink-0 flex items-center gap-1.5">
+          class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-sm cursor-pointer shrink-0 flex items-center gap-1.5">
           <i class="fa-solid fa-paper-plane text-[11px]"></i>
           <span>Send</span>
         </button>
@@ -243,10 +270,9 @@ export function initLeagueChat({
     </form>
   `;
 
-  const countBadgeEl = container.querySelector('#chat-count-badge');
-  const livePillEl = container.querySelector('#chat-live-pill');
-  const markReadBtnEl = container.querySelector('#chat-mark-read-btn');
-  const manageBtnEl = container.querySelector('#chat-manage-btn');
+  const actionScope = externalActionsSlot || container;
+  const markReadBtnEl = actionScope.querySelector('#chat-mark-read-btn');
+  const manageBtnEl = actionScope.querySelector('#chat-manage-btn');
   const listEl = container.querySelector('#chat-list');
   const jumpBtnEl = container.querySelector('#chat-jump-btn');
   const formEl = container.querySelector('#chat-form');
@@ -272,8 +298,13 @@ export function initLeagueChat({
 
   function updateCharCount() {
     const len = messageInput.value.length;
-    charCountEl.textContent = `${len} / ${MESSAGE_MAX_CHARS}`;
-    charCountEl.className = `text-[11px] font-mono shrink-0 ${len > MESSAGE_MAX_CHARS - 30 ? 'text-amber-400 font-bold' : 'text-slate-500'}`;
+    if (len > MESSAGE_MAX_CHARS - 100) {
+      charCountEl.textContent = `${len} / ${MESSAGE_MAX_CHARS}`;
+      charCountEl.className = `text-[11px] font-mono shrink-0 ${len > MESSAGE_MAX_CHARS - 30 ? 'text-amber-400 font-bold' : 'text-slate-500'}`;
+      charCountEl.classList.remove('hidden');
+    } else {
+      charCountEl.classList.add('hidden');
+    }
   }
 
   function syncDefaultAuthor() {
@@ -487,27 +518,19 @@ export function initLeagueChat({
   }
 
   function renderList() {
-    const sorted = keepRecentChatMessages(cachedMessages, CHAT_MAX_MESSAGES);
-    if (sorted.length > 0) {
-      countBadgeEl.textContent = sorted.length >= CHAT_MAX_MESSAGES
-        ? `Latest ${CHAT_MAX_MESSAGES}`
-        : String(sorted.length);
-      countBadgeEl.classList.remove('hidden');
-    } else {
-      countBadgeEl.classList.add('hidden');
-    }
+    const sorted = getAllMessages();
     syncManageButton();
 
     if (!hasLoaded) {
-      listEl.innerHTML = buildMessageBoardSkeletonHtml(3);
+      listEl.innerHTML = buildMessageBoardSkeletonHtml(2);
       markReadBtnEl.classList.add('hidden');
       return;
     }
 
     if (sorted.length === 0) {
       listEl.innerHTML = `
-        <p class="text-xs text-slate-500 text-center py-6">
-          No chat messages yet — say hi or coordinate with the league!
+        <p class="text-xs text-slate-500 text-center py-4">
+          No messages yet.
         </p>
       `;
       markReadBtnEl.classList.add('hidden');
@@ -529,21 +552,28 @@ export function initLeagueChat({
       markReadBtnEl.classList.add('hidden');
     }
 
-    const capCaptionHtml = sorted.length >= CHAT_MAX_MESSAGES
-      ? `<p class="text-[11px] text-slate-500 text-center py-1">Showing the ${CHAT_MAX_MESSAGES} most recent messages</p>`
+    const loadOlderHtml = (hasMoreOlder && typeof fetchOlderMessages === 'function')
+      ? `
+        <div class="text-center pb-1">
+          <button type="button" data-chat-load-older="1" ${loadingOlder ? 'disabled' : ''}
+            class="text-[11px] font-bold px-3 py-1 rounded-full border border-slate-700 bg-slate-950 text-slate-400 hover:text-white hover:border-amber-500/40 transition cursor-pointer disabled:opacity-60">
+            ${loadingOlder ? '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Loading...' : 'Load older'}
+          </button>
+        </div>
+      `
       : '';
 
     let insertedDivider = false;
-    listEl.innerHTML = capCaptionHtml + sorted.map(item => {
+    listEl.innerHTML = loadOlderHtml + sorted.map(item => {
       const isNew = unreadSet.has(item.id);
       let prefix = '';
       if (isNew && !insertedDivider) {
         insertedDivider = true;
-        const label = unreadSet.size === 1 ? '1 new message' : `${unreadSet.size} new messages`;
+        const label = unreadSet.size === 1 ? '1 new' : `${unreadSet.size} new`;
         prefix = `
-          <div id="chat-unread-divider" class="flex items-center gap-2 py-1.5 my-1">
+          <div id="chat-unread-divider" class="flex items-center gap-2 py-1 my-0.5">
             <span class="flex-1 h-px bg-amber-500/40"></span>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-amber-500/15 border border-amber-500/40 px-2 py-0.5 rounded-full">
               ${escapeHtml(label)}
             </span>
             <span class="flex-1 h-px bg-amber-500/40"></span>
@@ -554,12 +584,51 @@ export function initLeagueChat({
     }).join('');
   }
 
+  async function loadOlderMessages() {
+    if (loadingOlder || !hasMoreOlder || typeof fetchOlderMessages !== 'function') return;
+    const all = getAllMessages();
+    const oldest = all[0];
+    if (!oldest || !oldest.created_at) {
+      hasMoreOlder = false;
+      renderList();
+      return;
+    }
+
+    loadingOlder = true;
+    renderList();
+    const prevScrollHeight = listEl.scrollHeight;
+    const prevScrollTop = listEl.scrollTop;
+
+    try {
+      const olderBatch = await fetchOlderMessages(oldest.created_at, CHAT_MAX_MESSAGES);
+      const list = Array.isArray(olderBatch) ? olderBatch : [];
+      if (list.length > 0) {
+        olderMessages = mergeChatMessages(list, olderMessages);
+      }
+      if (list.length < CHAT_MAX_MESSAGES) {
+        hasMoreOlder = false;
+      }
+    } catch (err) {
+      setFeedback(err?.message || 'Could not load older messages.', 'error');
+    } finally {
+      loadingOlder = false;
+      renderList();
+      const delta = listEl.scrollHeight - prevScrollHeight;
+      if (delta > 0) {
+        listEl.scrollTop = prevScrollTop + delta;
+      }
+    }
+  }
+
   function handleIncomingMessages(items, { initial = false } = {}) {
     const prevIds = new Set(cachedMessages.map(m => m.id));
     const wasNearBottom = isNearBottom();
     const wasLoaded = hasLoaded;
 
     cachedMessages = keepRecentChatMessages(Array.isArray(items) ? items : [], CHAT_MAX_MESSAGES);
+    if (olderMessages.length === 0) {
+      hasMoreOlder = cachedMessages.length >= CHAT_MAX_MESSAGES;
+    }
     hasLoaded = true;
     writeCache('league_chat_messages', cachedMessages);
 
@@ -612,14 +681,12 @@ export function initLeagueChat({
     if (unsubscribeLive || typeof subscribeMessages !== 'function') return;
     unsubscribeLive = subscribeMessages(
       (items) => {
-        livePillEl.classList.remove('hidden');
         handleIncomingMessages(items, { initial: !hasLoaded });
       },
       {
         maxMessages: CHAT_MAX_MESSAGES,
         onError: (err) => {
           console.warn('League chat live listener note:', err);
-          livePillEl.classList.add('hidden');
         }
       }
     );
@@ -630,7 +697,6 @@ export function initLeagueChat({
       try { unsubscribeLive(); } catch {}
       unsubscribeLive = null;
     }
-    livePillEl.classList.add('hidden');
   }
 
   function setActive(active) {
@@ -746,6 +812,12 @@ export function initLeagueChat({
   });
 
   listEl.addEventListener('click', async (e) => {
+    const loadOlderBtn = e.target.closest('[data-chat-load-older]');
+    if (loadOlderBtn) {
+      loadOlderMessages();
+      return;
+    }
+
     const pickerBtn = e.target.closest('[data-chat-react-picker]');
     if (pickerBtn) {
       const id = pickerBtn.getAttribute('data-chat-react-picker');
@@ -759,7 +831,7 @@ export function initLeagueChat({
       const id = reactBtn.getAttribute('data-chat-react');
       const key = reactBtn.getAttribute('data-chat-react-key');
       const fromPicker = reactBtn.getAttribute('data-chat-from-picker') === '1';
-      const target = cachedMessages.find(m => m.id === id);
+      const target = getAllMessages().find(m => m.id === id);
       if (!target || !isValidReactionKey(key)) return;
       const tok = reactionToken(id, key);
       if (reactingTokens.has(tok)) return;
@@ -799,14 +871,15 @@ export function initLeagueChat({
     const deleteBtn = e.target.closest('[data-chat-delete]');
     if (deleteBtn && typeof deleteMessage === 'function') {
       const id = deleteBtn.getAttribute('data-chat-delete');
-      const target = cachedMessages.find(m => m.id === id);
+      const target = getAllMessages().find(m => m.id === id);
       if (!target || inFlightIds.has(id)) return;
       inFlightIds.add(id);
       renderList();
       try {
         await deleteMessage(id);
         cachedMessages = cachedMessages.filter(m => m.id !== id);
-        if (cachedMessages.length === 0) manageMode = false;
+        olderMessages = olderMessages.filter(m => m.id !== id);
+        if (getAllMessages().length === 0) manageMode = false;
       } catch (err) {
         setFeedback(err?.message || 'Could not delete message.', 'error');
       } finally {

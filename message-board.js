@@ -174,6 +174,7 @@ export function formatShortRelativeTime(isoString, nowMs = Date.now()) {
 
 export function initMessageBoard({
   containerId = 'message-board-card',
+  actionsSlotId = '',
   fetchMessages,
   postMessage,
   toggleReaction,
@@ -187,6 +188,9 @@ export function initMessageBoard({
 } = {}) {
   const container = typeof document !== 'undefined' ? document.getElementById(containerId) : null;
   if (!container) return null;
+  const externalActionsSlot = actionsSlotId && typeof document !== 'undefined'
+    ? document.getElementById(actionsSlotId)
+    : null;
 
   let cachedMessages = [];
   let hasLoaded = false;
@@ -199,38 +203,41 @@ export function initMessageBoard({
   const reactingTokens = new Set();
   const reactedTokens = loadReactedTokens();
 
-  const headerLeftHtml = compactHeader
-    ? `
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="text-[11px] font-semibold text-slate-500">Past 7 days &amp; pinned</span>
-        <span id="mb-count-badge" class="hidden">0</span>
-      </div>
-    `
+  const actionsHtml = `
+    <button type="button" id="mb-manage-btn"
+      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
+      <i class="fa-solid fa-sliders mr-1"></i>Manage
+    </button>
+    <button type="button" id="mb-toggle-composer"
+      class="text-[11px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-2.5 py-1 rounded-lg transition flex items-center gap-1 shadow-sm cursor-pointer">
+      <i class="fa-solid fa-plus text-[9px]"></i>
+      <span id="mb-toggle-composer-label">Post</span>
+    </button>
+  `;
+
+  if (externalActionsSlot) {
+    externalActionsSlot.innerHTML = actionsHtml;
+  }
+
+  const inlineHeaderHtml = externalActionsSlot
+    ? `<span id="mb-count-badge" class="hidden">0</span>`
     : `
-      <div class="flex items-center gap-2 min-w-0">
-        <i class="fa-solid fa-bullhorn text-amber-400"></i>
-        <h3 class="text-sm font-extrabold text-white tracking-tight">Announcements</h3>
-        <span id="mb-count-badge" class="hidden text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">0</span>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 min-w-0">
+          ${compactHeader ? '<span id="mb-count-badge" class="hidden">0</span>' : `
+            <i class="fa-solid fa-bullhorn text-amber-400"></i>
+            <h3 class="text-sm font-extrabold text-white tracking-tight">Announcements</h3>
+            <span id="mb-count-badge" class="hidden text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">0</span>
+          `}
+        </div>
+        <div class="flex items-center gap-1.5">${actionsHtml}</div>
       </div>
     `;
 
   container.innerHTML = `
-    <div class="flex items-center justify-between gap-2 flex-wrap">
-      ${headerLeftHtml}
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="mb-manage-btn"
-          class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
-          <i class="fa-solid fa-sliders mr-1"></i>Manage
-        </button>
-        <button type="button" id="mb-toggle-composer"
-          class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-          <i class="fa-solid fa-plus text-[10px]"></i>
-          <span id="mb-toggle-composer-label">Post</span>
-        </button>
-      </div>
-    </div>
+    ${inlineHeaderHtml}
 
-    <form id="mb-form" class="hidden mt-3 pt-3 border-t border-slate-800/80 space-y-2.5">
+    <form id="mb-form" class="hidden ${externalActionsSlot ? 'space-y-2' : 'mt-3 pt-3 border-t border-slate-800/80 space-y-2.5'}">
       <div>
         <div class="flex items-center justify-between mb-1">
           <label for="mb-message" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">New Announcement</label>
@@ -252,20 +259,21 @@ export function initMessageBoard({
       <p id="mb-feedback" class="hidden text-xs font-semibold"></p>
     </form>
 
-    <div id="mb-list" class="mt-3 space-y-2">
-      <p class="text-xs text-slate-500 text-center py-3">Loading announcements...</p>
+    <div id="mb-list" class="${externalActionsSlot ? 'space-y-2' : 'mt-3 space-y-2'}">
+      <p class="text-xs text-slate-500 text-center py-2">Loading...</p>
     </div>
 
-    <div id="mb-footer" class="hidden mt-2.5 pt-2 border-t border-slate-800/70 text-center">
+    <div id="mb-footer" class="hidden mt-2 pt-1.5 border-t border-slate-800/70 text-center">
       <button type="button" id="mb-toggle-all"
         class="text-xs font-bold text-amber-400 hover:underline cursor-pointer"></button>
     </div>
   `;
 
+  const actionScope = externalActionsSlot || container;
   const countBadgeEl = container.querySelector('#mb-count-badge');
-  const manageBtnEl = container.querySelector('#mb-manage-btn');
-  const toggleComposerBtn = container.querySelector('#mb-toggle-composer');
-  const toggleComposerLabel = container.querySelector('#mb-toggle-composer-label');
+  const manageBtnEl = actionScope.querySelector('#mb-manage-btn');
+  const toggleComposerBtn = actionScope.querySelector('#mb-toggle-composer');
+  const toggleComposerLabel = actionScope.querySelector('#mb-toggle-composer-label');
   const formEl = container.querySelector('#mb-form');
   const messageInput = container.querySelector('#mb-message');
   const authorInput = container.querySelector('#mb-author');
@@ -356,20 +364,29 @@ export function initMessageBoard({
     syncManageButton(sorted.length);
 
     if (!hasLoaded) {
-      listEl.innerHTML = buildMessageBoardSkeletonHtml(2);
+      listEl.classList.remove('hidden');
+      listEl.innerHTML = buildMessageBoardSkeletonHtml(1);
       footerEl.classList.add('hidden');
       return;
     }
 
     if (sorted.length === 0) {
-      listEl.innerHTML = `
-        <p class="text-xs text-slate-500 text-center py-3">
-          No recent announcements — league updates from the past 7 days will appear here.
-        </p>
-      `;
+      if (compactHeader) {
+        listEl.innerHTML = '';
+        listEl.classList.add('hidden');
+      } else {
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = `
+          <p class="text-xs text-slate-500 text-center py-2">
+            No announcements from the past 7 days.
+          </p>
+        `;
+      }
       footerEl.classList.add('hidden');
       return;
     }
+
+    listEl.classList.remove('hidden');
 
     const visible = showAll ? sorted : sorted.slice(0, MESSAGE_DEFAULT_VISIBLE);
     listEl.innerHTML = visible.map(item => {
