@@ -181,7 +181,9 @@ export function initMessageBoard({
   deleteMessage,
   getDefaultAuthor,
   normalizeAuthor,
-  getAvatarForAuthor
+  getAvatarForAuthor,
+  compactHeader = false,
+  onCountChange
 } = {}) {
   const container = typeof document !== 'undefined' ? document.getElementById(containerId) : null;
   if (!container) return null;
@@ -197,13 +199,24 @@ export function initMessageBoard({
   const reactingTokens = new Set();
   const reactedTokens = loadReactedTokens();
 
-  container.innerHTML = `
-    <div class="flex items-center justify-between gap-2 flex-wrap">
+  const headerLeftHtml = compactHeader
+    ? `
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-[11px] font-semibold text-slate-500">Past 7 days &amp; pinned</span>
+        <span id="mb-count-badge" class="hidden">0</span>
+      </div>
+    `
+    : `
       <div class="flex items-center gap-2 min-w-0">
         <i class="fa-solid fa-bullhorn text-amber-400"></i>
         <h3 class="text-sm font-extrabold text-white tracking-tight">Announcements</h3>
         <span id="mb-count-badge" class="hidden text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">0</span>
       </div>
+    `;
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      ${headerLeftHtml}
       <div class="flex items-center gap-1.5">
         <button type="button" id="mb-manage-btn"
           class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
@@ -331,7 +344,10 @@ export function initMessageBoard({
 
   function renderList() {
     const sorted = sortMessages(filterVisibleAnnouncements(cachedMessages));
-    if (sorted.length > 0) {
+    if (typeof onCountChange === 'function') {
+      onCountChange(sorted.length);
+    }
+    if (!compactHeader && sorted.length > 0) {
       countBadgeEl.textContent = String(sorted.length);
       countBadgeEl.classList.remove('hidden');
     } else {

@@ -156,7 +156,8 @@ export function initLeagueChat({
   getDefaultAuthor,
   normalizeAuthor,
   getAvatarForAuthor,
-  onUnreadChange
+  onUnreadChange,
+  compactHeader = false
 } = {}) {
   const container = typeof document !== 'undefined' ? document.getElementById(containerId) : null;
   if (!container) return null;
@@ -182,11 +183,17 @@ export function initLeagueChat({
   const ownPostedIds = new Set();
   const reactedTokens = loadReactedTokens();
 
+  const headerTitleHtml = compactHeader
+    ? ''
+    : `
+      <i class="fa-solid fa-comments text-amber-400"></i>
+      <h3 class="text-sm font-extrabold text-white tracking-tight">League Chat</h3>
+    `;
+
   container.innerHTML = `
-    <div class="flex items-center justify-between gap-2 flex-wrap pb-3 border-b border-slate-800/80">
+    <div class="flex items-center justify-between gap-2 flex-wrap ${compactHeader ? '' : 'pb-3 border-b border-slate-800/80'}">
       <div class="flex items-center gap-2 min-w-0">
-        <i class="fa-solid fa-comments text-amber-400"></i>
-        <h3 class="text-sm font-extrabold text-white tracking-tight">League Chat</h3>
+        ${headerTitleHtml}
         <span id="chat-count-badge" class="hidden text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">0</span>
         <span id="chat-live-pill" class="hidden text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live

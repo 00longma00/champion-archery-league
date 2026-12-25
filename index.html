@@ -256,17 +256,48 @@
       </div>
     </header>
 
-    <!-- Slim Ideas & Bug Reports Pill Banner -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-      <div id="feature-request-banner-text" class="flex items-center gap-2 text-xs text-slate-300">
-        <i class="fa-solid fa-lightbulb text-amber-400"></i>
-        <span>Have an idea or spotted a bug?</span>
+    <!-- Unified Top Card: Announcements | Chat Tabs + Slim Feedback & Bug Report Hint -->
+    <section id="community-hub-card" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl space-y-3">
+      <!-- Card Tab Bar -->
+      <div class="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-slate-800/80">
+        <div role="tablist" aria-label="Announcements and Chat" class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-slate-950 border border-slate-800">
+          <button type="button" id="top-tab-announcements" role="tab" aria-selected="true" onclick="switchTopTab('announcements')"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
+            <i class="fa-solid fa-bullhorn text-[11px]"></i>
+            <span>Announcements</span>
+            <span id="top-tab-ann-count" class="hidden text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+          <button type="button" id="top-tab-chat" role="tab" aria-selected="false" onclick="switchTopTab('chat')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 text-slate-400 hover:text-white border border-transparent">
+            <i class="fa-solid fa-comments text-[11px]"></i>
+            <span>Chat</span>
+            <span id="chat-tab-unread-badge" style="color:#ffffff !important;"
+              class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold bg-rose-500 px-1.5 py-0.5 rounded-full leading-none shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+              <span id="chat-tab-unread-count" style="color:#ffffff !important;">0</span>
+            </span>
+          </button>
+        </div>
       </div>
-      <button id="feature-request-btn" type="button"
-              class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-        <i class="fa-solid fa-bug text-amber-400"></i>
-        <span>Suggest / Report Bug</span>
-      </button>
+
+      <!-- Tab Panel 1: Announcements -->
+      <div id="message-board-card"></div>
+
+      <!-- Tab Panel 2: League Chat -->
+      <div id="league-chat-card" class="hidden"></div>
+
+      <!-- Slim Feedback & Bug Report Hint Footer -->
+      <div class="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+        <div id="feature-request-banner-text" class="flex items-center gap-1.5 text-[11px] text-slate-400 flex-wrap">
+          <i class="fa-solid fa-lightbulb text-amber-400"></i>
+          <span>Have an idea or spotted a bug?</span>
+        </div>
+        <button id="feature-request-btn" type="button"
+          class="text-[11px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/35 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-bug text-amber-400"></i>
+          <span>Suggest / Report Bug</span>
+        </button>
+      </div>
     </section>
 
     <!-- League Status & Event Banner -->
@@ -314,31 +345,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Primary Page Tabs: RSVP | Chat -->
-    <nav aria-label="Page sections" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-sm">
-      <button type="button" id="page-tab-rsvp" onclick="switchPageTab('rsvp')" aria-selected="true"
-        class="py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-        <i class="fa-solid fa-calendar-check"></i>
-        <span>RSVP</span>
-      </button>
-      <button type="button" id="page-tab-chat" onclick="switchPageTab('chat')" aria-selected="false"
-        class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-400 hover:text-white border border-transparent">
-        <i class="fa-solid fa-comments"></i>
-        <span>Chat</span>
-        <span id="chat-tab-unread-badge" style="color:#ffffff !important;"
-          class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold bg-rose-500 px-1.5 py-0.5 rounded-full leading-none shadow-sm">
-          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-          <span id="chat-tab-unread-count" style="color:#ffffff !important;">0</span>
-        </span>
-      </button>
-    </nav>
-
-    <!-- RSVP Tab Panel -->
-    <div id="page-panel-rsvp" class="space-y-6">
-
-    <!-- League Announcements -->
-    <section id="message-board-card" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl"></section>
 
     <!-- RSVP Form Card -->
     <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 shadow-xl">
@@ -479,13 +485,6 @@
       </div>
     </section>
 
-    </div><!-- /#page-panel-rsvp -->
-
-    <!-- Chat Tab Panel -->
-    <div id="page-panel-chat" class="hidden space-y-6">
-      <section id="league-chat-card" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl"></section>
-    </div>
-
     <!-- Footer -->
     <footer class="text-center text-xs text-slate-500 pb-8 space-y-2">
       <div class="flex items-center justify-center gap-4">
@@ -576,8 +575,8 @@
   import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getChatMessages, subscribeChatMessages, postChatMessage, reactToChatMessage, deleteChatMessage, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261225b';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261225a';
-  import { initLeagueChat } from './league-chat.js?v=20261225b';
+  import { initMessageBoard } from './message-board.js?v=20261225c';
+  import { initLeagueChat } from './league-chat.js?v=20261225c';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261220';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261220';
@@ -599,7 +598,7 @@
     let appState = null;
     let messageBoard = null;
     let leagueChat = null;
-    let currentPageTab = 'rsvp';
+    let currentTopTab = 'announcements';
     let currentTab = 'yes';
     let manualAvatarOverride = false;
     let manualBowCategoryOverride = false;
@@ -1472,7 +1471,9 @@
         deleteMessage: deleteMessageBoardPost,
         getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
         normalizeAuthor: (name) => archerDirectory.display(name),
-        getAvatarForAuthor: (name) => getAvatarForArcher(name)
+        getAvatarForAuthor: (name) => getAvatarForArcher(name),
+        compactHeader: true,
+        onCountChange: updateAnnouncementsCountBadge
       });
       leagueChat = initLeagueChat({
         fetchMessages: getChatMessages,
@@ -1483,13 +1484,14 @@
         getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
         normalizeAuthor: (name) => archerDirectory.display(name),
         getAvatarForAuthor: (name) => getAvatarForArcher(name),
-        onUnreadChange: updateChatUnreadBadge
+        onUnreadChange: updateChatUnreadBadge,
+        compactHeader: true
       });
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('tab') === 'chat' || window.location.hash === '#chat') {
-        switchPageTab('chat');
+        switchTopTab('chat');
       } else {
-        switchPageTab('rsvp');
+        switchTopTab('announcements');
       }
       initBale0EasterEgg({
         triggerEl: document.getElementById('bale0-secret-dot'),
@@ -1556,43 +1558,55 @@
       });
     }
 
+    function updateAnnouncementsCountBadge(count) {
+      const n = Math.max(0, Math.floor(Number(count) || 0));
+      const badgeEl = document.getElementById('top-tab-ann-count');
+      if (!badgeEl) return;
+      if (n > 0) {
+        badgeEl.textContent = String(n);
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+    }
+
     function updateChatUnreadBadge(unreadCount) {
       const n = Math.max(0, Math.floor(Number(unreadCount) || 0));
       const badgeEl = document.getElementById('chat-tab-unread-badge');
       const countEl = document.getElementById('chat-tab-unread-count');
       if (badgeEl && countEl) {
-        if (n > 0 && currentPageTab !== 'chat') {
+        if (n > 0 && currentTopTab !== 'chat') {
           countEl.textContent = n > 99 ? '99+' : String(n);
           badgeEl.classList.remove('hidden');
         } else {
           badgeEl.classList.add('hidden');
         }
       }
-      document.title = n > 0 && currentPageTab !== 'chat'
+      document.title = n > 0 && currentTopTab !== 'chat'
         ? `(${n > 99 ? '99+' : n}) ${BASE_PAGE_TITLE}`
         : BASE_PAGE_TITLE;
     }
 
-    function switchPageTab(tab) {
-      const next = tab === 'chat' ? 'chat' : 'rsvp';
-      currentPageTab = next;
+    function switchTopTab(tab) {
+      const next = tab === 'chat' ? 'chat' : 'announcements';
+      currentTopTab = next;
 
-      const rsvpBtn = document.getElementById('page-tab-rsvp');
-      const chatBtn = document.getElementById('page-tab-chat');
-      const rsvpPanel = document.getElementById('page-panel-rsvp');
-      const chatPanel = document.getElementById('page-panel-chat');
+      const annBtn = document.getElementById('top-tab-announcements');
+      const chatBtn = document.getElementById('top-tab-chat');
+      const annPanel = document.getElementById('message-board-card');
+      const chatPanel = document.getElementById('league-chat-card');
 
-      const activeClasses = 'py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
-      const inactiveClasses = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-400 hover:text-white border border-transparent';
+      const activeClasses = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
+      const inactiveClasses = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 text-slate-400 hover:text-white border border-transparent';
 
-      if (rsvpBtn && chatBtn) {
-        rsvpBtn.className = next === 'rsvp' ? activeClasses : inactiveClasses;
-        rsvpBtn.setAttribute('aria-selected', next === 'rsvp' ? 'true' : 'false');
+      if (annBtn && chatBtn) {
+        annBtn.className = next === 'announcements' ? activeClasses : inactiveClasses;
+        annBtn.setAttribute('aria-selected', next === 'announcements' ? 'true' : 'false');
         chatBtn.className = next === 'chat' ? activeClasses : inactiveClasses;
         chatBtn.setAttribute('aria-selected', next === 'chat' ? 'true' : 'false');
       }
-      if (rsvpPanel && chatPanel) {
-        rsvpPanel.classList.toggle('hidden', next !== 'rsvp');
+      if (annPanel && chatPanel) {
+        annPanel.classList.toggle('hidden', next !== 'announcements');
         chatPanel.classList.toggle('hidden', next !== 'chat');
       }
       if (leagueChat) {
@@ -1611,7 +1625,8 @@
     window.onArcherNameChange = onArcherNameChange;
     window.useSuggestedArcherName = useSuggestedArcherName;
     window.switchTab = switchTab;
-    window.switchPageTab = switchPageTab;
+    window.switchTopTab = switchTopTab;
+    window.switchPageTab = switchTopTab;
     window.openAdminModal = openAdminModal;
     window.closeAdminModal = closeAdminModal;
     window.saveAdminStatus = saveAdminStatus;
