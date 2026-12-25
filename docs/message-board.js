@@ -11,7 +11,8 @@ import { renderAvatarBadgeHtml } from './avatar-themes.js?v=20261220';
 
 export const MESSAGE_MAX_CHARS = 400;
 export const MESSAGE_AUTHOR_MAX_CHARS = 60;
-export const MESSAGE_DEFAULT_VISIBLE = 3;
+export const MESSAGE_DEFAULT_VISIBLE = 2;
+export const ANNOUNCEMENT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export const MESSAGE_REACTIONS_STORAGE_KEY = 'cal_message_reactions_v1';
 export const MESSAGE_REACTIONS = [
   { key: 'thumbs_up', emoji: '👍', label: 'Thumbs up' },
@@ -61,6 +62,23 @@ function saveReactedTokens(tokenSet) {
 export function formatMessageCountLabel(count) {
   const n = Math.max(0, Math.floor(Number(count) || 0));
   return `${n} ${n === 1 ? 'message' : 'messages'}`;
+}
+
+export function formatAnnouncementCountLabel(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  return `${n} ${n === 1 ? 'announcement' : 'announcements'}`;
+}
+
+export function filterVisibleAnnouncements(items, nowMs = Date.now(), maxAgeMs = ANNOUNCEMENT_MAX_AGE_MS) {
+  if (!Array.isArray(items)) return [];
+  const limitMs = Math.max(0, Number(maxAgeMs) || 0);
+  return items.filter(item => {
+    if (!item || typeof item !== 'object') return false;
+    if (item.pinned) return true;
+    const ts = Date.parse(item.created_at || '');
+    if (!Number.isFinite(ts)) return false;
+    return (nowMs - ts) <= limitMs;
+  });
 }
 
 export function validateMessageInput({ message, author } = {}) {
@@ -182,8 +200,8 @@ export function initMessageBoard({
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2 min-w-0">
-        <i class="fa-solid fa-comments text-amber-400"></i>
-        <h3 class="text-sm font-extrabold text-white tracking-tight">Message Board</h3>
+        <i class="fa-solid fa-bullhorn text-amber-400"></i>
+        <h3 class="text-sm font-extrabold text-white tracking-tight">Announcements</h3>
         <span id="mb-count-badge" class="hidden text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">0</span>
       </div>
       <div class="flex items-center gap-1.5">
@@ -202,11 +220,11 @@ export function initMessageBoard({
     <form id="mb-form" class="hidden mt-3 pt-3 border-t border-slate-800/80 space-y-2.5">
       <div>
         <div class="flex items-center justify-between mb-1">
-          <label for="mb-message" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">New Message</label>
+          <label for="mb-message" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">New Announcement</label>
           <span id="mb-char-count" class="text-[11px] font-mono text-slate-500">0 / ${MESSAGE_MAX_CHARS}</span>
         </div>
         <textarea id="mb-message" rows="2" maxlength="${MESSAGE_MAX_CHARS}"
-          placeholder="Share a note, carpool info, gear question, or shoutout..."
+          placeholder="Share a league announcement, schedule change, or reminder..."
           class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition"></textarea>
       </div>
       <div class="flex gap-2">
@@ -222,7 +240,7 @@ export function initMessageBoard({
     </form>
 
     <div id="mb-list" class="mt-3 space-y-2">
-      <p class="text-xs text-slate-500 text-center py-3">Loading messages...</p>
+      <p class="text-xs text-slate-500 text-center py-3">Loading announcements...</p>
     </div>
 
     <div id="mb-footer" class="hidden mt-2.5 pt-2 border-t border-slate-800/70 text-center">
@@ -265,9 +283,9 @@ export function initMessageBoard({
     charCountEl.className = `text-[11px] font-mono ${len > MESSAGE_MAX_CHARS - 30 ? 'text-amber-400 font-bold' : 'text-slate-500'}`;
   }
 
-  function syncManageButton() {
+  function syncManageButton(visibleCount = 0) {
     const canManage = typeof togglePinMessage === 'function' || typeof deleteMessage === 'function';
-    if (!canManage || cachedMessages.length === 0) {
+    if (!canManage || visibleCount === 0) {
       manageBtnEl.classList.add('hidden');
       return;
     }
@@ -312,14 +330,14 @@ export function initMessageBoard({
   }
 
   function renderList() {
-    const sorted = sortMessages(cachedMessages);
+    const sorted = sortMessages(filterVisibleAnnouncements(cachedMessages));
     if (sorted.length > 0) {
       countBadgeEl.textContent = String(sorted.length);
       countBadgeEl.classList.remove('hidden');
     } else {
       countBadgeEl.classList.add('hidden');
     }
-    syncManageButton();
+    syncManageButton(sorted.length);
 
     if (!hasLoaded) {
       listEl.innerHTML = buildMessageBoardSkeletonHtml(2);
@@ -330,7 +348,7 @@ export function initMessageBoard({
     if (sorted.length === 0) {
       listEl.innerHTML = `
         <p class="text-xs text-slate-500 text-center py-3">
-          No messages yet — post a note, carpool update, or hello for the league!
+          No recent announcements — league updates from the past 7 days will appear here.
         </p>
       `;
       footerEl.classList.add('hidden');
@@ -467,8 +485,8 @@ export function initMessageBoard({
     if (sorted.length > MESSAGE_DEFAULT_VISIBLE) {
       footerEl.classList.remove('hidden');
       toggleAllBtn.textContent = showAll
-        ? 'Show fewer messages'
-        : `Show all ${formatMessageCountLabel(sorted.length)}`;
+        ? 'Show fewer announcements'
+        : `Show all ${formatAnnouncementCountLabel(sorted.length)}`;
     } else {
       footerEl.classList.add('hidden');
     }

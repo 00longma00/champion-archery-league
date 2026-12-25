@@ -315,7 +315,29 @@
       </div>
     </section>
 
-    <!-- League Message Board -->
+    <!-- Primary Page Tabs: RSVP | Chat -->
+    <nav aria-label="Page sections" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-sm">
+      <button type="button" id="page-tab-rsvp" onclick="switchPageTab('rsvp')" aria-selected="true"
+        class="py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>RSVP</span>
+      </button>
+      <button type="button" id="page-tab-chat" onclick="switchPageTab('chat')" aria-selected="false"
+        class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-400 hover:text-white border border-transparent">
+        <i class="fa-solid fa-comments"></i>
+        <span>Chat</span>
+        <span id="chat-tab-unread-badge" style="color:#ffffff !important;"
+          class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold bg-rose-500 px-1.5 py-0.5 rounded-full leading-none shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+          <span id="chat-tab-unread-count" style="color:#ffffff !important;">0</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- RSVP Tab Panel -->
+    <div id="page-panel-rsvp" class="space-y-6">
+
+    <!-- League Announcements -->
     <section id="message-board-card" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl"></section>
 
     <!-- RSVP Form Card -->
@@ -457,6 +479,13 @@
       </div>
     </section>
 
+    </div><!-- /#page-panel-rsvp -->
+
+    <!-- Chat Tab Panel -->
+    <div id="page-panel-chat" class="hidden space-y-6">
+      <section id="league-chat-card" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl"></section>
+    </div>
+
     <!-- Footer -->
     <footer class="text-center text-xs text-slate-500 pb-8 space-y-2">
       <div class="flex items-center justify-center gap-4">
@@ -544,10 +573,11 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261220b';
+  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getChatMessages, subscribeChatMessages, postChatMessage, reactToChatMessage, deleteChatMessage, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261225a';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261220';
+  import { initMessageBoard } from './message-board.js?v=20261225a';
+  import { initLeagueChat } from './league-chat.js?v=20261225a';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261220';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261220';
@@ -565,8 +595,11 @@
   } from './loading-ui.js?v=20261212a';
     // Every spelling of an archer ("Long", "Long Ma") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
+    const BASE_PAGE_TITLE = 'Champion Archery League - RSVP & Scoring';
     let appState = null;
     let messageBoard = null;
+    let leagueChat = null;
+    let currentPageTab = 'rsvp';
     let currentTab = 'yes';
     let manualAvatarOverride = false;
     let manualBowCategoryOverride = false;
@@ -924,6 +957,7 @@
         writeCache('rsvp_app_state', appState);
         render();
         if (messageBoard) messageBoard.render();
+        if (leagueChat) leagueChat.render();
 
         if (!hadLiveState && !fromCache) {
           animateReveal(document.getElementById('banner-card'));
@@ -1440,6 +1474,23 @@
         normalizeAuthor: (name) => archerDirectory.display(name),
         getAvatarForAuthor: (name) => getAvatarForArcher(name)
       });
+      leagueChat = initLeagueChat({
+        fetchMessages: getChatMessages,
+        subscribeMessages: subscribeChatMessages,
+        postMessage: postChatMessage,
+        toggleReaction: reactToChatMessage,
+        deleteMessage: deleteChatMessage,
+        getDefaultAuthor: () => document.getElementById('archer-name')?.value?.trim() || '',
+        normalizeAuthor: (name) => archerDirectory.display(name),
+        getAvatarForAuthor: (name) => getAvatarForArcher(name),
+        onUnreadChange: updateChatUnreadBadge
+      });
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('tab') === 'chat' || window.location.hash === '#chat') {
+        switchPageTab('chat');
+      } else {
+        switchPageTab('rsvp');
+      }
       initBale0EasterEgg({
         triggerEl: document.getElementById('bale0-secret-dot'),
         onClaimAvatar: async (avatarId, archerNameFromGame) => {
@@ -1462,6 +1513,7 @@
             manualAvatarOverride = false;
             await loadState({ silent: true });
             if (messageBoard) messageBoard.refresh({ silent: true });
+            if (leagueChat) leagueChat.render();
             onArcherNameChange();
             syncBadgeSaveBar({ savedMessage: '✓ Secret badge saved to your profile!' });
             return true;
@@ -1504,6 +1556,51 @@
       });
     }
 
+    function updateChatUnreadBadge(unreadCount) {
+      const n = Math.max(0, Math.floor(Number(unreadCount) || 0));
+      const badgeEl = document.getElementById('chat-tab-unread-badge');
+      const countEl = document.getElementById('chat-tab-unread-count');
+      if (badgeEl && countEl) {
+        if (n > 0 && currentPageTab !== 'chat') {
+          countEl.textContent = n > 99 ? '99+' : String(n);
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.classList.add('hidden');
+        }
+      }
+      document.title = n > 0 && currentPageTab !== 'chat'
+        ? `(${n > 99 ? '99+' : n}) ${BASE_PAGE_TITLE}`
+        : BASE_PAGE_TITLE;
+    }
+
+    function switchPageTab(tab) {
+      const next = tab === 'chat' ? 'chat' : 'rsvp';
+      currentPageTab = next;
+
+      const rsvpBtn = document.getElementById('page-tab-rsvp');
+      const chatBtn = document.getElementById('page-tab-chat');
+      const rsvpPanel = document.getElementById('page-panel-rsvp');
+      const chatPanel = document.getElementById('page-panel-chat');
+
+      const activeClasses = 'py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
+      const inactiveClasses = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-400 hover:text-white border border-transparent';
+
+      if (rsvpBtn && chatBtn) {
+        rsvpBtn.className = next === 'rsvp' ? activeClasses : inactiveClasses;
+        rsvpBtn.setAttribute('aria-selected', next === 'rsvp' ? 'true' : 'false');
+        chatBtn.className = next === 'chat' ? activeClasses : inactiveClasses;
+        chatBtn.setAttribute('aria-selected', next === 'chat' ? 'true' : 'false');
+      }
+      if (rsvpPanel && chatPanel) {
+        rsvpPanel.classList.toggle('hidden', next !== 'rsvp');
+        chatPanel.classList.toggle('hidden', next !== 'chat');
+      }
+      if (leagueChat) {
+        leagueChat.setActive(next === 'chat');
+        updateChatUnreadBadge(next === 'chat' ? 0 : leagueChat.getUnreadCount());
+      }
+    }
+
     window.toggleAvatarPicker = toggleAvatarPicker;
     window.switchAvatarPickerTab = switchAvatarPickerTab;
     window.equipFromGallery = equipFromGallery;
@@ -1514,6 +1611,7 @@
     window.onArcherNameChange = onArcherNameChange;
     window.useSuggestedArcherName = useSuggestedArcherName;
     window.switchTab = switchTab;
+    window.switchPageTab = switchPageTab;
     window.openAdminModal = openAdminModal;
     window.closeAdminModal = closeAdminModal;
     window.saveAdminStatus = saveAdminStatus;

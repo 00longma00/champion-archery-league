@@ -21,7 +21,7 @@ import { archerDirectory } from "./archer-names.js";
 import { normalizeBaleCapacities } from "./bale-capacity.js";
 import { isPresetAvatar, leastUsedAvatar, planArcherAvatars, rosterAvatarsByArcher } from "./archer-avatars.js?v=20261220";
 import { validateFeatureRequestInput, sortFeatureRequests, normalizeFeatureCategory } from "./feature-requests.js?v=20261209c";
-import { validateMessageInput, sortMessages, isValidReactionKey, normalizeReactions } from "./message-board.js?v=20261210b";
+import { validateMessageInput, sortMessages, isValidReactionKey, normalizeReactions } from "./message-board.js?v=20261225a";
 import { getUpcomingSundayInLeagueTz, getSundayExpiryIso, normalizeLeagueStatus, resolveWeeklyEventStatus } from "./league-status.js?v=20261220a";
 import {
   chunk,
@@ -2147,6 +2147,89 @@ export async function deleteMessageBoardPost(id) {
   const cleanId = String(id || "").trim();
   if (!cleanId) throw new Error("Missing message id.");
   await deleteDoc(doc(db, "message_board", cleanId));
+  return { success: true, id: cleanId };
+}
+
+// ============================================================================
+// LEAGUE CHAT (FIRESTORE-BACKED, SEPARATE COLLECTION FROM ANNOUNCEMENTS)
+// ============================================================================
+function mapChatSnapshot(snap) {
+  const items = [];
+  snap.forEach(d => {
+    const data = d.data() || {};
+    items.push({
+      id: data.id || d.id,
+      message: String(data.message || ""),
+      author: String(data.author || ""),
+      reactions: normalizeReactions(data.reactions),
+      created_at: String(data.created_at || "")
+    });
+  });
+  return items.sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+}
+
+export async function getChatMessages(maxMessages = 60) {
+  const safeLimit = Math.max(1, Math.min(150, Number(maxMessages) || 60));
+  const q = query(
+    collection(db, "chat_messages"),
+    orderBy("created_at", "desc"),
+    limit(safeLimit)
+  );
+  const snap = await getDocs(q);
+  return mapChatSnapshot(snap);
+}
+
+export function subscribeChatMessages(onUpdate, { maxMessages = 60, onError } = {}) {
+  const safeLimit = Math.max(1, Math.min(150, Number(maxMessages) || 60));
+  const q = query(
+    collection(db, "chat_messages"),
+    orderBy("created_at", "desc"),
+    limit(safeLimit)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      if (typeof onUpdate === "function") {
+        onUpdate(mapChatSnapshot(snap));
+      }
+    },
+    (err) => {
+      if (typeof onError === "function") onError(err);
+    }
+  );
+}
+
+export async function postChatMessage({ message, author = "" }) {
+  const clean = validateMessageInput({ message, author });
+  const now = new Date().toISOString();
+  const id = `chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const record = {
+    id,
+    message: clean.message,
+    author: clean.author,
+    reactions: {},
+    created_at: now
+  };
+  await setDoc(doc(db, "chat_messages", id), record);
+  return record;
+}
+
+export async function reactToChatMessage(id, reactionKey, delta = 1) {
+  const cleanId = String(id || "").trim();
+  const cleanKey = String(reactionKey || "").trim();
+  const step = delta === -1 ? -1 : 1;
+  if (!cleanId) throw new Error("Missing chat message id.");
+  if (!isValidReactionKey(cleanKey)) throw new Error("Invalid reaction.");
+  await updateDoc(doc(db, "chat_messages", cleanId), {
+    [`reactions.${cleanKey}`]: increment(step)
+  });
+  return { success: true, id: cleanId, reactionKey: cleanKey, delta: step };
+}
+
+export async function deleteChatMessage(id) {
+  const cleanId = String(id || "").trim();
+  if (!cleanId) throw new Error("Missing chat message id.");
+  await deleteDoc(doc(db, "chat_messages", cleanId));
   return { success: true, id: cleanId };
 }
 

@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import {
   MESSAGE_MAX_CHARS,
   MESSAGE_AUTHOR_MAX_CHARS,
+  MESSAGE_DEFAULT_VISIBLE,
+  ANNOUNCEMENT_MAX_AGE_MS,
   MESSAGE_REACTIONS,
   isValidReactionKey,
   normalizeReactions,
   reactionToken,
   formatMessageCountLabel,
+  formatAnnouncementCountLabel,
+  filterVisibleAnnouncements,
   validateMessageInput,
   sortMessages,
   escapeHtml,
@@ -122,5 +126,28 @@ test('isSafeMessageHref and formatMessageBodyHtml render safe links and block un
     'Bad [click](javascript:alert(1)) &amp; <a href="target-guide.html" class="font-bold text-amber-400 hover:underline">&lt;img src=x&gt;</a>'
   );
 });
+
+test('announcements default to 2 visible and hide unpinned posts older than 7 days', () => {
+  assert.equal(MESSAGE_DEFAULT_VISIBLE, 2);
+  assert.equal(ANNOUNCEMENT_MAX_AGE_MS, 7 * 24 * 60 * 60 * 1000);
+  assert.equal(formatAnnouncementCountLabel(1), '1 announcement');
+  assert.equal(formatAnnouncementCountLabel(4), '4 announcements');
+
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  const items = [
+    { id: 'recent', pinned: false, created_at: '2026-12-22T12:00:00Z' },
+    { id: 'exact7d', pinned: false, created_at: '2026-12-17T12:00:00Z' },
+    { id: 'expired', pinned: false, created_at: '2026-12-17T11:59:59Z' },
+    { id: 'oldPinned', pinned: true, created_at: '2026-11-01T00:00:00Z' },
+    { id: 'badDate', pinned: false, created_at: '' }
+  ];
+
+  assert.deepEqual(
+    filterVisibleAnnouncements(items, now).map(i => i.id),
+    ['recent', 'exact7d', 'oldPinned']
+  );
+  assert.deepEqual(filterVisibleAnnouncements(null, now), []);
+});
+
 
 
