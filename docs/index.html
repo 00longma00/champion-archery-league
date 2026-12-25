@@ -259,17 +259,17 @@
     <!-- Unified Top Card: Announcements | Chat Tabs + Slim Feedback & Bug Report Hint -->
     <section id="community-hub-card" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 shadow-xl space-y-2">
       <!-- Single Compact Tab & Action Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div role="tablist" aria-label="Announcements and Messages" class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-slate-950 border border-slate-800 w-full sm:w-auto sm:min-w-[260px]">
+      <div class="flex items-center gap-1.5">
+        <div role="tablist" aria-label="Announcements and Messages" class="flex-1 min-w-0 sm:flex-none sm:min-w-[280px] grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-slate-950 border border-slate-800">
           <button type="button" id="top-tab-announcements" role="tab" aria-selected="true" onclick="switchTopTab('announcements')"
-            class="min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-            <i class="fa-solid fa-bullhorn text-[10px] shrink-0"></i>
+            class="min-w-0 px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
+            <i class="fa-solid fa-bullhorn text-[10px] shrink-0 hidden sm:inline"></i>
             <span class="truncate">Announcements</span>
-            <span id="top-tab-ann-count" class="hidden shrink-0 text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded-full">0</span>
+            <span id="top-tab-ann-count" class="hidden shrink-0 text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-1 sm:px-1.5 leading-tight rounded-full">0</span>
           </button>
           <button type="button" id="top-tab-chat" role="tab" aria-selected="false" onclick="switchTopTab('chat')"
-            class="min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-slate-400 hover:text-white border border-transparent">
-            <i class="fa-solid fa-comments text-[10px] shrink-0"></i>
+            class="min-w-0 px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-1.5 text-slate-400 hover:text-white border border-transparent">
+            <i class="fa-solid fa-comments text-[10px] shrink-0 hidden sm:inline"></i>
             <span class="truncate">Messages</span>
             <span id="chat-tab-unread-badge" style="color:#ffffff !important;"
               class="hidden shrink-0 inline-flex items-center gap-1 text-[10px] font-extrabold bg-rose-500 px-1.5 py-0.5 rounded-full leading-none shadow-sm">
@@ -279,8 +279,8 @@
           </button>
         </div>
 
-        <div id="top-card-ann-actions" class="flex items-center justify-end gap-1.5 shrink-0"></div>
-        <div id="top-card-chat-actions" class="hidden flex items-center justify-end gap-1.5 shrink-0"></div>
+        <div id="top-card-ann-actions" class="ml-auto flex items-center justify-end gap-1 shrink-0"></div>
+        <div id="top-card-chat-actions" class="hidden ml-auto flex items-center justify-end gap-1 shrink-0"></div>
       </div>
 
       <!-- Tab Panel 1: Announcements -->
@@ -578,8 +578,8 @@
   import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getChatMessages, getOlderChatMessages, subscribeChatMessages, postChatMessage, reactToChatMessage, deleteChatMessage, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261225d';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261225d';
-  import { initLeagueChat } from './league-chat.js?v=20261225d';
+  import { initMessageBoard } from './message-board.js?v=20261225e';
+  import { initLeagueChat } from './league-chat.js?v=20261225e';
   import { archerDirectory } from './archer-names.js';
   import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261220';
   import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261220';
@@ -1604,8 +1604,8 @@
       const annActions = document.getElementById('top-card-ann-actions');
       const chatActions = document.getElementById('top-card-chat-actions');
 
-      const activeClasses = 'min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
-      const inactiveClasses = 'min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-slate-400 hover:text-white border border-transparent';
+      const activeClasses = 'min-w-0 px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
+      const inactiveClasses = 'min-w-0 px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-1.5 text-slate-400 hover:text-white border border-transparent';
 
       if (annBtn && chatBtn) {
         annBtn.className = next === 'announcements' ? activeClasses : inactiveClasses;

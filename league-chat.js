@@ -207,13 +207,13 @@ export function initLeagueChat({
   }
 
   const actionsHtml = `
-    <button type="button" id="chat-mark-read-btn"
-      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition cursor-pointer">
-      <i class="fa-solid fa-check-double mr-1"></i>Clear new
+    <button type="button" id="chat-mark-read-btn" title="Mark all as read" aria-label="Mark all messages as read"
+      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25">
+      <i class="fa-solid fa-check-double"></i><span class="hidden sm:inline">Clear new</span>
     </button>
-    <button type="button" id="chat-manage-btn"
-      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
-      <i class="fa-solid fa-sliders mr-1"></i>Manage
+    <button type="button" id="chat-manage-btn" title="Manage" aria-label="Manage messages"
+      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-slate-700 bg-slate-950 text-slate-400 hover:text-white">
+      <i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">Manage</span>
     </button>
   `;
 
@@ -379,11 +379,11 @@ export function initLeagueChat({
     }
     manageBtnEl.classList.remove('hidden');
     if (manageMode) {
-      manageBtnEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-300 transition cursor-pointer';
-      manageBtnEl.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Done';
+      manageBtnEl.className = 'text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-amber-500/50 bg-amber-500/15 text-amber-300';
+      manageBtnEl.innerHTML = '<i class="fa-solid fa-check"></i><span class="hidden sm:inline">Done</span>';
     } else {
-      manageBtnEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer';
-      manageBtnEl.innerHTML = '<i class="fa-solid fa-sliders mr-1"></i>Manage';
+      manageBtnEl.className = 'text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-slate-700 bg-slate-950 text-slate-400 hover:text-white';
+      manageBtnEl.innerHTML = '<i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">Manage</span>';
     }
   }
 

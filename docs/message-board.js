@@ -204,14 +204,14 @@ export function initMessageBoard({
   const reactedTokens = loadReactedTokens();
 
   const actionsHtml = `
-    <button type="button" id="mb-manage-btn"
-      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer">
-      <i class="fa-solid fa-sliders mr-1"></i>Manage
+    <button type="button" id="mb-manage-btn" title="Manage" aria-label="Manage announcements"
+      class="hidden text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-slate-700 bg-slate-950 text-slate-400 hover:text-white">
+      <i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">Manage</span>
     </button>
-    <button type="button" id="mb-toggle-composer"
-      class="text-[11px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-2.5 py-1 rounded-lg transition flex items-center gap-1 shadow-sm cursor-pointer">
-      <i class="fa-solid fa-plus text-[9px]"></i>
-      <span id="mb-toggle-composer-label">Post</span>
+    <button type="button" id="mb-toggle-composer" title="Post announcement" aria-label="Post announcement"
+      class="text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 shadow-sm">
+      <i id="mb-toggle-composer-icon" class="fa-solid fa-plus text-[10px]"></i>
+      <span id="mb-toggle-composer-label" class="hidden sm:inline">Post</span>
     </button>
   `;
 
@@ -274,6 +274,7 @@ export function initMessageBoard({
   const manageBtnEl = actionScope.querySelector('#mb-manage-btn');
   const toggleComposerBtn = actionScope.querySelector('#mb-toggle-composer');
   const toggleComposerLabel = actionScope.querySelector('#mb-toggle-composer-label');
+  const toggleComposerIcon = actionScope.querySelector('#mb-toggle-composer-icon');
   const formEl = container.querySelector('#mb-form');
   const messageInput = container.querySelector('#mb-message');
   const authorInput = container.querySelector('#mb-author');
@@ -312,11 +313,11 @@ export function initMessageBoard({
     }
     manageBtnEl.classList.remove('hidden');
     if (manageMode) {
-      manageBtnEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-300 transition cursor-pointer';
-      manageBtnEl.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Done';
+      manageBtnEl.className = 'text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-amber-500/50 bg-amber-500/15 text-amber-300';
+      manageBtnEl.innerHTML = '<i class="fa-solid fa-check"></i><span class="hidden sm:inline">Done</span>';
     } else {
-      manageBtnEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition cursor-pointer';
-      manageBtnEl.innerHTML = '<i class="fa-solid fa-sliders mr-1"></i>Manage';
+      manageBtnEl.className = 'text-[11px] font-bold px-2 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 border border-slate-700 bg-slate-950 text-slate-400 hover:text-white';
+      manageBtnEl.innerHTML = '<i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">Manage</span>';
     }
   }
 
@@ -324,6 +325,7 @@ export function initMessageBoard({
     if (composerOpen) {
       formEl.classList.remove('hidden');
       toggleComposerLabel.textContent = 'Close';
+      if (toggleComposerIcon) toggleComposerIcon.className = 'fa-solid fa-xmark text-[10px]';
       if (!authorInput.value.trim() && typeof getDefaultAuthor === 'function') {
         const def = String(getDefaultAuthor() || '').trim();
         if (def) authorInput.value = def;
@@ -333,6 +335,7 @@ export function initMessageBoard({
     } else {
       formEl.classList.add('hidden');
       toggleComposerLabel.textContent = 'Post';
+      if (toggleComposerIcon) toggleComposerIcon.className = 'fa-solid fa-plus text-[10px]';
       setFeedback('');
     }
   }
