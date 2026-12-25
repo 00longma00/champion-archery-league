@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CHAT_LAST_READ_STORAGE_KEY,
+  CHAT_MAX_MESSAGES,
   CHAT_INITIAL_UNREAD_WINDOW_MS,
   sortChatMessages,
+  keepRecentChatMessages,
   getLatestMessageTimestamp,
   isMessageUnread,
   countUnreadMessages,
@@ -29,6 +31,17 @@ test('sortChatMessages sorts chronologically oldest to newest', () => {
   ];
   assert.deepEqual(sortChatMessages(items).map(i => i.id), ['c1', 'c2', 'c3']);
   assert.deepEqual(sortChatMessages(null), []);
+});
+
+test('keepRecentChatMessages caps chat history to the 10 most recent messages in chronological order', () => {
+  assert.equal(CHAT_MAX_MESSAGES, 10);
+  const items = Array.from({ length: 14 }, (_, idx) => ({
+    id: `m${idx + 1}`,
+    created_at: new Date(Date.UTC(2026, 11, 10 + idx)).toISOString()
+  })).reverse();
+  const kept = keepRecentChatMessages(items);
+  assert.equal(kept.length, 10);
+  assert.deepEqual(kept.map(m => m.id), ['m5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12', 'm13', 'm14']);
 });
 
 test('getLatestMessageTimestamp returns newest valid ISO timestamp', () => {

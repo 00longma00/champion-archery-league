@@ -23,6 +23,7 @@ import {
 
 export const CHAT_LAST_READ_STORAGE_KEY = 'cal_chat_last_read_v1';
 export const CHAT_REACTIONS_STORAGE_KEY = 'cal_chat_reactions_v1';
+export const CHAT_MAX_MESSAGES = 10;
 export const CHAT_INITIAL_UNREAD_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const CHAT_HIDE_DETACH_MS = 2 * 60 * 1000;
 
@@ -33,6 +34,12 @@ export function sortChatMessages(items) {
     if (timeDiff !== 0) return timeDiff;
     return String(a?.id || '').localeCompare(String(b?.id || ''));
   });
+}
+
+export function keepRecentChatMessages(items, maxMessages = CHAT_MAX_MESSAGES) {
+  const sorted = sortChatMessages(items);
+  const limit = Math.max(1, Math.floor(Number(maxMessages) || CHAT_MAX_MESSAGES));
+  return sorted.length > limit ? sorted.slice(sorted.length - limit) : sorted;
 }
 
 export function getLatestMessageTimestamp(items) {
@@ -198,7 +205,7 @@ export function initLeagueChat({
     </div>
 
     <div class="relative mt-3">
-      <div id="chat-list" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1 scroll-smooth">
+      <div id="chat-list" class="relative space-y-2 max-h-[55vh] overflow-y-auto pr-1 scroll-smooth">
         <p class="text-xs text-slate-500 text-center py-6">Loading chat...</p>
       </div>
       <button type="button" id="chat-jump-btn"
@@ -277,12 +284,22 @@ export function initLeagueChat({
   function scrollToUnreadOrBottom() {
     const divider = listEl.querySelector('#chat-unread-divider');
     if (divider) {
-      divider.scrollIntoView({ block: 'center', behavior: 'auto' });
+      listEl.scrollTop = Math.max(0, divider.offsetTop - 8);
     } else {
       listEl.scrollTop = listEl.scrollHeight;
     }
     pendingJumpToBottom = false;
     jumpBtnEl.classList.add('hidden');
+  }
+
+  function scheduleScrollToUnreadOrBottom() {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => scrollToUnreadOrBottom());
+      });
+    } else {
+      scrollToUnreadOrBottom();
+    }
   }
 
   function scrollToBottom(smooth = false) {
@@ -463,9 +480,11 @@ export function initLeagueChat({
   }
 
   function renderList() {
-    const sorted = sortChatMessages(cachedMessages);
+    const sorted = keepRecentChatMessages(cachedMessages, CHAT_MAX_MESSAGES);
     if (sorted.length > 0) {
-      countBadgeEl.textContent = String(sorted.length);
+      countBadgeEl.textContent = sorted.length >= CHAT_MAX_MESSAGES
+        ? `Latest ${CHAT_MAX_MESSAGES}`
+        : String(sorted.length);
       countBadgeEl.classList.remove('hidden');
     } else {
       countBadgeEl.classList.add('hidden');
@@ -503,8 +522,12 @@ export function initLeagueChat({
       markReadBtnEl.classList.add('hidden');
     }
 
+    const capCaptionHtml = sorted.length >= CHAT_MAX_MESSAGES
+      ? `<p class="text-[11px] text-slate-500 text-center py-1">Showing the ${CHAT_MAX_MESSAGES} most recent messages</p>`
+      : '';
+
     let insertedDivider = false;
-    listEl.innerHTML = sorted.map(item => {
+    listEl.innerHTML = capCaptionHtml + sorted.map(item => {
       const isNew = unreadSet.has(item.id);
       let prefix = '';
       if (isNew && !insertedDivider) {
@@ -529,14 +552,20 @@ export function initLeagueChat({
     const wasNearBottom = isNearBottom();
     const wasLoaded = hasLoaded;
 
-    cachedMessages = sortChatMessages(Array.isArray(items) ? items : []);
+    cachedMessages = keepRecentChatMessages(Array.isArray(items) ? items : [], CHAT_MAX_MESSAGES);
     hasLoaded = true;
     writeCache('league_chat_messages', cachedMessages);
 
     const hasNewExternal = cachedMessages.some(m => !prevIds.has(m.id) && !ownPostedIds.has(m.id));
 
     if (isActiveTab && (typeof document === 'undefined' || !document.hidden)) {
-      if (hasNewExternal && !sessionHadUnread && wasLoaded) {
+      if (!wasLoaded || initial) {
+        const unreadCount = countUnreadMessages(cachedMessages, lastReadAt, { ownIds: ownPostedIds });
+        if (unreadCount > 0 && !sessionHadUnread) {
+          sessionUnreadCutoff = lastReadAt;
+          sessionHadUnread = true;
+        }
+      } else if (hasNewExternal && !sessionHadUnread) {
         // Highlight newly arrived messages briefly in-session as well
         sessionUnreadCutoff = lastReadAt;
         sessionHadUnread = true;
@@ -545,7 +574,7 @@ export function initLeagueChat({
       renderList();
       if (!wasLoaded || initial) {
         animateReveal(listEl);
-        scrollToUnreadOrBottom();
+        scheduleScrollToUnreadOrBottom();
       } else if (hasNewExternal) {
         if (wasNearBottom) {
           scrollToBottom(true);
@@ -580,6 +609,7 @@ export function initLeagueChat({
         handleIncomingMessages(items, { initial: !hasLoaded });
       },
       {
+        maxMessages: CHAT_MAX_MESSAGES,
         onError: (err) => {
           console.warn('League chat live listener note:', err);
           livePillEl.classList.add('hidden');
@@ -617,12 +647,7 @@ export function initLeagueChat({
         markAllReadInStorage();
       }
       renderList();
-      // Defer scroll until layout is visible
-      if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => scrollToUnreadOrBottom());
-      } else {
-        scrollToUnreadOrBottom();
-      }
+      scheduleScrollToUnreadOrBottom();
     } else {
       // Leaving Chat clears the visual "New" highlight for next time.
       sessionUnreadCutoff = null;
@@ -687,10 +712,11 @@ export function initLeagueChat({
       const created = await postMessage(clean);
       if (created) {
         ownPostedIds.add(created.id);
-        cachedMessages = sortChatMessages([
+        cachedMessages = keepRecentChatMessages([
           ...cachedMessages.filter(m => m.id !== created.id),
           created
-        ]);
+        ], CHAT_MAX_MESSAGES);
+        writeCache('league_chat_messages', cachedMessages);
         hasLoaded = true;
         if (created.created_at) {
           lastReadAt = writeChatLastRead(created.created_at);
@@ -805,7 +831,7 @@ export function initLeagueChat({
 
   const cachedInitial = readCache('league_chat_messages');
   if (Array.isArray(cachedInitial)) {
-    cachedMessages = sortChatMessages(cachedInitial);
+    cachedMessages = keepRecentChatMessages(cachedInitial, CHAT_MAX_MESSAGES);
     hasLoaded = true;
   }
   syncDefaultAuthor();

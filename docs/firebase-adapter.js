@@ -2168,8 +2168,8 @@ function mapChatSnapshot(snap) {
   return items.sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
 }
 
-export async function getChatMessages(maxMessages = 60) {
-  const safeLimit = Math.max(1, Math.min(150, Number(maxMessages) || 60));
+export async function getChatMessages(maxMessages = 10) {
+  const safeLimit = Math.max(1, Math.min(100, Number(maxMessages) || 10));
   const q = query(
     collection(db, "chat_messages"),
     orderBy("created_at", "desc"),
@@ -2179,8 +2179,8 @@ export async function getChatMessages(maxMessages = 60) {
   return mapChatSnapshot(snap);
 }
 
-export function subscribeChatMessages(onUpdate, { maxMessages = 60, onError } = {}) {
-  const safeLimit = Math.max(1, Math.min(150, Number(maxMessages) || 60));
+export function subscribeChatMessages(onUpdate, { maxMessages = 10, onError } = {}) {
+  const safeLimit = Math.max(1, Math.min(100, Number(maxMessages) || 10));
   const q = query(
     collection(db, "chat_messages"),
     orderBy("created_at", "desc"),
