@@ -4,6 +4,7 @@ import {
   ACTIVE_AVATAR_THEME,
   PRESET_AVATAR_IDS,
   HOLIDAY_AVATAR_IDS,
+  NEW_YEAR_AVATAR_IDS,
   SECRET_AVATAR_IDS,
   ALL_PRESET_AVATAR_IDS,
   leastUsedAvatar,
@@ -11,12 +12,15 @@ import {
   rosterAvatarsByArcher,
   isPresetAvatar,
   isHolidayIconAvatar,
+  isNewYearIconAvatar,
   isSecretAvatar
 } from '../archer-avatars.js';
 import {
   CLASSIC_PET_AVATARS,
   CHRISTMAS_PET_AVATARS,
+  NYC2027_PET_AVATARS,
   HOLIDAY_ICON_AVATARS,
+  NEW_YEAR_ICON_AVATARS,
   SECRET_AVATARS,
   DEFAULT_NEUTRAL_AVATAR,
   getActiveThemePack,
@@ -110,31 +114,43 @@ test('roster badges are looked up by any spelling of the name', () => {
   assert.equal(byKey.has('tz'), false, 'default_target is not a badge');
 });
 
-test('Christmas theme pack is active and preserves all 18 original classic pets alongside Christmas variants', () => {
-  assert.equal(ACTIVE_AVATAR_THEME, 'christmas');
+test('NYC 2027 theme pack is active and preserves all 18 classic and Christmas pet variants', () => {
+  assert.equal(ACTIVE_AVATAR_THEME, 'nyc_2027');
   assert.equal(Object.keys(CLASSIC_PET_AVATARS).length, 18);
   assert.equal(Object.keys(CHRISTMAS_PET_AVATARS).length, 18);
+  assert.equal(Object.keys(NYC2027_PET_AVATARS).length, 18);
 
+  const nycCatalog = getThemeAvatars('nyc_2027');
   const christmasCatalog = getThemeAvatars('christmas');
   const defaultCatalog = getThemeAvatars('default');
 
   for (const id of PRESET_AVATAR_IDS) {
     const classic = CLASSIC_PET_AVATARS[id];
     const xmas = CHRISTMAS_PET_AVATARS[id];
-    assert.ok(classic && xmas, `both classic and christmas variants exist for ${id}`);
-    assert.notEqual(classic.svg, xmas.svg, `${id} has distinct Christmas SVG artwork`);
-    assert.notEqual(classic.title, xmas.title, `${id} has distinct Christmas title`);
+    const nyc = NYC2027_PET_AVATARS[id];
+    assert.ok(classic && xmas && nyc, `classic, christmas, and nyc_2027 variants exist for ${id}`);
+    assert.notEqual(classic.svg, nyc.svg, `${id} has distinct NYC 2027 SVG artwork`);
+    assert.notEqual(xmas.svg, nyc.svg, `${id} differs from Christmas SVG artwork`);
+    assert.notEqual(classic.title, nyc.title, `${id} has distinct NYC 2027 title`);
     assert.match(classic.svg, /<svg[\s\S]*<\/svg>\s*$/);
     assert.match(xmas.svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.match(nyc.svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.equal(nycCatalog[id].svg, nyc.svg, `nyc_2027 theme resolves ${id} to NYC 2027 variant`);
     assert.equal(christmasCatalog[id].svg, xmas.svg, `christmas theme resolves ${id} to Christmas variant`);
     assert.equal(defaultCatalog[id].svg, classic.svg, `default theme reverts ${id} cleanly to original classic`);
   }
 });
 
-test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, and are not auto-assigned', () => {
+test('seasonal holiday and NYC 2027 icons are valid picks, appear in their theme tabs, and are not auto-assigned', () => {
   assert.equal(HOLIDAY_AVATAR_IDS.length, 9);
+  assert.equal(NEW_YEAR_AVATAR_IDS.length, 6);
   assert.equal(SECRET_AVATAR_IDS.length, 22);
-  assert.equal(ALL_PRESET_AVATAR_IDS.length, 49);
+  assert.equal(ALL_PRESET_AVATAR_IDS.length, 55);
+
+  const nycPack = getActiveThemePack('nyc_2027');
+  assert.ok(nycPack.extraTab, 'nyc_2027 pack exposes a separate NYC 2027 icons tab');
+  assert.equal(nycPack.extraTab.isNew, true, 'NYC 2027 tab carries the NEW badge');
+  assert.deepEqual(nycPack.extraTab.ids, NEW_YEAR_AVATAR_IDS);
 
   const christmasPack = getActiveThemePack('christmas');
   assert.ok(christmasPack.extraTab, 'christmas pack exposes a separate holiday tab');
@@ -142,31 +158,49 @@ test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, 
   assert.deepEqual(christmasPack.extraTab.ids, HOLIDAY_AVATAR_IDS);
 
   const defaultPack = getActiveThemePack('default');
-  assert.equal(defaultPack.extraTab, null, 'default pack hides the holiday tab');
+  assert.equal(defaultPack.extraTab, null, 'default pack hides seasonal tabs');
 
   const defaultCatalog = getThemeAvatars('default');
+  const nycCatalog = getThemeAvatars('nyc_2027');
   for (const id of HOLIDAY_AVATAR_IDS) {
     assert.equal(isPresetAvatar(id), true);
     assert.equal(isHolidayIconAvatar(id), true);
+    assert.equal(isNewYearIconAvatar(id), false);
     assert.ok(HOLIDAY_ICON_AVATARS[id], `${id} exists in HOLIDAY_ICON_AVATARS`);
     assert.match(HOLIDAY_ICON_AVATARS[id].svg, /<svg[\s\S]*<\/svg>\s*$/);
-    assert.equal(defaultCatalog[id].id, id, `previously-picked ${id} still renders after reverting theme`);
+    assert.equal(defaultCatalog[id].id, id, `previously-picked ${id} still renders in default theme`);
+    assert.equal(nycCatalog[id].id, id, `previously-picked ${id} still renders in nyc_2027 theme`);
   }
 
-  // Auto-assignment always picks from the 18 core pets, never a standalone holiday icon
+  for (const id of NEW_YEAR_AVATAR_IDS) {
+    assert.equal(isPresetAvatar(id), true);
+    assert.equal(isNewYearIconAvatar(id), true);
+    assert.equal(isHolidayIconAvatar(id), false);
+    assert.ok(NEW_YEAR_ICON_AVATARS[id], `${id} exists in NEW_YEAR_ICON_AVATARS`);
+    assert.match(NEW_YEAR_ICON_AVATARS[id].svg, /<svg[\s\S]*<\/svg>\s*$/);
+    assert.equal(defaultCatalog[id].id, id, `picked ${id} still renders after reverting to default`);
+    assert.equal(nycCatalog[id].id, id, `${id} renders in nyc_2027 theme`);
+  }
+
+  // Auto-assignment always picks from the 18 core pets, never a standalone seasonal icon
   for (let i = 0; i < 50; i++) {
-    const picked = leastUsedAvatar(HOLIDAY_AVATAR_IDS);
+    const picked = leastUsedAvatar([...HOLIDAY_AVATAR_IDS, ...NEW_YEAR_AVATAR_IDS]);
     assert.ok(PRESET_AVATAR_IDS.includes(picked));
     assert.equal(isHolidayIconAvatar(picked), false);
+    assert.equal(isNewYearIconAvatar(picked), false);
   }
 
-  // Explicitly picked holiday icons are preserved by planArcherAvatars
+  // Explicitly picked seasonal icons are preserved by planArcherAvatars
   const plan = planArcherAvatars({
-    roster: [{ name: 'Long Ma', avatarId: 'santa_claus' }],
+    roster: [
+      { name: 'Long Ma', avatarId: 'nyc_disco_ball' },
+      { name: 'Alex', avatarId: 'santa_claus' }
+    ],
     pastEntries: [{ name: 'Long', avatar_id: 'bengal_cat', date: '2026-10-24' }]
   });
-  assert.equal(plan.get('long ma').avatarId, 'santa_claus');
+  assert.equal(plan.get('long ma').avatarId, 'nyc_disco_ball');
   assert.equal(plan.get('long ma').source, 'picked');
+  assert.equal(plan.get('alex grossman').avatarId, 'santa_claus');
 
   assert.equal(resolvePresetAvatar('unknown_id'), DEFAULT_NEUTRAL_AVATAR);
 });
@@ -174,15 +208,18 @@ test('9 standalone holiday icons are valid picks, appear in a separate NEW tab, 
 test('secret legend avatars (Lv 0 through Lv 30) are valid picks, render in every theme, and are never auto-assigned', () => {
   const defaultCatalog = getThemeAvatars('default');
   const christmasCatalog = getThemeAvatars('christmas');
+  const nycCatalog = getThemeAvatars('nyc_2027');
 
   for (const id of SECRET_AVATAR_IDS) {
     assert.equal(isPresetAvatar(id), true);
     assert.equal(isSecretAvatar(id), true);
     assert.equal(isHolidayIconAvatar(id), false);
+    assert.equal(isNewYearIconAvatar(id), false);
     assert.ok(SECRET_AVATARS[id], `${id} exists in SECRET_AVATARS`);
     assert.match(SECRET_AVATARS[id].svg, /<svg[\s\S]*<\/svg>\s*$/);
     assert.equal(defaultCatalog[id].id, id);
     assert.equal(christmasCatalog[id].id, id);
+    assert.equal(nycCatalog[id].id, id);
   }
 
   for (let i = 0; i < 50; i++) {

@@ -6,14 +6,14 @@
 // a random least-used one once all 18 are taken.
 //
 // Theme packs (see avatar-themes.js):
-//   Set ACTIVE_AVATAR_THEME to 'christmas' to display every archer's classic pet
-//   in its duplicated Christmas variant and enable the Holiday Icons tab.
-//   Set back to 'default' after the holidays to immediately revert all 18 pets
-//   to their originals without modifying any Firestore records.
+//   Set ACTIVE_AVATAR_THEME to 'nyc_2027' (or 'christmas') to display every
+//   archer's classic pet in its seasonal variant and enable that season's tab.
+//   Set back to 'default' anytime to immediately revert all 18 pets to their
+//   originals without modifying any Firestore records.
 
 import { archerDirectory } from './archer-names.js';
 
-export const ACTIVE_AVATAR_THEME = 'christmas';
+export const ACTIVE_AVATAR_THEME = 'nyc_2027';
 
 export const PRESET_AVATAR_IDS = [
   'tabby_cat', 'calico_cat', 'shiba_dog', 'husky_dog', 'golden_dog', 'shadow_cat',
@@ -24,6 +24,11 @@ export const PRESET_AVATAR_IDS = [
 export const HOLIDAY_AVATAR_IDS = [
   'santa_claus', 'rudolph_reindeer', 'frosty_snowman', 'holiday_elf', 'gingerbread_archer',
   'christmas_tree', 'winter_penguin', 'polar_bear', 'nutcracker_soldier'
+];
+
+export const NEW_YEAR_AVATAR_IDS = [
+  'nyc_disco_ball', 'liberty_archer', 'midnight_champagne',
+  'firework_bullseye', 'times_square_tophat', 'nyc_midnight_taxi'
 ];
 
 export const SECRET_AVATAR_IDS = [
@@ -43,7 +48,12 @@ export const SECRET_AVATAR_IDS = [
   'trinity_hydra', 'aether_sovereign', 'singularity_kraken'
 ];
 
-export const ALL_PRESET_AVATAR_IDS = [...PRESET_AVATAR_IDS, ...HOLIDAY_AVATAR_IDS, ...SECRET_AVATAR_IDS];
+export const ALL_PRESET_AVATAR_IDS = [
+  ...PRESET_AVATAR_IDS,
+  ...HOLIDAY_AVATAR_IDS,
+  ...NEW_YEAR_AVATAR_IDS,
+  ...SECRET_AVATAR_IDS
+];
 
 export function isPresetAvatar(id) {
   return ALL_PRESET_AVATAR_IDS.includes(id);
@@ -51,6 +61,10 @@ export function isPresetAvatar(id) {
 
 export function isHolidayIconAvatar(id) {
   return HOLIDAY_AVATAR_IDS.includes(id);
+}
+
+export function isNewYearIconAvatar(id) {
+  return NEW_YEAR_AVATAR_IDS.includes(id);
 }
 
 export function isSecretAvatar(id) {

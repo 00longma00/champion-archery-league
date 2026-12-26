@@ -7,7 +7,7 @@ import {
   writeCache,
   animateReveal
 } from './loading-ui.js?v=20261212a';
-import { renderAvatarBadgeHtml } from './avatar-themes.js?v=20261220';
+import { renderAvatarBadgeHtml } from './avatar-themes.js?v=20261226';
 import {
   MESSAGE_MAX_CHARS,
   MESSAGE_AUTHOR_MAX_CHARS,
@@ -19,7 +19,7 @@ import {
   escapeHtml,
   formatMessageBodyHtml,
   formatShortRelativeTime
-} from './message-board.js?v=20261225a';
+} from './message-board.js?v=20261226';
 
 export const CHAT_LAST_READ_STORAGE_KEY = 'cal_chat_last_read_v1';
 export const CHAT_REACTIONS_STORAGE_KEY = 'cal_chat_reactions_v1';

@@ -4,7 +4,7 @@
 //   3. Clearing Level 1 unlocks the 1-of-3 secret legend avatar claim, and players can keep advancing through
 //      increasingly distant levels (18m → 25m → 30m → 40m → 50m → ...) where the target moves farther away.
 
-import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261220';
+import { SECRET_AVATAR_IDS, isSecretAvatar } from './archer-avatars.js?v=20261226';
 import {
   SECRET_AVATARS,
   getSecretAvatarFoilClass,
@@ -12,7 +12,7 @@ import {
   injectSecretAvatarFrameStyles,
   renderAvatarBadgeHtml,
   uniqueAvatarSvg
-} from './avatar-themes.js?v=20261220';
+} from './avatar-themes.js?v=20261226';
 
 export const BALE0_CLAIMED_STORAGE_KEY = 'cal_bale0_claimed_avatar_v1';
 export const BALE0_CLAIMED_TIERS_STORAGE_KEY = 'cal_bale0_claimed_tiers_v1';

@@ -7,7 +7,7 @@
 // archer-avatars.js switches every archer's badge cleanly and reversibly without
 // touching Firestore records.
 
-import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS } from './archer-avatars.js?v=20261220';
+import { ACTIVE_AVATAR_THEME, HOLIDAY_AVATAR_IDS, NEW_YEAR_AVATAR_IDS } from './archer-avatars.js?v=20261226';
 
 export const CLASSIC_PET_AVATARS = {
   tabby_cat: {
@@ -802,8 +802,8 @@ const CHRISTMAS_PET_SPECS = {
   }
 };
 
-function dressPetAvatar(baseAvatar, spec) {
-  const overlayMarkup = spec.overlays.map(key => XMAS_OVERLAYS[key] || '').join('');
+function dressPetAvatar(baseAvatar, spec, overlayMap = XMAS_OVERLAYS) {
+  const overlayMarkup = spec.overlays.map(key => overlayMap[key] || '').join('');
   return {
     ...baseAvatar,
     title: spec.title,
@@ -816,9 +816,338 @@ function dressPetAvatar(baseAvatar, spec) {
 export const CHRISTMAS_PET_AVATARS = Object.fromEntries(
   Object.entries(CLASSIC_PET_AVATARS).map(([id, base]) => [
     id,
-    dressPetAvatar(base, CHRISTMAS_PET_SPECS[id])
+    dressPetAvatar(base, CHRISTMAS_PET_SPECS[id], XMAS_OVERLAYS)
   ])
 );
+
+// Tailored NYC 2027 New Year SVG overlays fitted to each pet's silhouette.
+const NYC2027_OVERLAYS = {
+  sparkles: `
+      <path d="M14 21 L15.4 24.6 L19 26 L15.4 27.4 L14 31 L12.6 27.4 L9 26 L12.6 24.6 Z" fill="#ffd23f" fill-opacity="0.95"/>
+      <circle cx="85" cy="22" r="1.9" fill="#36a9ff" fill-opacity="0.9"/>
+      <circle cx="13" cy="54" r="1.5" fill="#ff3b4f" fill-opacity="0.85"/>
+      <circle cx="87" cy="76" r="1.8" fill="#ffd23f" fill-opacity="0.85"/>`,
+  glasses2027: `
+      <rect x="29" y="38.5" width="14.5" height="9.5" rx="3.2" fill="#0f172a" fill-opacity="0.28" stroke="#ffd23f" stroke-width="2.1"/>
+      <rect x="48.5" y="38.5" width="14.5" height="9.5" rx="3.2" fill="#0f172a" fill-opacity="0.28" stroke="#ffd23f" stroke-width="2.1"/>
+      <line x1="43.5" y1="43" x2="48.5" y2="43" stroke="#ffd23f" stroke-width="2.1"/>
+      <line x1="26" y1="42" x2="29" y2="42.5" stroke="#ffd23f" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="63" y1="42.5" x2="66" y2="42" stroke="#ffd23f" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="32" y1="41" x2="36" y2="45" stroke="#fff3b0" stroke-width="1" stroke-opacity="0.7" stroke-linecap="round"/>
+      <line x1="51.5" y1="41" x2="55.5" y2="45" stroke="#fff3b0" stroke-width="1" stroke-opacity="0.7" stroke-linecap="round"/>`,
+  mirrorPendant: `
+      <path d="M33 63 Q46 70 59 63" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="46" cy="71" r="6.2" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>
+      <path d="M40.5 69 H51.5 M40.5 72.5 H51.5 M44 65.2 V76.8 M48 65.2 V76.8" stroke="#64748b" stroke-width="0.75"/>
+      <rect x="44.3" y="69.2" width="3.4" height="3" fill="#ffd23f" fill-opacity="0.85"/>
+      <circle cx="43" cy="68" r="1.1" fill="#ffffff"/>`,
+  discoBowtie: `
+      <polygon points="46,66 36,61.5 36,70.5" fill="#e2e8f0" stroke="#475569" stroke-width="0.8"/>
+      <polygon points="46,66 56,61.5 56,70.5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>
+      <line x1="39.5" y1="63" x2="39.5" y2="69" stroke="#64748b" stroke-width="0.7"/>
+      <line x1="52.5" y1="63" x2="52.5" y2="69" stroke="#64748b" stroke-width="0.7"/>
+      <circle cx="46" cy="66" r="2.6" fill="#ffd23f" stroke="#b45309" stroke-width="0.7"/>`,
+  fireworkTip: `
+      <g stroke-linecap="round" stroke-width="1.65">
+        <line x1="93" y1="54" x2="98.5" y2="46.5" stroke="#ffd23f"/>
+        <line x1="93" y1="54" x2="99.5" y2="54" stroke="#ffffff"/>
+        <line x1="93" y1="54" x2="98.5" y2="61.5" stroke="#ff3b4f"/>
+        <line x1="93" y1="54" x2="91.5" y2="44.5" stroke="#36a9ff"/>
+        <line x1="93" y1="54" x2="91.5" y2="63.5" stroke="#ffd23f"/>
+      </g>
+      <circle cx="93" cy="54" r="2.1" fill="#fff3b0"/>`,
+  topHatBetweenEars: `
+      <rect x="35" y="10" width="22" height="16" rx="2" fill="#0f172a" stroke="#475569" stroke-width="0.8"/>
+      <rect x="35" y="21.5" width="22" height="3.5" fill="#ffd23f"/>
+      <rect x="31" y="24.5" width="30" height="3.2" rx="1.6" fill="#1e293b" stroke="#64748b" stroke-width="0.6"/>
+      <text x="46" y="19.5" text-anchor="middle" font-size="7" font-weight="900" font-family="system-ui, sans-serif" fill="#ffd23f">27</text>`,
+  fullTopHat: `
+      <rect x="33" y="13" width="26" height="17" rx="2.2" fill="#0f172a" stroke="#475569" stroke-width="0.8"/>
+      <rect x="33" y="25" width="26" height="3.8" fill="#ffd23f"/>
+      <rect x="27" y="28.2" width="38" height="3.6" rx="1.8" fill="#1e293b" stroke="#64748b" stroke-width="0.6"/>
+      <text x="46" y="23" text-anchor="middle" font-size="7.5" font-weight="900" font-family="system-ui, sans-serif" fill="#ffd23f">27</text>`,
+  topknotTopHat: `
+      <rect x="36" y="6" width="20" height="14" rx="2" fill="#0f172a" stroke="#475569" stroke-width="0.8"/>
+      <rect x="36" y="16" width="20" height="3.2" fill="#ffd23f"/>
+      <rect x="32.5" y="18.8" width="27" height="3" rx="1.5" fill="#1e293b" stroke="#64748b" stroke-width="0.6"/>
+      <text x="46" y="14.2" text-anchor="middle" font-size="6.5" font-weight="900" font-family="system-ui, sans-serif" fill="#ffd23f">27</text>`,
+  partyCrown: `
+      <path d="M35 27 Q46 23 57 27" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <polygon points="46,12 48.3,18 54,18.3 49.5,21.5 51,26.5 46,23.5 41,26.5 42.5,21.5 38,18.3 43.7,18" fill="#ffd23f" stroke="#b45309" stroke-width="0.6"/>
+      <circle cx="37" cy="24" r="2" fill="#36a9ff"/>
+      <circle cx="55" cy="24" r="2" fill="#ff3b4f"/>`,
+  tiara2027: `
+      <path d="M34 28 Q46 23 58 28" stroke="#e2e8f0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <text x="46" y="22.5" text-anchor="middle" font-size="9" font-weight="900" font-family="system-ui, sans-serif" fill="#ffd23f" stroke="#78350f" stroke-width="0.5">2027</text>`
+};
+
+const NYC2027_PET_SPECS = {
+  tabby_cat: {
+    title: 'Times Square Tabby 2027',
+    traits: '2027 glasses • Mirror-ball pendant • Firework arrow',
+    overlays: ['sparkles', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  calico_cat: {
+    title: 'Midnight Calico Star 2027',
+    traits: '2027 tiara • Mirror-ball pendant • Firework arrow',
+    overlays: ['sparkles', 'tiara2027', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  shiba_dog: {
+    title: 'NYC Shiba Countdown 2027',
+    traits: '2027 glasses • Mirror-ball pendant • Firework arrow',
+    overlays: ['sparkles', 'topHatBetweenEars', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  husky_dog: {
+    title: 'Disco Husky Compound 2027',
+    traits: '2027 glasses • Disco bowtie • Firework arrow',
+    overlays: ['sparkles', 'glasses2027', 'discoBowtie', 'fireworkTip']
+  },
+  golden_dog: {
+    title: 'Broadway Golden Ranger 2027',
+    traits: 'Midnight top hat • 2027 glasses • Mirror-ball pendant',
+    overlays: ['sparkles', 'fullTopHat', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  shadow_cat: {
+    title: 'Manhattan Shadow Archer 2027',
+    traits: '2027 glasses • Mirror-ball pendant • Firework arrow',
+    overlays: ['sparkles', 'partyCrown', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  corgi_dog: {
+    title: 'Countdown Corgi Marksman 2027',
+    traits: '2027 tiara • 2027 glasses • Mirror-ball pendant',
+    overlays: ['sparkles', 'tiara2027', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  bengal_cat: {
+    title: 'Skyline Bengal Bowhunter 2027',
+    traits: '2027 glasses • Disco bowtie • Firework arrow',
+    overlays: ['sparkles', 'partyCrown', 'glasses2027', 'discoBowtie', 'fireworkTip']
+  },
+  devon_rex_cat: {
+    title: 'Studio 54 Devon Rex 2027',
+    traits: '2027 glasses • Mirror-ball pendant • Firework arrow',
+    overlays: ['sparkles', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  siamese_cat: {
+    title: 'Midtown Siamese Sniper 2027',
+    traits: 'Midnight top hat • 2027 glasses • Mirror-ball pendant',
+    overlays: ['sparkles', 'topHatBetweenEars', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  maine_coon_cat: {
+    title: 'Empire Maine Coon 2027',
+    traits: '2027 glasses • Disco bowtie • Firework arrow',
+    overlays: ['sparkles', 'topHatBetweenEars', 'glasses2027', 'discoBowtie', 'fireworkTip']
+  },
+  tuxedo_cat: {
+    title: 'Black-Tie Tuxedo 2027',
+    traits: 'Midnight top hat • Disco bowtie • Firework arrow',
+    overlays: ['sparkles', 'topHatBetweenEars', 'glasses2027', 'discoBowtie', 'fireworkTip']
+  },
+  scottish_fold_cat: {
+    title: 'Ball-Drop Scottish Fold 2027',
+    traits: '2027 tiara • 2027 glasses • Mirror-ball pendant',
+    overlays: ['sparkles', 'fullTopHat', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  german_shepherd_dog: {
+    title: 'Gotham Shepherd Scout 2027',
+    traits: '2027 glasses • Mirror-ball pendant • Firework arrow',
+    overlays: ['sparkles', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  border_collie_dog: {
+    title: 'Firework Border Collie 2027',
+    traits: 'Party crown • 2027 glasses • Disco bowtie',
+    overlays: ['sparkles', 'partyCrown', 'glasses2027', 'discoBowtie', 'fireworkTip']
+  },
+  samoyed_dog: {
+    title: 'Starlight Samoyed 2027',
+    traits: '2027 tiara • 2027 glasses • Mirror-ball pendant',
+    overlays: ['sparkles', 'tiara2027', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  },
+  dachshund_dog: {
+    title: 'Fifth Ave Dachshund 2027',
+    traits: 'Midnight top hat • 2027 glasses • Disco bowtie',
+    overlays: ['sparkles', 'fullTopHat', 'glasses2027', 'discoBowtie', 'fireworkTip']
+  },
+  poodle_dog: {
+    title: 'Gala Poodle Olympian 2027',
+    traits: 'Topknot top hat • 2027 glasses • Mirror-ball pendant',
+    overlays: ['sparkles', 'topknotTopHat', 'glasses2027', 'mirrorPendant', 'fireworkTip']
+  }
+};
+
+// Duplicated NYC 2027 variants of all 18 classic pet badges (originals in CLASSIC_PET_AVATARS remain untouched).
+export const NYC2027_PET_AVATARS = Object.fromEntries(
+  Object.entries(CLASSIC_PET_AVATARS).map(([id, base]) => [
+    id,
+    dressPetAvatar(base, NYC2027_PET_SPECS[id], NYC2027_OVERLAYS)
+  ])
+);
+
+// 6 standalone NYC 2027 theme icon badges (optional picks in the NYC 2027 Icons tab).
+export const NEW_YEAR_ICON_AVATARS = {
+  nyc_disco_ball: {
+    id: 'nyc_disco_ball',
+    shortLabel: 'Disco Ball',
+    emoji: '🪩',
+    title: 'Times Square Crystal Ball',
+    traits: 'Faceted mirror ball • Target-ring glint',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-indigo-500/20',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="46" fill="#0b102c"/>
+      <circle cx="50" cy="48" r="34" fill="#ffd23f" fill-opacity="0.16"/>
+      <line x1="50" y1="6" x2="50" y2="88" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="50" cy="48" r="24" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+      <path d="M27 40 H73 M26 48 H74 M27 56 H73 M32 32 H68 M32 64 H68" stroke="#475569" stroke-width="1"/>
+      <path d="M50 24 V72 M39 26 Q34 48 39 70 M61 26 Q66 48 61 70" fill="none" stroke="#475569" stroke-width="1"/>
+      <rect x="42" y="40.5" width="7.5" height="7" fill="#ffd23f"/>
+      <rect x="50.5" y="48.5" width="7.5" height="7" fill="#ff3b4f"/>
+      <rect x="34" y="48.5" width="7" height="7" fill="#36a9ff"/>
+      <rect x="50.5" y="32.5" width="7" height="7" fill="#ffffff"/>
+      <path d="M22 22 L24 27 L29 29 L24 31 L22 36 L20 31 L15 29 L20 27 Z" fill="#ffd23f"/>
+      <path d="M79 26 L80.5 30 L84.5 31.5 L80.5 33 L79 37 L77.5 33 L73.5 31.5 L77.5 30 Z" fill="#ffffff"/>
+      <rect x="33" y="75" width="34" height="14" rx="4" fill="#1e293b" stroke="#ffd23f" stroke-width="1.2"/>
+      <text x="50" y="85.5" text-anchor="middle" font-size="10.5" font-weight="900" font-family="system-ui, sans-serif" fill="#ffd23f">2027</text>
+    </svg>`
+  },
+  liberty_archer: {
+    id: 'liberty_archer',
+    shortLabel: 'Liberty',
+    emoji: '🗽',
+    title: 'Lady Liberty Archer',
+    traits: '7-ray crown • Golden torch arrow',
+    borderClass: 'border-teal-400',
+    bgClass: 'bg-teal-500/20',
+    badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+    textClass: 'text-teal-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="46" fill="#0b1332"/>
+      <polygon points="50,12 53,34 47,34" fill="#5eead4"/>
+      <polygon points="28,18 43,36 37,39" fill="#5eead4"/>
+      <polygon points="72,18 63,39 57,36" fill="#5eead4"/>
+      <polygon points="16,33 37,43 34,48" fill="#2dd4bf"/>
+      <polygon points="84,33 66,48 63,43" fill="#2dd4bf"/>
+      <path d="M31 46 Q50 32 69 46 L66 53 Q50 43 34 53 Z" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.2"/>
+      <circle cx="50" cy="57" r="14" fill="#5eead4" stroke="#0f766e" stroke-width="1"/>
+      <circle cx="45" cy="56" r="2" fill="#0f172a"/>
+      <circle cx="55" cy="56" r="2" fill="#0f172a"/>
+      <path d="M46 62 Q50 65 54 62" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M34 86 Q50 70 66 86 Z" fill="#14b8a6"/>
+      <line x1="77" y1="84" x2="77" y2="30" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round"/>
+      <polygon points="77,20 71,32 77,29 83,32" fill="#ff3b4f"/>
+      <path d="M77 14 Q84 22 77 28 Q70 22 77 14 Z" fill="#ffd23f"/>
+      <circle cx="23" cy="20" r="1.6" fill="#ffd23f"/>
+      <circle cx="83" cy="54" r="1.5" fill="#36a9ff"/>
+    </svg>`
+  },
+  midnight_champagne: {
+    id: 'midnight_champagne',
+    shortLabel: 'Midnight Toast',
+    emoji: '🥂',
+    title: 'Midnight Champagne Toast',
+    traits: 'Clinking flutes • Golden 2027 bubbles',
+    borderClass: 'border-yellow-400',
+    bgClass: 'bg-amber-500/20',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="46" fill="#110c2b"/>
+      <circle cx="50" cy="24" r="3" fill="#ffd23f"/>
+      <circle cx="42" cy="18" r="2" fill="#fff3b0"/>
+      <circle cx="59" cy="16" r="2.2" fill="#36a9ff"/>
+      <circle cx="51" cy="13" r="1.8" fill="#ff3b4f"/>
+      <g transform="rotate(-14 38 56)">
+        <path d="M30 28 H46 L44 52 Q38 60 32 52 Z" fill="#fde047" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.8"/>
+        <line x1="38" y1="56" x2="38" y2="78" stroke="#e2e8f0" stroke-width="2.4"/>
+        <ellipse cx="38" cy="79" rx="9" ry="2.6" fill="#e2e8f0"/>
+      </g>
+      <g transform="rotate(14 62 56)">
+        <path d="M54 28 H70 L68 52 Q62 60 56 52 Z" fill="#fde047" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.8"/>
+        <line x1="62" y1="56" x2="62" y2="78" stroke="#e2e8f0" stroke-width="2.4"/>
+        <ellipse cx="62" cy="79" rx="9" ry="2.6" fill="#e2e8f0"/>
+      </g>
+      <rect x="27" y="66" width="46" height="15" rx="7.5" fill="#0f172a" stroke="#ffd23f" stroke-width="1.4"/>
+      <text x="50" y="77" text-anchor="middle" font-size="11" font-weight="900" font-family="system-ui, sans-serif" fill="#ffd23f">2027</text>
+    </svg>`
+  },
+  firework_bullseye: {
+    id: 'firework_bullseye',
+    shortLabel: 'Firework X',
+    emoji: '🎆',
+    title: 'Arrow Firework Bullseye',
+    traits: 'Target-ring burst • Piercing midnight arrow',
+    borderClass: 'border-rose-400',
+    bgClass: 'bg-rose-500/20',
+    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    textClass: 'text-rose-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="46" fill="#080b22"/>
+      <circle cx="50" cy="50" r="36" fill="none" stroke="#f4f4ff" stroke-width="2.6" stroke-dasharray="5 5"/>
+      <circle cx="50" cy="50" r="27" fill="none" stroke="#36a9ff" stroke-width="3.2" stroke-dasharray="6 4"/>
+      <circle cx="50" cy="50" r="18" fill="none" stroke="#ff3b4f" stroke-width="3.6" stroke-dasharray="5 3"/>
+      <circle cx="50" cy="50" r="9.5" fill="#ffd23f"/>
+      <circle cx="50" cy="50" r="4" fill="#ffffff"/>
+      <line x1="16" y1="84" x2="78" y2="22" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+      <polygon points="86,14 71,19 77,23 81,29" fill="#ffd23f"/>
+      <path d="M22 78 L14 75 M22 78 L25 86 M27 73 L19 70 M27 73 L30 81" stroke="#ff3b4f" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`
+  },
+  times_square_tophat: {
+    id: 'times_square_tophat',
+    shortLabel: '1907 Top Hat',
+    emoji: '🎩',
+    title: '1907 Times Square Top Hat',
+    traits: 'Illuminated 2027 hatband • Crossed arrows',
+    borderClass: 'border-indigo-400',
+    bgClass: 'bg-indigo-500/20',
+    badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    textClass: 'text-indigo-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="46" fill="#0d1030"/>
+      <line x1="18" y1="78" x2="82" y2="24" stroke="#36a9ff" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="82" y1="78" x2="18" y2="24" stroke="#ff3b4f" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="28" y="20" width="44" height="42" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6"/>
+      <rect x="28" y="48" width="44" height="12" fill="#ffd23f"/>
+      <text x="50" y="57.5" text-anchor="middle" font-size="10.5" font-weight="900" font-family="system-ui, sans-serif" fill="#0f172a">2027</text>
+      <ellipse cx="50" cy="63" rx="34" ry="7" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+      <polygon points="50,78 36,71 36,85" fill="#e2e8f0"/>
+      <polygon points="50,78 64,71 64,85" fill="#cbd5e1"/>
+      <circle cx="50" cy="78" r="4" fill="#ffd23f"/>
+    </svg>`
+  },
+  nyc_midnight_taxi: {
+    id: 'nyc_midnight_taxi',
+    shortLabel: 'NYC Cab',
+    emoji: '🚕',
+    title: 'Manhattan Midnight Cab',
+    traits: '2027 roof beacon • Bullseye hood',
+    borderClass: 'border-amber-400',
+    bgClass: 'bg-amber-500/20',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    textClass: 'text-amber-300',
+    svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+      <circle cx="50" cy="50" r="46" fill="#0b102c"/>
+      <rect x="14" y="24" width="12" height="32" fill="#1e293b"/>
+      <rect x="30" y="16" width="14" height="40" fill="#172042"/>
+      <rect x="56" y="14" width="14" height="42" fill="#172042"/>
+      <rect x="74" y="26" width="12" height="30" fill="#1e293b"/>
+      <rect x="39" y="34" width="22" height="9" rx="2.5" fill="#fff3b0" stroke="#f59e0b" stroke-width="1.2"/>
+      <text x="50" y="41" text-anchor="middle" font-size="7.5" font-weight="900" font-family="system-ui, sans-serif" fill="#0f172a">2027</text>
+      <path d="M24 56 L32 42 H68 L76 56 Z" fill="#facc15" stroke="#b45309" stroke-width="1.3"/>
+      <path d="M35 45 H65 L69 54 H31 Z" fill="#38bdf8" fill-opacity="0.75"/>
+      <rect x="18" y="55" width="64" height="20" rx="5" fill="#facc15" stroke="#b45309" stroke-width="1.4"/>
+      <rect x="18" y="63" width="64" height="4" fill="#0f172a" stroke-dasharray="5 5"/>
+      <circle cx="28" cy="61" r="3.5" fill="#fffbeb"/>
+      <circle cx="72" cy="61" r="3.5" fill="#fffbeb"/>
+      <circle cx="50" cy="65" r="7" fill="#36a9ff"/>
+      <circle cx="50" cy="65" r="4.6" fill="#ff3b4f"/>
+      <circle cx="50" cy="65" r="2.3" fill="#ffd23f"/>
+      <rect x="23" y="74" width="11" height="7" rx="2" fill="#0f172a"/>
+      <rect x="66" y="74" width="11" height="7" rx="2" fill="#0f172a"/>
+    </svg>`
+  }
+};
 
 // 9 standalone Christmas theme icon badges (optional picks in the Holiday tab).
 export const HOLIDAY_ICON_AVATARS = {
@@ -2585,6 +2914,23 @@ export const AVATAR_THEME_PACKS = {
       ids: HOLIDAY_AVATAR_IDS,
       avatars: HOLIDAY_ICON_AVATARS
     }
+  },
+  nyc_2027: {
+    id: 'nyc_2027',
+    label: 'NYC 2027 Pack',
+    emoji: '🪩',
+    petTabLabel: 'NYC 2027 Pets',
+    petHeading: 'New Year edition of your classic pet badge',
+    pets: NYC2027_PET_AVATARS,
+    extraTab: {
+      id: 'nyc_2027',
+      label: 'NYC 2027 Icons',
+      emoji: '🗽',
+      heading: 'Times Square & New Year 2027 badges',
+      isNew: true,
+      ids: NEW_YEAR_AVATAR_IDS,
+      avatars: NEW_YEAR_ICON_AVATARS
+    }
   }
 };
 
@@ -2941,13 +3287,14 @@ export function applyAvatarBadgeToElement(el, av, {
 }
 
 // Lookup map for every valid avatar ID under the requested theme pack.
-// Always includes HOLIDAY_ICON_AVATARS and SECRET_AVATARS so historical,
-// seasonal, or unlocked secret badges render cleanly in any theme.
+// Always includes HOLIDAY_ICON_AVATARS, NEW_YEAR_ICON_AVATARS, and SECRET_AVATARS
+// so historical, seasonal, or unlocked secret badges render cleanly in any theme.
 export function getThemeAvatars(themeName = ACTIVE_AVATAR_THEME) {
   injectSecretAvatarFrameStyles();
   const pack = getActiveThemePack(themeName);
   return {
     ...HOLIDAY_ICON_AVATARS,
+    ...NEW_YEAR_ICON_AVATARS,
     ...SECRET_AVATARS,
     ...pack.pets
   };

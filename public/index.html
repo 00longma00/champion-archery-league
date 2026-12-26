@@ -568,16 +568,16 @@
   </div>
 
   <script type="module">
-  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getChatMessages, getOlderChatMessages, subscribeChatMessages, postChatMessage, reactToChatMessage, deleteChatMessage, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261225d';
+  import { getAppState, getBackupStatus, submitRsvp, saveArcherProfile, updateAdminStatus, getFeatureRequests, getFeatureRequestCount, submitFeatureRequest, voteFeatureRequest, updateFeatureRequestStatus, getMessageBoardPosts, postMessageBoardEntry, reactToMessageBoardPost, setMessageBoardPinned, deleteMessageBoardPost, getChatMessages, getOlderChatMessages, subscribeChatMessages, postChatMessage, reactToChatMessage, deleteChatMessage, getBale0Leaderboard, submitBale0Score, getBale0Progress, saveBale0Progress } from './firebase-adapter.js?v=20261226';
   import { initBackupStatus } from './backup-status.js?v=20261206b';
   import { initFeatureRequests } from './feature-requests.js?v=20261209c';
-  import { initMessageBoard } from './message-board.js?v=20261225e';
-  import { initLeagueChat } from './league-chat.js?v=20261225e';
+  import { initMessageBoard } from './message-board.js?v=20261226';
+  import { initLeagueChat } from './league-chat.js?v=20261226';
   import { archerDirectory } from './archer-names.js';
-  import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261220';
-  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261220';
-  import { applySiteTheme, getSiteTheme } from './site-themes.js?v=20261209a';
-  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261220';
+  import { ACTIVE_AVATAR_THEME, PRESET_AVATAR_IDS, isPresetAvatar, isHolidayIconAvatar, isSecretAvatar, leastUsedAvatar } from './archer-avatars.js?v=20261226';
+  import { getActiveThemePack, getThemeAvatars, DEFAULT_NEUTRAL_AVATAR, renderAvatarBadgeHtml, applyAvatarBadgeToElement } from './avatar-themes.js?v=20261226';
+  import { applySiteTheme, getSiteTheme, triggerSiteThemeCelebration } from './site-themes.js?v=20261226';
+  import { initBale0EasterEgg, getAllClaimedSecretAvatars } from './bale0-easter-egg.js?v=20261226';
   import {
     injectLoadingStyles,
     topProgress,
@@ -897,7 +897,8 @@
       if (!isHidden) {
         const currentId = document.getElementById('selected-avatar-id').value || '';
         const extraTab = ACTIVE_THEME_PACK.extraTab;
-        activeAvatarPickerTab = (extraTab && isHolidayIconAvatar(currentId)) ? extraTab.id : 'pets';
+        const inExtraTab = Boolean(extraTab && Array.isArray(extraTab.ids) && extraTab.ids.includes(currentId));
+        activeAvatarPickerTab = inExtraTab ? extraTab.id : 'pets';
         renderAvatarPickerButtons();
       }
       syncBadgeSaveBar();
@@ -1236,6 +1237,7 @@
         await loadState();
 
         alert(`Thanks ${savedAs}! Your RSVP & archer badge have been saved.`);
+        triggerSiteThemeCelebration();
         onArcherNameChange();
       } catch (err) {
         console.error(err);
