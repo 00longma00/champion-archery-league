@@ -22,6 +22,7 @@ export const LOADOUT_TEMPLATES = {
     draw_weight_otf: "34 lb",
     weights_desc: "8 oz bottom weight",
     arrows: "Easton X23 2314 · 120gr",
+    arrow_count: 12,
     rest_plunger: "Wrap-around rest + Beiter",
     string: '16-strand 8125G (68")',
     notes: '18m crawl: 18mm · BH 8.75"'
@@ -33,6 +34,7 @@ export const LOADOUT_TEMPLATES = {
     draw_weight_otf: "36 lb",
     weights_desc: "6 oz bottom + 2 oz mid",
     arrows: "Carbon 500 spine · 100gr",
+    arrow_count: 12,
     rest_plunger: "Wrap-around rest + Beiter",
     string: '16-strand 8125G (68")',
     notes: "50m crawl: 3mm under nock"
@@ -44,6 +46,7 @@ export const LOADOUT_TEMPLATES = {
     draw_weight_otf: "32 lb",
     weights_desc: '30" long rod + 12" v-bar',
     arrows: "X10 / ACE Indoor",
+    arrow_count: 12,
     rest_plunger: "Shibuya Ultima + DX",
     string: '16-strand 8125G (68")',
     notes: "Clicker + sight mark recorded"
@@ -79,6 +82,20 @@ export function normalizeSessionMode(raw) {
 // Gear normalization (stored on private_hubs/{hubId} — no firestore.rules changes)
 // ---------------------------------------------------------------------------
 
+export function normalizeArrowIds(rawIds) {
+  const src = Array.isArray(rawIds) ? rawIds : DEFAULT_ARROW_IDS;
+  const seen = new Set();
+  const out = [];
+  for (const id of src) {
+    const s = cleanStr(id, 12);
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+    if (out.length >= 24) break;
+  }
+  return out.length > 0 ? out : [...DEFAULT_ARROW_IDS];
+}
+
 export function normalizeSetupProfile(raw, fallbackOwner = "") {
   if (!raw || typeof raw !== "object") return null;
   const name = cleanStr(raw.name, 80);
@@ -97,26 +114,13 @@ export function normalizeSetupProfile(raw, fallbackOwner = "") {
     string: cleanStr(raw.string, 80),
     rest_plunger: cleanStr(raw.rest_plunger, 100),
     arrows: cleanStr(raw.arrows, 100),
+    arrow_ids: normalizeArrowIds(raw.arrow_ids),
     notes: cleanStr(raw.notes, 200),
     is_default: Boolean(raw.is_default),
     archived: Boolean(raw.archived),
     created_at: cleanStr(raw.created_at, 40) || new Date().toISOString(),
     updated_at: cleanStr(raw.updated_at, 40) || new Date().toISOString()
   };
-}
-
-export function normalizeArrowIds(rawIds) {
-  const src = Array.isArray(rawIds) ? rawIds : DEFAULT_ARROW_IDS;
-  const seen = new Set();
-  const out = [];
-  for (const id of src) {
-    const s = cleanStr(id, 12);
-    if (!s || seen.has(s)) continue;
-    seen.add(s);
-    out.push(s);
-    if (out.length >= 24) break;
-  }
-  return out.length > 0 ? out : [...DEFAULT_ARROW_IDS];
 }
 
 export function normalizeArrowSet(raw, fallbackOwner = "") {
@@ -177,6 +181,61 @@ export function getLoadoutColor(gear, archerName, setupId) {
   const list = getArcherSetupProfiles(gear, archerName, { includeArchived: true });
   const idx = list.findIndex(s => s.setup_id === setupId);
   return COMPARE_PALETTE[Math.max(0, idx) % COMPARE_PALETTE.length];
+}
+
+// Resolves the numbered shaft list (#1..#N) and label for Per-Arrow ID scoring
+// directly from the archer's equipped Loadout (falling back to any legacy arrow_set_id
+// or the archer's Default Loadout, then #1..#12).
+export function getLoadoutArrowConfig(gear, archerName, setupId = null, legacyArrowSetId = null) {
+  const allSetups = (gear && Array.isArray(gear.setup_profiles)) ? gear.setup_profiles : [];
+  if (setupId) {
+    const found = allSetups.find(s => s.setup_id === setupId);
+    if (found) {
+      const ids = normalizeArrowIds(found.arrow_ids);
+      return {
+        setup_id: found.setup_id,
+        arrow_set_id: null,
+        name: found.arrows ? `${found.name} · ${found.arrows}` : found.name,
+        arrow_ids: ids
+      };
+    }
+  }
+  if (legacyArrowSetId) {
+    const allSets = (gear && Array.isArray(gear.arrow_sets)) ? gear.arrow_sets : [];
+    const legacy = allSets.find(a => a.arrow_set_id === legacyArrowSetId);
+    if (legacy) {
+      return {
+        setup_id: null,
+        arrow_set_id: legacy.arrow_set_id,
+        name: legacy.name,
+        arrow_ids: normalizeArrowIds(legacy.arrow_ids)
+      };
+    }
+  }
+  const def = getDefaultSetupForArcher(gear, archerName);
+  if (def) {
+    return {
+      setup_id: def.setup_id,
+      arrow_set_id: null,
+      name: def.arrows ? `${def.name} · ${def.arrows}` : def.name,
+      arrow_ids: normalizeArrowIds(def.arrow_ids)
+    };
+  }
+  const legacySets = getArcherArrowSets(gear, archerName);
+  if (legacySets.length > 0) {
+    return {
+      setup_id: null,
+      arrow_set_id: legacySets[0].arrow_set_id,
+      name: legacySets[0].name,
+      arrow_ids: normalizeArrowIds(legacySets[0].arrow_ids)
+    };
+  }
+  return {
+    setup_id: null,
+    arrow_set_id: null,
+    name: "Default (#1–#12)",
+    arrow_ids: [...DEFAULT_ARROW_IDS]
+  };
 }
 
 // Identifies recent/open synced League entries missing a setup_id so a signed-in
@@ -374,19 +433,21 @@ export function buildEquipmentComparison(sessions = [], selectedSetups = [], {
 // Per-Arrow Score Diagnostic Report (Score-Only, Session-Relative Delta)
 // ---------------------------------------------------------------------------
 
-export function buildPerArrowReport(sessions = [], arrowSet = null, {
+export function buildPerArrowReport(sessions = [], target = null, {
   minShots = 8,
   windowMode = "ALL",
   referenceDate = null
 } = {}) {
   const safeMin = Math.max(1, Math.min(50, Number(minShots) || 8));
-  const arrowIds = arrowSet ? normalizeArrowIds(arrowSet.arrow_ids) : [...DEFAULT_ARROW_IDS];
-  const targetSetId = arrowSet ? arrowSet.arrow_set_id : null;
+  const arrowIds = target ? normalizeArrowIds(target.arrow_ids) : [...DEFAULT_ARROW_IDS];
+  const targetSetupId = target && target.setup_id ? target.setup_id : null;
+  const targetSetId = !targetSetupId && target && target.arrow_set_id ? target.arrow_set_id : null;
 
   let matchingSessions = (Array.isArray(sessions) ? sessions : []).filter(sess => {
     if (!sess || !Array.isArray(sess.ends)) return false;
     const hasTagged = sess.ends.some(e => Array.isArray(e.arrow_entries) && e.arrow_entries.some(x => x && x.arrow_id));
     if (!hasTagged) return false;
+    if (targetSetupId && sess.setup_id !== targetSetupId) return false;
     if (targetSetId && sess.arrow_set_id && sess.arrow_set_id !== targetSetId) return false;
     return true;
   }).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));

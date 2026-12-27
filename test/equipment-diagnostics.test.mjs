@@ -11,6 +11,7 @@ import {
   getArcherSetupProfiles,
   getDefaultSetupForArcher,
   getLoadoutColor,
+  getLoadoutArrowConfig,
   findUnstampedRecentLeagueTargets,
   getArcherArrowSets,
   normalizeArrowEntries,
@@ -278,4 +279,61 @@ test('findUnstampedRecentLeagueTargets selects open or recent (<=7d) untagged le
     { eventId: 'league:ev_recent', participantId: 'p4', archerName: 'Long', setupId: 'sLong' }
   ]);
 });
+
+test('Loadout embeds arrow_ids, getLoadoutArrowConfig resolves from equipped Loadout, and buildPerArrowReport filters by Loadout', () => {
+  const gear = normalizeHubGear({
+    setup_profiles: [
+      {
+        setup_id: 'sIndoor',
+        owner_name: 'Long',
+        name: 'Indoor X23',
+        arrows: 'Easton X23 2314',
+        arrow_ids: ['1', '2', '3', '4', '5', '6'],
+        is_default: true
+      },
+      {
+        setup_id: 'sOutdoor',
+        owner_name: 'Long',
+        name: 'Outdoor Carbon',
+        arrows: 'Carbon 500',
+        is_default: false
+      }
+    ]
+  });
+
+  // Explicit 6-arrow loadout vs default 12-arrow fallback on loadout without arrow_ids
+  const cfgIndoor = getLoadoutArrowConfig(gear, 'Long', 'sIndoor');
+  assert.deepEqual(cfgIndoor.arrow_ids, ['1', '2', '3', '4', '5', '6']);
+  assert.equal(cfgIndoor.name, 'Indoor X23 · Easton X23 2314');
+
+  const cfgOutdoor = getLoadoutArrowConfig(gear, 'Long', 'sOutdoor');
+  assert.deepEqual(cfgOutdoor.arrow_ids, DEFAULT_ARROW_IDS);
+
+  // When no setupId passed, falls back to archer's default loadout
+  const cfgDefault = getLoadoutArrowConfig(gear, 'Long', null);
+  assert.equal(cfgDefault.setup_id, 'sIndoor');
+  assert.deepEqual(cfgDefault.arrow_ids, ['1', '2', '3', '4', '5', '6']);
+
+  // buildPerArrowReport filters sessions to the selected Loadout
+  const sessions = [
+    {
+      event_id: 'e1', date: '2026-12-20', event_name: 'Indoor', scoring_type: 'USAA_10', setup_id: 'sIndoor',
+      ends: [{ arrow_entries: [{ score: '10', arrow_id: '1' }, { score: '8', arrow_id: '2' }] }]
+    },
+    {
+      event_id: 'e2', date: '2026-12-21', event_name: 'Outdoor', scoring_type: 'USAA_10', setup_id: 'sOutdoor',
+      ends: [{ arrow_entries: [{ score: '9', arrow_id: '1' }, { score: '9', arrow_id: '11' }] }]
+    }
+  ];
+
+  const indoorReport = buildPerArrowReport(sessions, gear.setup_profiles[0], { minShots: 1 });
+  assert.equal(indoorReport.sessionCount, 1);
+  assert.equal(indoorReport.totalTaggedShots, 2);
+  assert.equal(indoorReport.rows.length, 6);
+
+  const combinedReport = buildPerArrowReport(sessions, null, { minShots: 1 });
+  assert.equal(combinedReport.sessionCount, 2);
+  assert.equal(combinedReport.totalTaggedShots, 4);
+});
+
 

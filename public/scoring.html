@@ -864,12 +864,9 @@
               <i class="fa-solid fa-sliders text-sky-400"></i>
               <span id="loadouts-locker-heading">Equipment Loadouts</span>
             </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">Your <strong>Equipped Default</strong> loadout is auto-selected for every new Practice, Competition, and Sunday League session.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Your <strong>Equipped Default</strong> loadout (bow, weights &amp; numbered arrows) auto-equips for every new Practice, Competition, and Sunday League session.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="openArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-xs px-3 py-2 rounded-xl transition whitespace-nowrap">
-              + Arrow Set
-            </button>
             <button type="button" onclick="openEquipmentPresetModal(null)" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow transition whitespace-nowrap">
               + Create Loadout
             </button>
@@ -880,23 +877,6 @@
 
       <!-- Loadout Rack Grid (or First-Time Onboarding Templates) -->
       <section id="loadouts-rack-container" class="space-y-3"></section>
-
-      <!-- Numbered Arrow Sets -->
-      <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-black text-white flex items-center gap-2">
-              <i class="fa-solid fa-arrows-to-dot text-emerald-400"></i>
-              <span>Numbered Arrow Sets</span>
-            </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">Used when you opt into <strong># Per-Arrow ID</strong> scoring on the keypad.</p>
-          </div>
-          <button type="button" onclick="openArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">
-            + New Set
-          </button>
-        </div>
-        <div id="loadouts-arrowsets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-      </section>
     </div>
 
     <!-- ================================================================== -->
@@ -1303,9 +1283,6 @@
               <span>Min:</span>
               <input id="pa-min-shots" type="number" min="3" max="20" value="8" oninput="renderPerArrowReportSection()" class="w-9 bg-transparent font-mono font-bold text-amber-300 text-center focus:outline-none">
             </label>
-            <button type="button" onclick="openArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">
-              + Arrow Set
-            </button>
           </div>
         </div>
 
@@ -1393,12 +1370,9 @@
             </div>
           </div>
         </div>
-        <div id="new-ev-arrowset-row" class="hidden rounded-xl bg-slate-950 border border-emerald-500/40 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="text-[11px] font-bold text-emerald-300 whitespace-nowrap">Arrow Set:</span>
-            <select id="new-ev-arrow-set-id" class="flex-1 min-w-[140px] bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"></select>
-          </div>
-          <button type="button" onclick="openArrowSetModal()" class="text-[11px] font-bold text-emerald-300 hover:underline whitespace-nowrap">+ New Set</button>
+        <div id="new-ev-arrowset-row" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/35 px-3 py-2 text-[11px] text-emerald-200 flex items-center gap-2">
+          <i class="fa-solid fa-arrows-to-dot text-emerald-400 shrink-0"></i>
+          <span>Keypad will use each archer's equipped <strong>Loadout</strong> numbered shafts (configured inside your Loadout).</span>
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick Format Presets</label>
@@ -2348,11 +2322,21 @@
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
         </div>
         <div>
+          <label class="block text-slate-300 font-semibold mb-1">Numbered Shafts <span class="text-emerald-400 font-normal">(Per-Arrow ID)</span></label>
+          <select id="eq-pm-arrow-count" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-emerald-500">
+            <option value="6">6 Arrows (#1–#6)</option>
+            <option value="8">8 Arrows (#1–#8)</option>
+            <option value="12" selected>12 Arrows (#1–#12)</option>
+            <option value="15">15 Arrows (#1–#15)</option>
+            <option value="18">18 Arrows (#1–#18)</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-slate-300 font-semibold mb-1">Rest &amp; Plunger</label>
           <input type="text" id="eq-pm-rest" placeholder="e.g. Zniper + Beiter (med)"
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
         </div>
-        <div>
+        <div class="sm:col-span-2">
           <label class="block text-slate-300 font-semibold mb-1">String</label>
           <input type="text" id="eq-pm-string" placeholder='e.g. 16-strand 8125G (68")'
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
@@ -2371,49 +2355,6 @@
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
         <button type="button" onclick="closeEquipmentPresetModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">Cancel</button>
         <button type="button" id="btn-save-eq-preset" onclick="saveEquipmentPresetModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition">Save Loadout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================================================================== -->
-  <!-- MODAL: CREATE ARROW SET FOR PER-ARROW ID SCORING                     -->
-  <!-- ==================================================================== -->
-  <div id="arrow-set-modal" onclick="if(event.target.id==='arrow-set-modal') closeArrowSetModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[76] hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-4 sm:p-5 space-y-3.5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-            <i class="fa-solid fa-arrows-to-dot text-emerald-400"></i>
-            <span>New Arrow Set</span>
-          </h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Used by the Per-Arrow ID keypad and Per-Arrow Score Diagnostics.</p>
-        </div>
-        <button type="button" onclick="closeArrowSetModal()" class="text-slate-400 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block text-slate-300 font-semibold mb-1">Arrow Set Name *</label>
-          <input type="text" id="aset-modal-name" placeholder="e.g. Easton X23 Indoor (#1–#12)"
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-emerald-500">
-        </div>
-        <div>
-          <label class="block text-slate-300 font-semibold mb-1">Number of Arrows</label>
-          <select id="aset-modal-count" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
-            <option value="6">6 Arrows (#1–#6)</option>
-            <option value="8">8 Arrows (#1–#8)</option>
-            <option value="12" selected>12 Arrows (#1–#12)</option>
-            <option value="15">15 Arrows (#1–#15)</option>
-            <option value="18">18 Arrows (#1–#18)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-        <button type="button" onclick="closeArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">Cancel</button>
-        <button type="button" id="btn-save-arrow-set" onclick="saveArrowSetModal()" class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition">Save Arrow Set</button>
       </div>
     </div>
   </div>
@@ -2562,7 +2503,7 @@
       submitFeatureRequest,
       voteFeatureRequest,
       updateFeatureRequestStatus
-    } from './firebase-adapter.js?v=20261226c';
+    } from './firebase-adapter.js?v=20261226d';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
@@ -2627,6 +2568,7 @@
       getArcherSetupProfiles,
       getDefaultSetupForArcher,
       getLoadoutColor,
+      getLoadoutArrowConfig,
       findUnstampedRecentLeagueTargets,
       getArcherArrowSets,
       normalizeArrowEntries,
@@ -2634,7 +2576,7 @@
       buildPerArrowReport,
       buildEquipmentTrendSvg,
       buildPerArrowDivergingSvg
-    } from './equipment-diagnostics.js?v=20261226c';
+    } from './equipment-diagnostics.js?v=20261226d';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -4910,14 +4852,11 @@
           ? 'Competition'
           : 'Practice';
         const newEvMode = normalizeSessionMode(document.getElementById('new-ev-mode')?.value);
-        const newEvArrowSetId = newEvMode === 'per_arrow'
-          ? (document.getElementById('new-ev-arrow-set-id')?.value || null)
-          : null;
         const payload = {
           name: document.getElementById('new-ev-name').value.trim() || `${newEvCat} ${targetDateVal}`,
           session_category: newEvCat,
           mode: newEvMode,
-          arrow_set_id: newEvArrowSetId,
+          arrow_set_id: null,
           date: targetDateVal,
           start_time: (document.getElementById('new-ev-time') && document.getElementById('new-ev-time').value) || '18:00',
           max_bales: 1,
@@ -5673,16 +5612,11 @@
       return Boolean(appMode === 'private' && activeEventData && activeEventData.event && normalizeSessionMode(activeEventData.event.mode) === 'per_arrow');
     }
 
-    function getActiveKeypadArrowSet(archerName) {
+    function getActiveKeypadArrowSet(participant) {
       const ev = activeEventData && activeEventData.event;
-      const allSets = (activeHubGear && Array.isArray(activeHubGear.arrow_sets)) ? activeHubGear.arrow_sets : [];
-      if (ev && ev.arrow_set_id) {
-        const found = allSets.find(a => a.arrow_set_id === ev.arrow_set_id);
-        if (found) return found;
-      }
-      const archerSets = getArcherArrowSets(activeHubGear, archerName);
-      if (archerSets.length > 0) return archerSets[0];
-      return { arrow_set_id: null, name: 'Default (#1–#12)', arrow_ids: [...DEFAULT_ARROW_IDS] };
+      const archerName = typeof participant === 'string' ? participant : (participant && participant.name) || '';
+      const setupId = (participant && typeof participant === 'object') ? (participant.setup_id || null) : null;
+      return getLoadoutArrowConfig(activeHubGear, archerName, setupId, ev && ev.arrow_set_id ? ev.arrow_set_id : null);
     }
 
     function openKeypadForArcher(participantId) {
@@ -5789,7 +5723,7 @@
       if (aidSection) {
         if (perArrowMode) {
           aidSection.classList.remove('hidden');
-          const aset = getActiveKeypadArrowSet(p.name);
+          const aset = getActiveKeypadArrowSet(p);
           const setLbl = document.getElementById('kp-arrow-set-label');
           if (setLbl) setLbl.textContent = aset.name || '';
           const untagged = kpEntriesBuffer.find(e => !e.arrow_id);
@@ -10166,20 +10100,6 @@
       }
       const row = document.getElementById('new-ev-arrowset-row');
       if (row) row.classList.toggle('hidden', clean !== 'per_arrow');
-      if (clean === 'per_arrow') populateNewEventArrowSetSelect();
-    }
-
-    function populateNewEventArrowSetSelect() {
-      const sel = document.getElementById('new-ev-arrow-set-id');
-      if (!sel) return;
-      const sets = (activeHubGear && Array.isArray(activeHubGear.arrow_sets))
-        ? activeHubGear.arrow_sets.filter(a => !a.archived)
-        : [];
-      if (sets.length === 0) {
-        sel.innerHTML = `<option value="">Default (#1–#12)</option>`;
-      } else {
-        sel.innerHTML = sets.map(a => `<option value="${escapeHtml(a.arrow_set_id)}">${escapeHtml(a.name)}</option>`).join('');
-      }
     }
 
     function renderHubUntaggedSetupBanner() {
@@ -10470,7 +10390,6 @@
       const pillsEl = document.getElementById('loadouts-archer-pills');
       const rackEl = document.getElementById('loadouts-rack-container');
       const headingEl = document.getElementById('loadouts-locker-heading');
-      const setsEl = document.getElementById('loadouts-arrowsets-list');
       if (!rackEl) return;
 
       const archers = getLinkedHubArchers();
@@ -10501,11 +10420,11 @@
           <div class="rounded-2xl bg-slate-900/85 border border-dashed border-slate-700 p-5 space-y-4">
             <div class="space-y-1">
               <h3 class="text-sm font-extrabold text-white">Create ${escapeHtml(activeArcher)}'s First Loadout</h3>
-              <p class="text-xs text-slate-400">Pick a quick-start template below or build from scratch. Your Default Loadout auto-equips on every new Practice, Comp, and League night.</p>
+              <p class="text-xs text-slate-400">Pick a quick-start template below or build from scratch. Your Default Loadout (including numbered arrows) auto-equips on every new Practice, Comp, and League night.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              ${Object.values(LOADOUT_TEMPLATES).map(tpl => `
-                <button type="button" onclick="openEquipmentPresetModal(null, { ownerName: '${safeArcher}', templateKey: '${tpl.key}' })"
+              ${Object.entries(LOADOUT_TEMPLATES).map(([tplKey, tpl]) => `
+                <button type="button" onclick="openEquipmentPresetModal(null, { ownerName: '${safeArcher}', templateKey: '${tplKey}' })"
                   class="text-left rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/60 p-3.5 space-y-1.5 transition">
                   <div class="text-xs font-extrabold text-white">${escapeHtml(tpl.label)}</div>
                   <div class="text-[11px] text-slate-400 leading-snug">${escapeHtml(tpl.riser)} · ${escapeHtml(tpl.draw_weight_otf)}</div>
@@ -10531,6 +10450,7 @@
               const col = getLoadoutColor(activeHubGear, activeArcher, sp.setup_id);
               const safeId = escapeHtml(sp.setup_id).replace(/'/g, "\\'");
               const isDef = Boolean(sp.is_default);
+              const shaftCount = Array.isArray(sp.arrow_ids) && sp.arrow_ids.length > 0 ? sp.arrow_ids.length : 12;
               return `
                 <div class="rounded-2xl bg-slate-900/90 border ${isDef ? 'border-emerald-500/50 ring-1 ring-emerald-500/20' : 'border-slate-800'} p-4 shadow-lg flex flex-col justify-between gap-3">
                   <div class="space-y-3">
@@ -10553,7 +10473,10 @@
                         <div class="text-slate-200 font-semibold truncate">${escapeHtml(sp.weights_desc || '—')}</div>
                       </div>
                       <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-2">
-                        <div class="text-[9px] uppercase tracking-wider font-bold text-slate-500">Arrows</div>
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[9px] uppercase tracking-wider font-bold text-slate-500">Arrows</span>
+                          <span class="text-[9px] font-mono font-extrabold text-emerald-400">#1–#${shaftCount}</span>
+                        </div>
                         <div class="text-slate-200 font-semibold truncate">${escapeHtml(sp.arrows || '—')}</div>
                       </div>
                       <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-2">
@@ -10563,38 +10486,29 @@
                     </div>
                     ${sp.notes ? `<div class="text-[11px] text-slate-400 italic bg-slate-950/70 border border-slate-800/60 rounded-lg px-2.5 py-1.5">${escapeHtml(sp.notes)}</div>` : ''}
                   </div>
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 flex-wrap">
                     ${isDef
                       ? `<span class="text-[11px] font-bold text-emerald-400"><i class="fa-solid fa-check mr-1"></i>Auto-equips on new sessions</span>`
                       : `<button type="button" onclick="setEquipmentPresetDefault('${safeId}', '${safeArcher}')"
                           class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold px-2.5 py-1 rounded-lg text-[11px] transition">
                           Equip as Default
                         </button>`}
-                    <button type="button" onclick="openEquipmentPresetModal('${safeId}', { ownerName: '${safeArcher}' })"
-                      class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 font-bold px-2.5 py-1 rounded-lg text-[11px] transition">
-                      Clone &amp; Tweak
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="openEquipmentPresetModal(null, { editSetupId: '${safeId}', ownerName: '${safeArcher}' })"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-2.5 py-1 rounded-lg text-[11px] transition">
+                        Edit
+                      </button>
+                      <button type="button" onclick="openEquipmentPresetModal('${safeId}', { ownerName: '${safeArcher}' })"
+                        class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 font-bold px-2.5 py-1 rounded-lg text-[11px] transition">
+                        Clone &amp; Tweak
+                      </button>
+                    </div>
                   </div>
                 </div>
               `;
             }).join('')}
           </div>
         `;
-      }
-
-      if (setsEl) {
-        const sets = getArcherArrowSets(activeHubGear, activeArcher);
-        if (sets.length === 0) {
-          setsEl.innerHTML = `<div class="text-xs text-slate-500 italic">No numbered arrow sets saved yet for ${escapeHtml(activeArcher)}. Add one to score by shaft ID (#1–#12).</div>`;
-        } else {
-          setsEl.innerHTML = sets.map(as => `
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-              <span class="font-mono font-black text-emerald-400">#1–#${as.arrow_ids.length}</span>
-              <span class="font-bold text-white">${escapeHtml(as.name)}</span>
-              <span class="text-[10px] text-slate-400">(${as.arrow_ids.length} shafts)</span>
-            </div>
-          `).join('');
-        }
       }
     }
 
@@ -10717,6 +10631,7 @@
       setVal('eq-pm-weight', tpl.draw_weight_otf);
       setVal('eq-pm-weights-desc', tpl.weights_desc);
       setVal('eq-pm-arrows', tpl.arrows);
+      setVal('eq-pm-arrow-count', String(tpl.arrow_count || 12));
       setVal('eq-pm-rest', tpl.rest_plunger);
       setVal('eq-pm-string', tpl.string);
       setVal('eq-pm-notes', tpl.notes);
@@ -10823,16 +10738,22 @@
       }
     }
 
+    let eqModalEditSetupId = null;
+
     function openEquipmentPresetModal(cloneFromId = null, opts = {}) {
       eqModalCloneSourceId = cloneFromId || null;
+      eqModalEditSetupId = (opts && opts.editSetupId) ? opts.editSetupId : null;
       eqModalPostSaveContext = opts && opts.postSaveContext ? opts.postSaveContext : null;
       const loadoutsVisible = !document.getElementById('view-loadouts')?.classList.contains('hidden');
       eqModalTargetArcher = (opts && opts.ownerName)
         ? opts.ownerName
         : (loadoutsVisible ? resolveSelectedLoadoutsArcher() : getActiveGearArcherName());
-      const src = cloneFromId
-        ? (activeHubGear.setup_profiles || []).find(s => s.setup_id === cloneFromId)
+      const srcId = eqModalEditSetupId || cloneFromId;
+      const src = srcId
+        ? (activeHubGear.setup_profiles || []).find(s => s.setup_id === srcId)
         : null;
+      const isEdit = Boolean(eqModalEditSetupId && src);
+      const isClone = Boolean(!isEdit && cloneFromId && src);
       const titleEl = document.getElementById('eq-modal-title');
       const subEl = document.getElementById('eq-modal-sub');
       const tplRow = document.getElementById('eq-pm-templates-row');
@@ -10841,29 +10762,41 @@
         else tplRow.classList.remove('hidden');
       }
       if (titleEl) {
-        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-sky-400"></i><span>${src ? 'Clone &amp; Tweak Loadout' : 'New Equipment Loadout'} (${escapeHtml(eqModalTargetArcher)})</span>`;
+        const headingText = isEdit
+          ? 'Edit Loadout'
+          : (isClone ? 'Clone &amp; Tweak Loadout' : 'New Equipment Loadout');
+        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-sky-400"></i><span>${headingText} (${escapeHtml(eqModalTargetArcher)})</span>`;
       }
       if (subEl) {
-        subEl.textContent = src
-          ? `Creates a new loadout version from "${src.name}" so past session history stays intact.`
-          : 'Your Default Loadout auto-equips on every new Practice, League, and Competition session.';
+        subEl.textContent = isEdit
+          ? `Update specs or numbered shafts for "${src.name}". Use Clone & Tweak if you want to compare a gear change.`
+          : isClone
+            ? `Creates a new loadout version from "${src.name}" so past session history stays intact.`
+            : 'Your Default Loadout (bow, weights & numbered arrows) auto-equips on every new Practice, League, and Competition session.';
       }
-      document.getElementById('eq-pm-name').value = src ? `${src.name} (v2)` : '';
+      document.getElementById('eq-pm-name').value = isEdit ? src.name : (isClone ? `${src.name} (v2)` : '');
       document.getElementById('eq-pm-riser').value = src ? (src.riser || '') : '';
       document.getElementById('eq-pm-weight').value = src ? (src.draw_weight_otf || '') : '';
       document.getElementById('eq-pm-weights-desc').value = src ? (src.weights_desc || '') : '';
       document.getElementById('eq-pm-arrows').value = src ? (src.arrows || '') : '';
+      const countEl = document.getElementById('eq-pm-arrow-count');
+      if (countEl) {
+        const cnt = src && Array.isArray(src.arrow_ids) && src.arrow_ids.length > 0 ? src.arrow_ids.length : 12;
+        const allowed = ['6', '8', '12', '15', '18'];
+        countEl.value = allowed.includes(String(cnt)) ? String(cnt) : '12';
+      }
       document.getElementById('eq-pm-rest').value = src ? (src.rest_plunger || '') : '';
       document.getElementById('eq-pm-string').value = src ? (src.string || '') : '';
       document.getElementById('eq-pm-notes').value = src ? (src.notes || '') : '';
       if (!src && opts && opts.templateKey) {
         applyLoadoutTemplate(opts.templateKey);
       }
-      document.getElementById('eq-pm-default').checked = true;
+      document.getElementById('eq-pm-default').checked = isEdit ? Boolean(src.is_default) : true;
       document.getElementById('equipment-preset-modal').classList.remove('hidden');
     }
 
     function closeEquipmentPresetModal() {
+      eqModalEditSetupId = null;
       eqModalPostSaveContext = null;
       const m = document.getElementById('equipment-preset-modal');
       if (m) m.classList.add('hidden');
@@ -10879,7 +10812,10 @@
       const makeDefault = Boolean(document.getElementById('eq-pm-default')?.checked);
       const ownerName = eqModalTargetArcher || resolveSelectedLoadoutsArcher();
       const ownerKey = archerDirectory.key(ownerName);
+      const editId = eqModalEditSetupId;
       const postCtx = eqModalPostSaveContext;
+      const arrowCount = Math.max(3, Math.min(24, parseInt(document.getElementById('eq-pm-arrow-count')?.value, 10) || 12));
+      const arrowIds = Array.from({ length: arrowCount }, (_, i) => String(i + 1));
       const now = new Date().toISOString();
 
       const nextSetups = (activeHubGear.setup_profiles || []).map(s => ({ ...s }));
@@ -10888,8 +10824,11 @@
           if (!s.owner_key || archerDirectory.key(s.owner_key) === ownerKey) s.is_default = false;
         });
       }
-      const created = normalizeSetupProfile({
-        setup_id: `setup_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+
+      const existingIdx = editId ? nextSetups.findIndex(s => s.setup_id === editId) : -1;
+      const existing = existingIdx >= 0 ? nextSetups[existingIdx] : null;
+      const savedProfile = normalizeSetupProfile({
+        setup_id: existing ? existing.setup_id : `setup_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
         owner_key: ownerKey,
         owner_name: ownerName,
         name,
@@ -10897,15 +10836,21 @@
         draw_weight_otf: document.getElementById('eq-pm-weight')?.value || '',
         weights_desc: document.getElementById('eq-pm-weights-desc')?.value || '',
         arrows: document.getElementById('eq-pm-arrows')?.value || '',
+        arrow_ids: arrowIds,
         rest_plunger: document.getElementById('eq-pm-rest')?.value || '',
         string: document.getElementById('eq-pm-string')?.value || '',
         notes: document.getElementById('eq-pm-notes')?.value || '',
         is_default: makeDefault,
         archived: false,
-        created_at: now,
+        created_at: existing ? existing.created_at : now,
         updated_at: now
       }, ownerName);
-      nextSetups.push(created);
+
+      if (existingIdx >= 0) {
+        nextSetups[existingIdx] = savedProfile;
+      } else {
+        nextSetups.push(savedProfile);
+      }
 
       const btn = document.getElementById('btn-save-eq-preset');
       if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
@@ -10915,20 +10860,21 @@
           arrow_sets: activeHubGear.arrow_sets || []
         });
         activeHubGear = res.gear;
-        eqCompareSelectedIds = [...new Set([...eqCompareSelectedIds.slice(-1), created.setup_id])];
+        eqCompareSelectedIds = [...new Set([...eqCompareSelectedIds.slice(-1), savedProfile.setup_id])];
         closeEquipmentPresetModal();
 
         if (postCtx) {
           if (postCtx.kind === 'create_draft' && typeof postCtx.draftIdx === 'number' && createEventParticipantsDraft[postCtx.draftIdx]) {
-            createEventParticipantsDraft[postCtx.draftIdx].setup_id = created.setup_id;
+            createEventParticipantsDraft[postCtx.draftIdx].setup_id = savedProfile.setup_id;
             renderCreateEventParticipantsList();
           } else if (postCtx.kind === 'session' || postCtx.kind === 'live') {
-            await handleHubSessionSetupChange(postCtx.eventId, postCtx.participantId, postCtx.archerName, created.setup_id);
+            await handleHubSessionSetupChange(postCtx.eventId, postCtx.participantId, postCtx.archerName, savedProfile.setup_id);
           }
         }
 
         renderLoadoutsPage();
         renderEquipmentComparisonSection();
+        renderPerArrowReportSection();
         renderEventsHub();
         if (makeDefault && Array.isArray(hubData.events)) {
           autoStampDefaultLoadoutsForActiveLeagueEvents(hubData.events);
@@ -10964,65 +10910,6 @@
       } catch (err) {
         console.error('Failed to update default loadout:', err);
         alert('Could not update default loadout.');
-      }
-    }
-
-    function openArrowSetModal() {
-      const nameInput = document.getElementById('aset-modal-name');
-      if (nameInput) nameInput.value = '';
-      document.getElementById('arrow-set-modal').classList.remove('hidden');
-    }
-
-    function closeArrowSetModal() {
-      const m = document.getElementById('arrow-set-modal');
-      if (m) m.classList.add('hidden');
-    }
-
-    async function saveArrowSetModal() {
-      if (!activePrivateHub) return;
-      const name = String(document.getElementById('aset-modal-name')?.value || '').trim();
-      if (!name) {
-        alert('Please enter an arrow set name.');
-        return;
-      }
-      const count = Math.max(3, Math.min(24, parseInt(document.getElementById('aset-modal-count')?.value, 10) || 12));
-      const arrowIds = Array.from({ length: count }, (_, i) => String(i + 1));
-      const loadoutsVisible = !document.getElementById('view-loadouts')?.classList.contains('hidden');
-      const ownerName = loadoutsVisible ? resolveSelectedLoadoutsArcher() : getActiveGearArcherName();
-      const ownerKey = archerDirectory.key(ownerName);
-      const now = new Date().toISOString();
-
-      const created = normalizeArrowSet({
-        arrow_set_id: `aset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
-        owner_key: ownerKey,
-        owner_name: ownerName,
-        name,
-        arrow_ids: arrowIds,
-        archived: false,
-        created_at: now,
-        updated_at: now
-      }, ownerName);
-
-      const nextSets = [...(activeHubGear.arrow_sets || []), created];
-      const btn = document.getElementById('btn-save-arrow-set');
-      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
-      try {
-        const res = await savePrivateHubGear(activePrivateHub.id, {
-          setup_profiles: activeHubGear.setup_profiles || [],
-          arrow_sets: nextSets
-        });
-        activeHubGear = res.gear;
-        closeArrowSetModal();
-        populateNewEventArrowSetSelect();
-        const newSel = document.getElementById('new-ev-arrow-set-id');
-        if (newSel) newSel.value = created.arrow_set_id;
-        renderLoadoutsPage();
-        renderPerArrowReportSection();
-      } catch (err) {
-        console.error('Failed to save arrow set:', err);
-        alert('Could not save arrow set. Make sure you are signed in to this Private Hub.');
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Save Arrow Set'; }
       }
     }
 
@@ -11227,21 +11114,43 @@
       if (!emptyEl || !contentEl) return;
 
       const archerName = rawTarget ? rawTarget.name : getActiveGearArcherName();
-      const arrowSets = getArcherArrowSets(activeHubGear, archerName);
+      const setups = getArcherSetupProfiles(activeHubGear, archerName);
+      const legacySets = getArcherArrowSets(activeHubGear, archerName);
+      const sessions = rawTarget ? (rawTarget.sessions || []) : [];
+
       if (asetSel) {
         const prev = asetSel.value;
-        if (arrowSets.length === 0) {
-          asetSel.innerHTML = `<option value="">All Tagged Arrows (#1–#12)</option>`;
-        } else {
-          asetSel.innerHTML = arrowSets.map(a => `<option value="${escapeHtml(a.arrow_set_id)}">${escapeHtml(a.name)}</option>`).join('');
-          if (arrowSets.some(a => a.arrow_set_id === prev)) asetSel.value = prev;
-        }
+        const opts = [`<option value="">All Loadouts (Combined)</option>`];
+        setups.forEach(sp => {
+          const cnt = Array.isArray(sp.arrow_ids) && sp.arrow_ids.length > 0 ? sp.arrow_ids.length : 12;
+          const label = sp.arrows ? `${sp.name} · ${sp.arrows} (#1–#${cnt})` : `${sp.name} (#1–#${cnt})`;
+          opts.push(`<option value="setup:${escapeHtml(sp.setup_id)}">${escapeHtml(label)}</option>`);
+        });
+        // Keep legacy standalone arrow sets accessible only if referenced by past sessions
+        const usedLegacyIds = new Set(sessions.filter(s => !s.setup_id && s.arrow_set_id).map(s => s.arrow_set_id));
+        legacySets.forEach(a => {
+          if (usedLegacyIds.has(a.arrow_set_id)) {
+            opts.push(`<option value="aset:${escapeHtml(a.arrow_set_id)}">${escapeHtml(a.name)} (Legacy)</option>`);
+          }
+        });
+        asetSel.innerHTML = opts.join('');
+        if (Array.from(asetSel.options).some(o => o.value === prev)) asetSel.value = prev;
       }
-      const selectedSet = arrowSets.find(a => a.arrow_set_id === (asetSel ? asetSel.value : '')) || null;
+
+      const selVal = asetSel ? asetSel.value : '';
+      let selectedTarget = null;
+      if (selVal.startsWith('setup:')) {
+        const sid = selVal.slice(6);
+        selectedTarget = setups.find(s => s.setup_id === sid) || null;
+      } else if (selVal.startsWith('aset:')) {
+        const aid = selVal.slice(5);
+        selectedTarget = legacySets.find(a => a.arrow_set_id === aid) || null;
+      }
+
       const winMode = document.getElementById('pa-window-select')?.value || 'ALL';
       const minShots = Math.max(1, parseInt(document.getElementById('pa-min-shots')?.value, 10) || 8);
 
-      const report = buildPerArrowReport(rawTarget ? (rawTarget.sessions || []) : [], selectedSet, {
+      const report = buildPerArrowReport(sessions, selectedTarget, {
         minShots,
         windowMode: winMode
       });
@@ -11347,9 +11256,6 @@
       closeEquipmentPresetModal,
       saveEquipmentPresetModal,
       setEquipmentPresetDefault,
-      openArrowSetModal,
-      closeArrowSetModal,
-      saveArrowSetModal,
       toggleCompareSetupSelection,
       renderEquipmentComparisonSection,
       togglePerArrowRowExpand,

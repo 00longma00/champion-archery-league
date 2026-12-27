@@ -49,7 +49,7 @@ import {
   normalizeHubGear,
   normalizeSessionMode,
   normalizeArrowEntries
-} from "./equipment-diagnostics.js?v=20261226c";
+} from "./equipment-diagnostics.js?v=20261226d";
 
 // Same SDK version as firebase-config.js; loaded only when the Private Hub needs it.
 const FIREBASE_AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
