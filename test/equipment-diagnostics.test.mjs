@@ -2,12 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_ARROW_IDS,
+  COMPARE_PALETTE,
+  LOADOUT_TEMPLATES,
   normalizeSessionMode,
   normalizeSetupProfile,
   normalizeArrowSet,
   normalizeHubGear,
   getArcherSetupProfiles,
   getDefaultSetupForArcher,
+  getLoadoutColor,
+  findUnstampedRecentLeagueTargets,
   getArcherArrowSets,
   normalizeArrowEntries,
   computeSetupFieldDiffs,
@@ -201,3 +205,77 @@ test('scoring-data backward-compat: leagueSetupIdsMap, buildScoreSummary arrow_e
   assert.equal(sess.arrow_set_id, 'aset1');
   assert.equal(sess.ends[0].arrow_entries[0].arrow_id, '4');
 });
+
+test('LOADOUT_TEMPLATES and getLoadoutColor return consistent palette colors per archer loadout', () => {
+  assert.ok(LOADOUT_TEMPLATES.barebow_indoor && LOADOUT_TEMPLATES.barebow_outdoor && LOADOUT_TEMPLATES.olympic);
+  const gear = normalizeHubGear({
+    setup_profiles: [
+      { setup_id: 's1', owner_name: 'Long', name: 'Setup A', is_default: true },
+      { setup_id: 's2', owner_name: 'Long', name: 'Setup B', is_default: false }
+    ]
+  });
+  assert.equal(getLoadoutColor(gear, 'Long', 's1'), COMPARE_PALETTE[0]);
+  assert.equal(getLoadoutColor(gear, 'Long', 's2'), COMPARE_PALETTE[1]);
+  assert.equal(getLoadoutColor(gear, 'Long', 'missing'), COMPARE_PALETTE[0]);
+});
+
+test('findUnstampedRecentLeagueTargets selects open or recent (<=7d) untagged league entries without touching old history', () => {
+  const gear = normalizeHubGear({
+    setup_profiles: [
+      { setup_id: 'sLong', owner_name: 'Long', name: 'Gillo 10oz', is_default: true },
+      { setup_id: 'sWeijia', owner_name: 'Weijia', name: 'WNS 6oz', is_default: true }
+    ]
+  });
+  const now = new Date('2026-12-27T12:00:00Z');
+  const events = [
+    // Open league event: should stamp Long (untagged), skip Weijia (already tagged), skip Guest (no default)
+    {
+      id: 'league:ev_open',
+      is_league_synced: true,
+      is_locked: false,
+      date: '2026-12-27',
+      participant_summaries: [
+        { id: 'p1', name: 'Long Ma', setup_id: null },
+        { id: 'p2', name: 'Weijia', setup_id: 'sWeijia' },
+        { id: 'p3', name: 'Guest', setup_id: null }
+      ]
+    },
+    // Recent locked league event (3 days ago): should stamp Long
+    {
+      id: 'league:ev_recent',
+      is_league_synced: true,
+      is_locked: true,
+      date: '2026-12-24',
+      participant_summaries: [
+        { id: 'p4', name: 'Long', setup_id: null }
+      ]
+    },
+    // Old locked league event (20 days ago): must NOT overwrite historical league nights
+    {
+      id: 'league:ev_old',
+      is_league_synced: true,
+      is_locked: true,
+      date: '2026-12-07',
+      participant_summaries: [
+        { id: 'p5', name: 'Long', setup_id: null }
+      ]
+    },
+    // Private practice session: not a synced league event, skipped
+    {
+      id: 'priv_1',
+      is_league_synced: false,
+      is_locked: false,
+      date: '2026-12-27',
+      participant_summaries: [
+        { id: 'p6', name: 'Long', setup_id: null }
+      ]
+    }
+  ];
+
+  const targets = findUnstampedRecentLeagueTargets(events, gear, { maxAgeDays: 7, now });
+  assert.deepEqual(targets, [
+    { eventId: 'league:ev_open', participantId: 'p1', archerName: 'Long Ma', setupId: 'sLong' },
+    { eventId: 'league:ev_recent', participantId: 'p4', archerName: 'Long', setupId: 'sLong' }
+  ]);
+});
+

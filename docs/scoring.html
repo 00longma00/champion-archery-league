@@ -270,14 +270,18 @@
     </header>
 
     <!-- Dedicated Private Hub View Switcher Bar -->
-    <nav id="nav-private-tabs" aria-label="Private Hub Views" class="hidden grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-800">
-      <button id="nav-btn-sessions" onclick="showEventsHub()" class="text-xs font-extrabold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+    <nav id="nav-private-tabs" aria-label="Private Hub Views" class="hidden grid grid-cols-3 gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-800">
+      <button id="nav-btn-sessions" onclick="showEventsHub()" class="text-xs font-extrabold py-2 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
         <i class="fa-solid fa-bullseye"></i>
-        <span>Sessions &amp; Scoring</span>
+        <span class="truncate">Sessions</span>
       </button>
-      <button id="nav-btn-analytics" onclick="showAnalyticsPage()" class="text-xs font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+      <button id="nav-btn-loadouts" onclick="showLoadoutsPage()" class="text-xs font-bold py-2 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-sliders text-sky-400"></i>
+        <span class="truncate">Loadouts</span>
+      </button>
+      <button id="nav-btn-analytics" onclick="showAnalyticsPage()" class="text-xs font-bold py-2 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
         <i class="fa-solid fa-chart-line text-emerald-400"></i>
-        <span>Progress &amp; Graphs</span>
+        <span class="truncate">Progress</span>
       </button>
     </nav>
 
@@ -418,6 +422,9 @@
           </div>
         </div>
       </section>
+
+      <!-- Always-Visible Active Loadout Strip (Private Hub Mode Only) -->
+      <section id="hub-active-loadout-strip" class="hidden rounded-2xl bg-slate-900/95 border border-slate-800 p-3.5 sm:p-4 shadow-lg space-y-2.5"></section>
 
       <!-- Events List -->
       <section class="space-y-3">
@@ -844,6 +851,52 @@
         </section>
       </div>
 
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 2B: LOADOUTS & GEAR LOCKER (DEDICATED PRIVATE HUB TAB)        -->
+    <!-- ================================================================== -->
+    <div id="view-loadouts" class="hidden space-y-5">
+      <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-sky-400"></i>
+              <span id="loadouts-locker-heading">Equipment Loadouts</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Your <strong>Equipped Default</strong> loadout is auto-selected for every new Practice, Competition, and Sunday League session.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-xs px-3 py-2 rounded-xl transition whitespace-nowrap">
+              + Arrow Set
+            </button>
+            <button type="button" onclick="openEquipmentPresetModal(null)" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow transition whitespace-nowrap">
+              + Create Loadout
+            </button>
+          </div>
+        </div>
+        <div id="loadouts-archer-pills" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/80"></div>
+      </section>
+
+      <!-- Loadout Rack Grid (or First-Time Onboarding Templates) -->
+      <section id="loadouts-rack-container" class="space-y-3"></section>
+
+      <!-- Numbered Arrow Sets -->
+      <section class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-arrows-to-dot text-emerald-400"></i>
+              <span>Numbered Arrow Sets</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Used when you opt into <strong># Per-Arrow ID</strong> scoring on the keypad.</p>
+          </div>
+          <button type="button" onclick="openArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">
+            + New Set
+          </button>
+        </div>
+        <div id="loadouts-arrowsets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
     </div>
 
     <!-- ================================================================== -->
@@ -2259,9 +2312,18 @@
         </button>
       </div>
 
+      <div id="eq-pm-templates-row" class="space-y-1.5 text-xs">
+        <div class="text-[11px] font-semibold text-slate-400">Quick-fill template (optional):</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="applyLoadoutTemplate('barebow_indoor')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300 transition">Barebow 18m Indoor</button>
+          <button type="button" onclick="applyLoadoutTemplate('barebow_outdoor')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 transition">Barebow 50m Outdoor</button>
+          <button type="button" onclick="applyLoadoutTemplate('olympic')" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-amber-300 transition">Olympic Recurve</button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="sm:col-span-2">
-          <label class="block text-slate-300 font-semibold mb-1">Preset Name *</label>
+          <label class="block text-slate-300 font-semibold mb-1">Loadout Name *</label>
           <input type="text" id="eq-pm-name" placeholder="e.g. Gillo GT · 10 oz Bottom (X23)"
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-amber-500">
         </div>
@@ -2302,13 +2364,13 @@
         </div>
         <label class="sm:col-span-2 inline-flex items-center gap-2 text-slate-200 font-semibold cursor-pointer pt-1">
           <input type="checkbox" id="eq-pm-default" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
-          <span>Set as Default Preset for new sessions</span>
+          <span>Equip as Default Loadout (auto-used for Practice, Comp &amp; League)</span>
         </label>
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
         <button type="button" onclick="closeEquipmentPresetModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">Cancel</button>
-        <button type="button" id="btn-save-eq-preset" onclick="saveEquipmentPresetModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition">Save Preset</button>
+        <button type="button" id="btn-save-eq-preset" onclick="saveEquipmentPresetModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition">Save Loadout</button>
       </div>
     </div>
   </div>
@@ -2352,6 +2414,35 @@
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
         <button type="button" onclick="closeArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">Cancel</button>
         <button type="button" id="btn-save-arrow-set" onclick="saveArrowSetModal()" class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition">Save Arrow Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: QUICK-SWAP LOADOUT SHEET (GAME-STYLE LOADOUT PICKER)          -->
+  <!-- ==================================================================== -->
+  <div id="swap-loadout-modal" onclick="if(event.target.id==='swap-loadout-modal') closeSwapLoadoutModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[74] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-2xl w-full max-w-lg p-4 sm:p-5 space-y-3.5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <div>
+          <h3 id="swap-loadout-title" class="text-sm sm:text-base font-extrabold text-white">Select Equipment Loadout</h3>
+          <p id="swap-loadout-sub" class="text-[11px] text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeSwapLoadoutModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="swap-loadout-options" class="space-y-2"></div>
+
+      <div class="pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label id="swap-loadout-also-default-wrap" class="inline-flex items-center gap-2 text-slate-300 font-semibold cursor-pointer">
+          <input type="checkbox" id="swap-loadout-also-default" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+          <span>Also make this my new Default Loadout</span>
+        </label>
+        <button type="button" onclick="openBuilderFromSwapModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-extrabold px-3 py-1.5 rounded-xl text-xs transition whitespace-nowrap">
+          + Create New Loadout
+        </button>
       </div>
     </div>
   </div>
@@ -2471,7 +2562,7 @@
       submitFeatureRequest,
       voteFeatureRequest,
       updateFeatureRequestStatus
-    } from './firebase-adapter.js?v=20261226b';
+    } from './firebase-adapter.js?v=20261226c';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
@@ -2528,19 +2619,22 @@
     import {
       DEFAULT_ARROW_IDS,
       COMPARE_PALETTE,
+      LOADOUT_TEMPLATES,
       normalizeSessionMode,
       normalizeSetupProfile,
       normalizeArrowSet,
       normalizeHubGear,
       getArcherSetupProfiles,
       getDefaultSetupForArcher,
+      getLoadoutColor,
+      findUnstampedRecentLeagueTargets,
       getArcherArrowSets,
       normalizeArrowEntries,
       buildEquipmentComparison,
       buildPerArrowReport,
       buildEquipmentTrendSvg,
       buildPerArrowDivergingSvg
-    } from './equipment-diagnostics.js?v=20261226b';
+    } from './equipment-diagnostics.js?v=20261226c';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -3026,6 +3120,7 @@
         applyModeUIChrome();
         document.getElementById('view-private-auth').classList.add('hidden');
         document.getElementById('view-event').classList.add('hidden');
+        document.getElementById('view-loadouts')?.classList.add('hidden');
         document.getElementById('view-analytics').classList.add('hidden');
         document.getElementById('view-hub').classList.remove('hidden');
         setTopNavActive('sessions');
@@ -3042,6 +3137,7 @@
       applyModeUIChrome();
       document.getElementById('view-hub').classList.add('hidden');
       document.getElementById('view-event').classList.add('hidden');
+      document.getElementById('view-loadouts')?.classList.add('hidden');
       document.getElementById('view-analytics').classList.add('hidden');
       document.getElementById('view-private-auth').classList.remove('hidden');
       if (pushHistory) {
@@ -3126,6 +3222,7 @@
       applyModeUIChrome();
       document.getElementById('view-private-auth').classList.add('hidden');
       document.getElementById('view-event').classList.add('hidden');
+      document.getElementById('view-loadouts')?.classList.add('hidden');
       document.getElementById('view-analytics').classList.add('hidden');
       document.getElementById('btn-all-events').classList.add('hidden');
       document.getElementById('view-hub').classList.remove('hidden');
@@ -3306,7 +3403,7 @@
         const modeParam = params.get('mode');
         const viewParam = params.get('view');
 
-        if (modeParam === 'private' || viewParam === 'analytics' || viewParam === 'insights') {
+        if (modeParam === 'private' || viewParam === 'analytics' || viewParam === 'insights' || viewParam === 'loadouts') {
           appMode = 'private';
           const saved = getSavedPrivateHubSession();
           if (!saved || !saved.id) {
@@ -3360,10 +3457,17 @@
           hasMore: Boolean(hubData.hasMore)
         });
         renderEventsHub();
+        if (appMode === 'private' && activePrivateHub && Array.isArray(hubData.events)) {
+          autoStampDefaultLoadoutsForActiveLeagueEvents(hubData.events);
+        }
         if (showedSkeleton && listEl) {
           animateReveal(listEl);
         }
 
+        if (appMode === 'private' && viewParam === 'loadouts') {
+          await showLoadoutsPage(false);
+          return;
+        }
         if (appMode === 'private' && (viewParam === 'analytics' || viewParam === 'insights')) {
           await showAnalyticsPage(false);
           return;
@@ -3395,6 +3499,8 @@
       closeArcherScorecard();
       closeQrModal();
       document.getElementById('view-event').classList.add('hidden');
+      const vLoadouts = document.getElementById('view-loadouts');
+      if (vLoadouts) vLoadouts.classList.add('hidden');
       const vAnalytics = document.getElementById('view-analytics');
       if (vAnalytics) vAnalytics.classList.add('hidden');
       const vAuth = document.getElementById('view-private-auth');
@@ -3413,14 +3519,17 @@
     window.addEventListener('popstate', async () => {
       const params = new URLSearchParams(window.location.search);
       const modeParam = params.get('mode');
-      appMode = (modeParam === 'private' || params.get('view') === 'analytics' || params.get('view') === 'insights') ? 'private' : 'league';
+      const vp = params.get('view');
+      appMode = (modeParam === 'private' || vp === 'analytics' || vp === 'insights' || vp === 'loadouts') ? 'private' : 'league';
       const eventIdParam = params.get('event');
       const groupIdParam = params.get('group');
       const tabParam = params.get('tab');
       if (eventIdParam) {
         if (groupIdParam) selectedGroupId = groupIdParam;
         await openEventWorkspace(eventIdParam, tabParam || null, false);
-      } else if (params.get('view') === 'analytics' || params.get('view') === 'insights') {
+      } else if (vp === 'loadouts') {
+        await showLoadoutsPage(false);
+      } else if (vp === 'analytics' || vp === 'insights') {
         await showAnalyticsPage(false);
       } else {
         showEventsHub(false);
@@ -3533,6 +3642,7 @@
     }
 
     function renderEventsHub() {
+      renderHubActiveLoadoutStrip();
       const events = hubData.events || [];
       const yesCount = (hubData.rsvpImport && hubData.rsvpImport.yesArchers) ? hubData.rsvpImport.yesArchers.length : 0;
       const modalYesEl = document.getElementById('modal-yes-count');
@@ -3674,19 +3784,16 @@
                 `
                 : '';
 
-              const archerPresets = getArcherSetupProfiles(activeHubGear, ps.name);
-              const presetSelectHtml = archerPresets.length > 0
-                ? `
-                  <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
-                    <select onchange="handleHubSessionSetupChange('${safeEvId}', '${safePartId}', '${safeName}', this.value)"
-                      aria-label="Equipment Preset for ${escapeHtml(ps.name)}"
-                      class="bg-slate-900 border ${ps.setup_id ? 'border-sky-500/40 text-sky-300' : 'border-slate-700 text-slate-400'} rounded-lg px-2 py-0.5 text-[10px] font-bold max-w-[165px] focus:outline-none focus:border-amber-500 cursor-pointer">
-                      <option value="">No Preset</option>
-                      ${archerPresets.map(sp => `<option value="${escapeHtml(sp.setup_id)}" ${sp.setup_id === ps.setup_id ? 'selected' : ''}>${escapeHtml(sp.name)}</option>`).join('')}
-                    </select>
-                  </div>
-                `
-                : '';
+              const safeSetupId = escapeHtml(ps.setup_id || '').replace(/'/g, "\\'");
+              const presetChipHtml = `
+                <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
+                  ${buildLoadoutChipHtml({
+                    archerName: ps.name,
+                    setupId: ps.setup_id,
+                    onclickExpr: `openSwapLoadoutModal({ kind: 'session', eventId: '${safeEvId}', participantId: '${safePartId}', archerName: '${safeName}', eventName: '${safeEvName}', currentSetupId: '${safeSetupId}' })`
+                  })}
+                </div>
+              `;
 
               return `
               <div class="bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl min-w-0">
@@ -3699,7 +3806,7 @@
                       <span class="text-amber-300 font-mono text-[10px] font-bold">(${ps.avg}/shot • ${ps.tens}×10+${sdPart})</span>
                     ` : `<span class="text-[10px] text-slate-400 italic">No arrows</span>`}
                   </div>
-                  ${presetSelectHtml}
+                  ${presetChipHtml}
                 </div>
                 ${ps.archer_notes ? `
                   <div class="text-[11px] text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1.5 italic leading-snug">
@@ -4186,14 +4293,15 @@
                         </button>
                       </div>
                     </div>
-                    ${archerPresets.length > 0 && isSelected ? `
+                    ${isSelected ? `
                       <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/70">
-                        <span class="text-[10px] font-semibold text-slate-400">Equipment Preset:</span>
-                        <select onchange="updateCreateEventParticipant(${idx}, 'setup_id', this.value || null)"
-                          class="bg-slate-950 border border-sky-500/40 rounded-lg px-2 py-1 text-[11px] font-bold text-sky-300 max-w-[220px]">
-                          <option value="">No Preset</option>
-                          ${archerPresets.map(sp => `<option value="${escapeHtml(sp.setup_id)}" ${sp.setup_id === p.setup_id ? 'selected' : ''}>${escapeHtml(sp.name)}${sp.is_default ? ' ★' : ''}</option>`).join('')}
-                        </select>
+                        <span class="text-[10px] font-semibold text-slate-400">Loadout:</span>
+                        ${buildLoadoutChipHtml({
+                          archerName: p.name,
+                          setupId: p.setup_id,
+                          emptyLabel: archerPresets.length > 0 ? 'Select Loadout' : '+ Create Loadout',
+                          onclickExpr: `openSwapLoadoutModal({ kind: 'create_draft', draftIdx: ${idx}, archerName: '${escapeHtml(p.name).replace(/'/g, "\\'")}', currentSetupId: '${escapeHtml(p.setup_id || '').replace(/'/g, "\\'")}' })`
+                        })}
                       </div>
                     ` : ''}
                   </div>
@@ -4981,8 +5089,13 @@
         closeKeypad();
         closeArcherScorecard();
         closeQrModal();
+        const vLoadouts = document.getElementById('view-loadouts');
+        if (vLoadouts) vLoadouts.classList.add('hidden');
         const vAnalytics = document.getElementById('view-analytics');
         if (vAnalytics) vAnalytics.classList.add('hidden');
+        if (appMode === 'private' && activePrivateHub && String(eventId).startsWith('league:')) {
+          autoStampActiveLeagueWorkspace(activeEventData);
+        }
         if (!selectedGroupId || !activeEventData.groups.some(g => g.id === selectedGroupId)) {
           const savedLocalName = (localStorage.getItem('archery_league_name') || '').trim();
           let matchedGroup = null;
@@ -5512,6 +5625,11 @@
                         <i class="fa-regular fa-note-sticky"></i>
                         <span>${p.archer_notes ? 'Edit Note' : '+ Add Note'}</span>
                       </button>
+                      ${buildLoadoutChipHtml({
+                        archerName: p.name,
+                        setupId: p.setup_id,
+                        onclickExpr: `event.stopPropagation(); openSwapLoadoutModal({ kind: 'live', eventId: '${escapeHtml(ev.id).replace(/'/g, "\\'")}', participantId: '${escapeHtml(p.id).replace(/'/g, "\\'")}', archerName: '${escapeHtml(p.name).replace(/'/g, "\\'")}', eventName: '${escapeHtml(ev.name || '').replace(/'/g, "\\'")}', currentSetupId: '${escapeHtml(p.setup_id || '').replace(/'/g, "\\'")}' })`
+                      })}
                     ` : ''}
                   </div>
                   ${(appMode === 'private' && p.archer_notes) ? `
@@ -7482,15 +7600,16 @@
     function setTopNavActive(mode) {
       const mapping = {
         sessions: 'nav-btn-sessions',
+        loadouts: 'nav-btn-loadouts',
         analytics: 'nav-btn-analytics'
       };
       Object.entries(mapping).forEach(([k, btnId]) => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
         if (k === mode) {
-          btn.className = 'text-xs font-extrabold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+          btn.className = 'text-xs font-extrabold py-2 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
         } else {
-          btn.className = 'text-xs font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+          btn.className = 'text-xs font-bold py-2 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
         }
       });
     }
@@ -7509,6 +7628,7 @@
       document.getElementById('view-hub').classList.add('hidden');
       document.getElementById('view-event').classList.add('hidden');
       document.getElementById('view-private-auth').classList.add('hidden');
+      document.getElementById('view-loadouts')?.classList.add('hidden');
       document.getElementById('view-analytics').classList.remove('hidden');
 
       setTopNavActive('analytics');
@@ -10118,6 +10238,15 @@
           }
         });
       });
+      // Optimistically update open workspace if viewing this event
+      if (activeEventData && activeEventData.event && activeEventData.event.id === eventId) {
+        (activeEventData.participants || []).forEach(p => {
+          if ((participantId && p.id === participantId) || sameArcher(p.name, archerName)) {
+            p.setup_id = cleanSetupId;
+          }
+        });
+        if (currentEventTab === 'scoring') renderScoringSubview();
+      }
       renderEventsHub();
       try {
         await updatePrivateParticipantSetup(activePrivateHub.id, eventId, {
@@ -10134,9 +10263,527 @@
           });
         }
       } catch (err) {
-        console.error('Failed to update session preset:', err);
-        alert('Could not save equipment preset. Make sure you are signed in to this Private Hub.');
+        console.error('Failed to update session loadout:', err);
+        alert('Could not save loadout. Make sure you are signed in to this Private Hub.');
       }
+    }
+
+    // ========================================================================
+    // LOADOUT LOCKER, ACTIVE LOADOUT STRIP, QUICK-SWAP & LEAGUE AUTO-EQUIP
+    // ========================================================================
+    let selectedLoadoutsArcher = '';
+    let swapLoadoutContext = null;
+    let eqModalPostSaveContext = null;
+    const autoStampedLeagueKeys = new Set();
+
+    function getLinkedHubArchers() {
+      if (activePrivateHub && Array.isArray(activePrivateHub.linked_archers) && activePrivateHub.linked_archers.length > 0) {
+        return activePrivateHub.linked_archers;
+      }
+      return ['Long', 'Weijia'];
+    }
+
+    function resolveSelectedLoadoutsArcher() {
+      const list = getLinkedHubArchers();
+      if (!selectedLoadoutsArcher || !list.some(a => sameArcher(a, selectedLoadoutsArcher))) {
+        selectedLoadoutsArcher = list[0] || 'Archer';
+      }
+      return selectedLoadoutsArcher;
+    }
+
+    function formatLoadoutSummaryLine(sp) {
+      if (!sp) return '';
+      const parts = [sp.riser, sp.draw_weight_otf, sp.weights_desc, sp.arrows].filter(Boolean);
+      return parts.length > 0 ? parts.join(' · ') : (sp.notes || 'Custom loadout');
+    }
+
+    function buildLoadoutChipHtml({ archerName, setupId, emptyLabel = 'Select Loadout', onclickExpr }) {
+      const setups = getArcherSetupProfiles(activeHubGear, archerName);
+      const found = setupId ? setups.find(s => s.setup_id === setupId) : null;
+      if (found) {
+        const col = getLoadoutColor(activeHubGear, archerName, found.setup_id);
+        return `
+          <button type="button" onclick="${onclickExpr}"
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/40 hover:border-amber-400/60 text-[10px] font-bold text-sky-200 max-w-[185px] transition shadow-sm">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${col}"></span>
+            <span class="truncate">${escapeHtml(found.name)}</span>
+            <span class="text-slate-400 text-[9px] shrink-0">▾</span>
+          </button>
+        `;
+      }
+      return `
+        <button type="button" onclick="${onclickExpr}"
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-dashed border-slate-700 hover:border-amber-500/60 text-[10px] font-bold text-slate-400 hover:text-amber-300 transition">
+          <i class="fa-solid fa-sliders text-[9px]"></i>
+          <span>${escapeHtml(emptyLabel)}</span>
+          <span class="text-[9px] opacity-75">▾</span>
+        </button>
+      `;
+    }
+
+    function selectHubStripArcher(name) {
+      selectedLoadoutsArcher = name;
+      renderHubActiveLoadoutStrip();
+      const loadoutsView = document.getElementById('view-loadouts');
+      if (loadoutsView && !loadoutsView.classList.contains('hidden')) {
+        renderLoadoutsPage();
+      }
+    }
+
+    function renderHubActiveLoadoutStrip() {
+      const strip = document.getElementById('hub-active-loadout-strip');
+      if (!strip) return;
+      if (appMode !== 'private' || !activePrivateHub) {
+        strip.classList.add('hidden');
+        return;
+      }
+      strip.classList.remove('hidden');
+
+      const archers = getLinkedHubArchers();
+      const activeArcher = resolveSelectedLoadoutsArcher();
+      const safeArcher = escapeHtml(activeArcher).replace(/'/g, "\\'");
+      const setups = getArcherSetupProfiles(activeHubGear, activeArcher);
+      const defSetup = getDefaultSetupForArcher(activeHubGear, activeArcher) || setups[0] || null;
+
+      const archerPillsHtml = archers.length > 1
+        ? `
+          <div class="flex items-center gap-1.5 flex-wrap pb-2 mb-2 border-b border-slate-800/80">
+            <span class="text-[10px] uppercase tracking-wider font-extrabold text-slate-500 mr-1">Active Loadout:</span>
+            ${archers.map(a => {
+              const isSel = sameArcher(a, activeArcher);
+              const sName = escapeHtml(a).replace(/'/g, "\\'");
+              return `
+                <button type="button" onclick="selectHubStripArcher('${sName}')"
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition ${isSel ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'}">
+                  ${escapeHtml(a)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      if (!defSetup) {
+        strip.innerHTML = `
+          <div class="rounded-2xl bg-slate-900/85 border border-dashed border-sky-500/40 p-3.5 sm:p-4 shadow-lg">
+            ${archerPillsHtml}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-white">No Default Loadout for ${escapeHtml(activeArcher)} yet</div>
+                  <p class="text-[11px] text-slate-400">Set your bow, weights, and arrows once — every new Practice, Comp &amp; League night auto-equips it.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openEquipmentPresetModal(null, { ownerName: '${safeArcher}' })"
+                  class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs transition whitespace-nowrap">
+                  + Create First Loadout
+                </button>
+                <button type="button" onclick="showLoadoutsPage()"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-2.5 py-1.5 rounded-xl text-xs transition whitespace-nowrap">
+                  Loadouts →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const col = getLoadoutColor(activeHubGear, activeArcher, defSetup.setup_id);
+      const safeDefId = escapeHtml(defSetup.setup_id).replace(/'/g, "\\'");
+      strip.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 sm:p-4 shadow-lg">
+          ${archerPillsHtml}
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="w-3 h-3 rounded-full mt-1 shrink-0 ring-2 ring-slate-800" style="background:${col}"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">Equipped Default</span>
+                  <span class="text-sm font-extrabold text-white truncate">${escapeHtml(defSetup.name)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(formatLoadoutSummaryLine(defSetup))}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openSwapLoadoutModal({ kind: 'default', archerName: '${safeArcher}', currentSetupId: '${safeDefId}' })"
+                class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 font-extrabold px-3 py-1.5 rounded-xl text-xs transition whitespace-nowrap">
+                Swap Default ▾
+              </button>
+              <button type="button" onclick="showLoadoutsPage()"
+                class="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-700 font-bold px-2.5 py-1.5 rounded-xl text-xs transition whitespace-nowrap">
+                Manage →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function showLoadoutsPage(pushHistory = true) {
+      if (!activePrivateHub) {
+        await enterPrivateHubMode(true);
+        return;
+      }
+      appMode = 'private';
+      applyModeUIChrome();
+      closeKeypad();
+      closeArcherScorecard();
+      closeQrModal();
+
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-event').classList.add('hidden');
+      document.getElementById('view-private-auth').classList.add('hidden');
+      document.getElementById('view-analytics').classList.add('hidden');
+      const loadoutsView = document.getElementById('view-loadouts');
+      if (loadoutsView) loadoutsView.classList.remove('hidden');
+
+      setTopNavActive('loadouts');
+
+      if (pushHistory) {
+        window.history.pushState({ mode: 'private', view: 'loadouts' }, '', `${window.location.pathname}?mode=private&view=loadouts`);
+      }
+
+      renderLoadoutsPage();
+      try {
+        const freshGear = await getPrivateHubGear(activePrivateHub.id);
+        if (freshGear) {
+          activeHubGear = normalizeHubGear(freshGear);
+          renderLoadoutsPage();
+        }
+      } catch (err) {
+        console.warn('Could not refresh hub gear:', err);
+      }
+    }
+
+    function selectLoadoutsArcher(name) {
+      selectedLoadoutsArcher = name;
+      renderLoadoutsPage();
+      renderHubActiveLoadoutStrip();
+    }
+
+    function renderLoadoutsPage() {
+      const pillsEl = document.getElementById('loadouts-archer-pills');
+      const rackEl = document.getElementById('loadouts-rack-container');
+      const headingEl = document.getElementById('loadouts-locker-heading');
+      const setsEl = document.getElementById('loadouts-arrowsets-list');
+      if (!rackEl) return;
+
+      const archers = getLinkedHubArchers();
+      const activeArcher = resolveSelectedLoadoutsArcher();
+      const safeArcher = escapeHtml(activeArcher).replace(/'/g, "\\'");
+
+      if (headingEl) {
+        headingEl.innerHTML = `<i class="fa-solid fa-sliders text-amber-400"></i><span>${escapeHtml(activeArcher)}'s Equipment Loadouts</span>`;
+      }
+
+      if (pillsEl) {
+        pillsEl.innerHTML = archers.map(a => {
+          const isSel = sameArcher(a, activeArcher);
+          const sName = escapeHtml(a).replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="selectLoadoutsArcher('${sName}')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${isSel ? 'bg-amber-500 text-slate-950 border-amber-400 shadow' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'}">
+              ${renderArcherAvatarCircle(a, null, 'w-5 h-5')}
+              <span>${escapeHtml(a)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const setups = getArcherSetupProfiles(activeHubGear, activeArcher);
+      if (setups.length === 0) {
+        rackEl.innerHTML = `
+          <div class="rounded-2xl bg-slate-900/85 border border-dashed border-slate-700 p-5 space-y-4">
+            <div class="space-y-1">
+              <h3 class="text-sm font-extrabold text-white">Create ${escapeHtml(activeArcher)}'s First Loadout</h3>
+              <p class="text-xs text-slate-400">Pick a quick-start template below or build from scratch. Your Default Loadout auto-equips on every new Practice, Comp, and League night.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${Object.values(LOADOUT_TEMPLATES).map(tpl => `
+                <button type="button" onclick="openEquipmentPresetModal(null, { ownerName: '${safeArcher}', templateKey: '${tpl.key}' })"
+                  class="text-left rounded-xl bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/60 p-3.5 space-y-1.5 transition">
+                  <div class="text-xs font-extrabold text-white">${escapeHtml(tpl.label)}</div>
+                  <div class="text-[11px] text-slate-400 leading-snug">${escapeHtml(tpl.riser)} · ${escapeHtml(tpl.draw_weight_otf)}</div>
+                  <div class="text-[10px] font-bold text-amber-400 pt-1">Use template →</div>
+                </button>
+              `).join('')}
+            </div>
+            <div>
+              <button type="button" onclick="openEquipmentPresetModal(null, { ownerName: '${safeArcher}' })"
+                class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>Build Custom Loadout</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Put default loadout first
+        const ordered = [...setups].sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
+        rackEl.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${ordered.map(sp => {
+              const col = getLoadoutColor(activeHubGear, activeArcher, sp.setup_id);
+              const safeId = escapeHtml(sp.setup_id).replace(/'/g, "\\'");
+              const isDef = Boolean(sp.is_default);
+              return `
+                <div class="rounded-2xl bg-slate-900/90 border ${isDef ? 'border-emerald-500/50 ring-1 ring-emerald-500/20' : 'border-slate-800'} p-4 shadow-lg flex flex-col justify-between gap-3">
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${col}"></span>
+                        <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(sp.name)}</h3>
+                      </div>
+                      ${isDef
+                        ? `<span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shrink-0">Equipped Default</span>`
+                        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Saved</span>`}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                      <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-2">
+                        <div class="text-[9px] uppercase tracking-wider font-bold text-slate-500">Bow &amp; OTF</div>
+                        <div class="text-slate-200 font-semibold truncate">${escapeHtml([sp.riser, sp.draw_weight_otf].filter(Boolean).join(' · ') || '—')}</div>
+                      </div>
+                      <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-2">
+                        <div class="text-[9px] uppercase tracking-wider font-bold text-slate-500">Weights</div>
+                        <div class="text-slate-200 font-semibold truncate">${escapeHtml(sp.weights_desc || '—')}</div>
+                      </div>
+                      <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-2">
+                        <div class="text-[9px] uppercase tracking-wider font-bold text-slate-500">Arrows</div>
+                        <div class="text-slate-200 font-semibold truncate">${escapeHtml(sp.arrows || '—')}</div>
+                      </div>
+                      <div class="rounded-xl bg-slate-950 border border-slate-800/80 p-2">
+                        <div class="text-[9px] uppercase tracking-wider font-bold text-slate-500">Rest &amp; Plunger</div>
+                        <div class="text-slate-200 font-semibold truncate">${escapeHtml(sp.rest_plunger || sp.string || '—')}</div>
+                      </div>
+                    </div>
+                    ${sp.notes ? `<div class="text-[11px] text-slate-400 italic bg-slate-950/70 border border-slate-800/60 rounded-lg px-2.5 py-1.5">${escapeHtml(sp.notes)}</div>` : ''}
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    ${isDef
+                      ? `<span class="text-[11px] font-bold text-emerald-400"><i class="fa-solid fa-check mr-1"></i>Auto-equips on new sessions</span>`
+                      : `<button type="button" onclick="setEquipmentPresetDefault('${safeId}', '${safeArcher}')"
+                          class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold px-2.5 py-1 rounded-lg text-[11px] transition">
+                          Equip as Default
+                        </button>`}
+                    <button type="button" onclick="openEquipmentPresetModal('${safeId}', { ownerName: '${safeArcher}' })"
+                      class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/35 font-bold px-2.5 py-1 rounded-lg text-[11px] transition">
+                      Clone &amp; Tweak
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      if (setsEl) {
+        const sets = getArcherArrowSets(activeHubGear, activeArcher);
+        if (sets.length === 0) {
+          setsEl.innerHTML = `<div class="text-xs text-slate-500 italic">No numbered arrow sets saved yet for ${escapeHtml(activeArcher)}. Add one to score by shaft ID (#1–#12).</div>`;
+        } else {
+          setsEl.innerHTML = sets.map(as => `
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+              <span class="font-mono font-black text-emerald-400">#1–#${as.arrow_ids.length}</span>
+              <span class="font-bold text-white">${escapeHtml(as.name)}</span>
+              <span class="text-[10px] text-slate-400">(${as.arrow_ids.length} shafts)</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function openSwapLoadoutModal(ctx) {
+      if (!ctx || !ctx.archerName) return;
+      const setups = getArcherSetupProfiles(activeHubGear, ctx.archerName);
+      if (setups.length === 0) {
+        openEquipmentPresetModal(null, { ownerName: ctx.archerName, postSaveContext: ctx });
+        return;
+      }
+      swapLoadoutContext = ctx;
+      const titleEl = document.getElementById('swap-loadout-title');
+      const subEl = document.getElementById('swap-loadout-sub');
+      const optsEl = document.getElementById('swap-loadout-options');
+      const alsoWrap = document.getElementById('swap-loadout-also-default-wrap');
+      const alsoChk = document.getElementById('swap-loadout-also-default');
+
+      if (titleEl) {
+        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-amber-400"></i><span>${ctx.kind === 'default' ? `Default Loadout · ${escapeHtml(ctx.archerName)}` : `Equip Loadout · ${escapeHtml(ctx.archerName)}`}</span>`;
+      }
+      if (subEl) {
+        if (ctx.kind === 'default') {
+          subEl.textContent = 'New Practice, Comp, and League nights will auto-equip this loadout.';
+        } else if (ctx.kind === 'create_draft') {
+          subEl.textContent = 'Choose which loadout to tag for this new session.';
+        } else {
+          subEl.textContent = ctx.eventName ? `Loadout used for "${ctx.eventName}".` : 'Choose which loadout was used for this session.';
+        }
+      }
+      if (alsoWrap) {
+        if (ctx.kind === 'default') alsoWrap.classList.add('hidden');
+        else alsoWrap.classList.remove('hidden');
+      }
+      if (alsoChk) alsoChk.checked = false;
+
+      const ordered = [...setups].sort((a, b) => (b.is_default ? 1 : 0) - (a.is_default ? 1 : 0));
+      if (optsEl) {
+        optsEl.innerHTML = ordered.map(sp => {
+          const isEquipped = Boolean(ctx.currentSetupId && sp.setup_id === ctx.currentSetupId);
+          const col = getLoadoutColor(activeHubGear, ctx.archerName, sp.setup_id);
+          const safeId = escapeHtml(sp.setup_id).replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="applySwapLoadoutSelection('${safeId}')"
+              class="w-full text-left rounded-xl p-3 border transition flex items-start justify-between gap-2.5 ${isEquipped ? 'bg-sky-500/15 border-sky-400/70 ring-1 ring-sky-400/30' : 'bg-slate-950 hover:bg-slate-800/80 border-slate-800 hover:border-amber-500/50'}">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="w-3 h-3 rounded-full mt-1 shrink-0" style="background:${col}"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-white">${escapeHtml(sp.name)}</span>
+                    ${sp.is_default ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">Default</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(formatLoadoutSummaryLine(sp))}</div>
+                </div>
+              </div>
+              ${isEquipped ? `<span class="text-[10px] font-extrabold text-sky-300 shrink-0 mt-0.5">✓ Equipped</span>` : ''}
+            </button>
+          `;
+        }).join('') + (ctx.kind !== 'default' && ctx.currentSetupId ? `
+          <button type="button" onclick="applySwapLoadoutSelection('')"
+            class="w-full text-center rounded-xl py-2 px-3 border border-slate-800 bg-slate-950/60 hover:bg-slate-900 text-[11px] font-bold text-slate-400 hover:text-rose-300 transition">
+            Clear Loadout Tag for This Session
+          </button>
+        ` : '');
+      }
+
+      document.getElementById('swap-loadout-modal')?.classList.remove('hidden');
+    }
+
+    function closeSwapLoadoutModal() {
+      swapLoadoutContext = null;
+      document.getElementById('swap-loadout-modal')?.classList.add('hidden');
+    }
+
+    async function applySwapLoadoutSelection(setupId) {
+      const ctx = swapLoadoutContext;
+      if (!ctx) return;
+      const cleanSetupId = setupId ? String(setupId).trim() : null;
+      const alsoDefault = Boolean(document.getElementById('swap-loadout-also-default')?.checked);
+      closeSwapLoadoutModal();
+
+      if (ctx.kind === 'default') {
+        if (cleanSetupId) await setEquipmentPresetDefault(cleanSetupId, ctx.archerName);
+        return;
+      }
+
+      if (ctx.kind === 'create_draft') {
+        if (typeof ctx.draftIdx === 'number' && createEventParticipantsDraft[ctx.draftIdx]) {
+          createEventParticipantsDraft[ctx.draftIdx].setup_id = cleanSetupId;
+          renderCreateEventParticipantsList();
+        }
+        if (alsoDefault && cleanSetupId) {
+          await setEquipmentPresetDefault(cleanSetupId, ctx.archerName);
+        }
+        return;
+      }
+
+      if (ctx.kind === 'session' || ctx.kind === 'live') {
+        await handleHubSessionSetupChange(ctx.eventId, ctx.participantId, ctx.archerName, cleanSetupId);
+        if (alsoDefault && cleanSetupId) {
+          await setEquipmentPresetDefault(cleanSetupId, ctx.archerName);
+        }
+      }
+    }
+
+    function openBuilderFromSwapModal() {
+      const ctx = swapLoadoutContext;
+      closeSwapLoadoutModal();
+      openEquipmentPresetModal(null, {
+        ownerName: ctx ? ctx.archerName : resolveSelectedLoadoutsArcher(),
+        postSaveContext: ctx
+      });
+    }
+
+    function applyLoadoutTemplate(templateKey) {
+      const tpl = LOADOUT_TEMPLATES[templateKey];
+      if (!tpl) return;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('eq-pm-name', tpl.name);
+      setVal('eq-pm-riser', tpl.riser);
+      setVal('eq-pm-weight', tpl.draw_weight_otf);
+      setVal('eq-pm-weights-desc', tpl.weights_desc);
+      setVal('eq-pm-arrows', tpl.arrows);
+      setVal('eq-pm-rest', tpl.rest_plunger);
+      setVal('eq-pm-string', tpl.string);
+      setVal('eq-pm-notes', tpl.notes);
+    }
+
+    async function autoStampDefaultLoadoutsForActiveLeagueEvents(events) {
+      if (appMode !== 'private' || !activePrivateHub || !Array.isArray(events) || events.length === 0) return;
+      const targets = findUnstampedRecentLeagueTargets(events, activeHubGear, { maxAgeDays: 7 });
+      const fresh = targets.filter(t => {
+        const key = `${activePrivateHub.id}|${t.eventId}|${archerDirectory.key(t.archerName)}`;
+        if (autoStampedLeagueKeys.has(key)) return false;
+        autoStampedLeagueKeys.add(key);
+        return true;
+      });
+      if (fresh.length === 0) return;
+
+      let changedAny = false;
+      for (const t of fresh) {
+        try {
+          await updatePrivateParticipantSetup(activePrivateHub.id, t.eventId, {
+            participantId: t.participantId,
+            archerName: t.archerName,
+            setupId: t.setupId
+          });
+          (hubData.events || []).forEach(ev => {
+            if (ev.id !== t.eventId) return;
+            (ev.participant_summaries || []).forEach(ps => {
+              if ((t.participantId && ps.id === t.participantId) || sameArcher(ps.name, t.archerName)) {
+                if (!ps.setup_id) ps.setup_id = t.setupId;
+              }
+            });
+          });
+          if (activeEventData && activeEventData.event && activeEventData.event.id === t.eventId) {
+            (activeEventData.participants || []).forEach(p => {
+              if ((t.participantId && p.id === t.participantId) || sameArcher(p.name, t.archerName)) {
+                if (!p.setup_id) p.setup_id = t.setupId;
+              }
+            });
+          }
+          changedAny = true;
+        } catch (err) {
+          console.warn('Auto-equip default loadout for league event skipped:', t.eventId, err);
+        }
+      }
+      if (changedAny) {
+        renderEventsHub();
+        if (activeEventData && currentEventTab === 'scoring') {
+          renderScoringSubview();
+        }
+      }
+    }
+
+    function autoStampActiveLeagueWorkspace(eventData) {
+      if (!eventData || !eventData.event || !String(eventData.event.id || '').startsWith('league:')) return;
+      const ev = eventData.event;
+      const synthetic = {
+        id: ev.id,
+        is_league_synced: true,
+        is_locked: Boolean(ev.is_locked),
+        date: ev.date,
+        participant_summaries: (eventData.participants || []).map(p => ({
+          id: p.id,
+          name: p.name,
+          setup_id: p.setup_id || null
+        }))
+      };
+      autoStampDefaultLoadoutsForActiveLeagueEvents([synthetic]);
     }
 
     async function handleBulkAssignHubSetup() {
@@ -10176,21 +10823,30 @@
       }
     }
 
-    function openEquipmentPresetModal(cloneFromId = null) {
+    function openEquipmentPresetModal(cloneFromId = null, opts = {}) {
       eqModalCloneSourceId = cloneFromId || null;
-      eqModalTargetArcher = getActiveGearArcherName();
+      eqModalPostSaveContext = opts && opts.postSaveContext ? opts.postSaveContext : null;
+      const loadoutsVisible = !document.getElementById('view-loadouts')?.classList.contains('hidden');
+      eqModalTargetArcher = (opts && opts.ownerName)
+        ? opts.ownerName
+        : (loadoutsVisible ? resolveSelectedLoadoutsArcher() : getActiveGearArcherName());
       const src = cloneFromId
         ? (activeHubGear.setup_profiles || []).find(s => s.setup_id === cloneFromId)
         : null;
       const titleEl = document.getElementById('eq-modal-title');
       const subEl = document.getElementById('eq-modal-sub');
+      const tplRow = document.getElementById('eq-pm-templates-row');
+      if (tplRow) {
+        if (src) tplRow.classList.add('hidden');
+        else tplRow.classList.remove('hidden');
+      }
       if (titleEl) {
-        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-sky-400"></i><span>${src ? 'Clone &amp; Tweak Preset' : 'New Equipment Preset'} (${escapeHtml(eqModalTargetArcher)})</span>`;
+        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-sky-400"></i><span>${src ? 'Clone &amp; Tweak Loadout' : 'New Equipment Loadout'} (${escapeHtml(eqModalTargetArcher)})</span>`;
       }
       if (subEl) {
         subEl.textContent = src
-          ? `Creates a new preset version from "${src.name}" so past session history stays intact.`
-          : 'Presets auto-tag your new Practice, League, and Competition sessions.';
+          ? `Creates a new loadout version from "${src.name}" so past session history stays intact.`
+          : 'Your Default Loadout auto-equips on every new Practice, League, and Competition session.';
       }
       document.getElementById('eq-pm-name').value = src ? `${src.name} (v2)` : '';
       document.getElementById('eq-pm-riser').value = src ? (src.riser || '') : '';
@@ -10200,11 +10856,15 @@
       document.getElementById('eq-pm-rest').value = src ? (src.rest_plunger || '') : '';
       document.getElementById('eq-pm-string').value = src ? (src.string || '') : '';
       document.getElementById('eq-pm-notes').value = src ? (src.notes || '') : '';
+      if (!src && opts && opts.templateKey) {
+        applyLoadoutTemplate(opts.templateKey);
+      }
       document.getElementById('eq-pm-default').checked = true;
       document.getElementById('equipment-preset-modal').classList.remove('hidden');
     }
 
     function closeEquipmentPresetModal() {
+      eqModalPostSaveContext = null;
       const m = document.getElementById('equipment-preset-modal');
       if (m) m.classList.add('hidden');
     }
@@ -10213,12 +10873,13 @@
       if (!activePrivateHub) return;
       const name = String(document.getElementById('eq-pm-name')?.value || '').trim();
       if (!name) {
-        alert('Please enter a preset name.');
+        alert('Please enter a loadout name.');
         return;
       }
       const makeDefault = Boolean(document.getElementById('eq-pm-default')?.checked);
-      const ownerName = eqModalTargetArcher || getActiveGearArcherName();
+      const ownerName = eqModalTargetArcher || resolveSelectedLoadoutsArcher();
       const ownerKey = archerDirectory.key(ownerName);
+      const postCtx = eqModalPostSaveContext;
       const now = new Date().toISOString();
 
       const nextSetups = (activeHubGear.setup_profiles || []).map(s => ({ ...s }));
@@ -10256,19 +10917,34 @@
         activeHubGear = res.gear;
         eqCompareSelectedIds = [...new Set([...eqCompareSelectedIds.slice(-1), created.setup_id])];
         closeEquipmentPresetModal();
+
+        if (postCtx) {
+          if (postCtx.kind === 'create_draft' && typeof postCtx.draftIdx === 'number' && createEventParticipantsDraft[postCtx.draftIdx]) {
+            createEventParticipantsDraft[postCtx.draftIdx].setup_id = created.setup_id;
+            renderCreateEventParticipantsList();
+          } else if (postCtx.kind === 'session' || postCtx.kind === 'live') {
+            await handleHubSessionSetupChange(postCtx.eventId, postCtx.participantId, postCtx.archerName, created.setup_id);
+          }
+        }
+
+        renderLoadoutsPage();
         renderEquipmentComparisonSection();
         renderEventsHub();
+        if (makeDefault && Array.isArray(hubData.events)) {
+          autoStampDefaultLoadoutsForActiveLeagueEvents(hubData.events);
+        }
       } catch (err) {
-        console.error('Failed to save equipment preset:', err);
-        alert('Could not save preset. Make sure you are signed in to this Private Hub.');
+        console.error('Failed to save equipment loadout:', err);
+        alert('Could not save loadout. Make sure you are signed in to this Private Hub.');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Save Preset'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Loadout'; }
       }
     }
 
-    async function setEquipmentPresetDefault(setupId) {
+    async function setEquipmentPresetDefault(setupId, explicitOwnerName = null) {
       if (!activePrivateHub) return;
-      const ownerName = getActiveGearArcherName();
+      const loadoutsVisible = !document.getElementById('view-loadouts')?.classList.contains('hidden');
+      const ownerName = explicitOwnerName || (loadoutsVisible ? resolveSelectedLoadoutsArcher() : getActiveGearArcherName());
       const ownerKey = archerDirectory.key(ownerName);
       const nextSetups = (activeHubGear.setup_profiles || []).map(s => {
         if (!s.owner_key || archerDirectory.key(s.owner_key) === ownerKey) {
@@ -10282,11 +10958,12 @@
           arrow_sets: activeHubGear.arrow_sets || []
         });
         activeHubGear = res.gear;
+        renderLoadoutsPage();
         renderEquipmentComparisonSection();
         renderEventsHub();
       } catch (err) {
-        console.error('Failed to update default preset:', err);
-        alert('Could not update default preset.');
+        console.error('Failed to update default loadout:', err);
+        alert('Could not update default loadout.');
       }
     }
 
@@ -10310,7 +10987,8 @@
       }
       const count = Math.max(3, Math.min(24, parseInt(document.getElementById('aset-modal-count')?.value, 10) || 12));
       const arrowIds = Array.from({ length: count }, (_, i) => String(i + 1));
-      const ownerName = getActiveGearArcherName();
+      const loadoutsVisible = !document.getElementById('view-loadouts')?.classList.contains('hidden');
+      const ownerName = loadoutsVisible ? resolveSelectedLoadoutsArcher() : getActiveGearArcherName();
       const ownerKey = archerDirectory.key(ownerName);
       const now = new Date().toISOString();
 
@@ -10338,6 +11016,7 @@
         populateNewEventArrowSetSelect();
         const newSel = document.getElementById('new-ev-arrow-set-id');
         if (newSel) newSel.value = created.arrow_set_id;
+        renderLoadoutsPage();
         renderPerArrowReportSection();
       } catch (err) {
         console.error('Failed to save arrow set:', err);
@@ -10656,6 +11335,14 @@
       setNewEventScoringMode,
       handleHubSessionSetupChange,
       handleBulkAssignHubSetup,
+      showLoadoutsPage,
+      selectLoadoutsArcher,
+      selectHubStripArcher,
+      openSwapLoadoutModal,
+      closeSwapLoadoutModal,
+      applySwapLoadoutSelection,
+      openBuilderFromSwapModal,
+      applyLoadoutTemplate,
       openEquipmentPresetModal,
       closeEquipmentPresetModal,
       saveEquipmentPresetModal,

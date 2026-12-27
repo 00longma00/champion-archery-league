@@ -14,6 +14,42 @@ const SORT_RANK_NFAA = { X: 6, "5": 5, "4": 4, "3": 3, "2": 2, "1": 1, M: 0 };
 
 export const COMPARE_PALETTE = ["#0284c7", "#d97706", "#db2777", "#7c3aed", "#059669", "#ea580c"];
 
+export const LOADOUT_TEMPLATES = {
+  barebow_indoor: {
+    label: "Barebow 18m Indoor",
+    name: "Indoor Primary · Barebow 18m",
+    riser: '25" Barebow Riser',
+    draw_weight_otf: "34 lb",
+    weights_desc: "8 oz bottom weight",
+    arrows: "Easton X23 2314 · 120gr",
+    rest_plunger: "Wrap-around rest + Beiter",
+    string: '16-strand 8125G (68")',
+    notes: '18m crawl: 18mm · BH 8.75"'
+  },
+  barebow_outdoor: {
+    label: "Barebow 50m Outdoor",
+    name: "Outdoor 50m · Thin Carbon",
+    riser: '25" Barebow Riser',
+    draw_weight_otf: "36 lb",
+    weights_desc: "6 oz bottom + 2 oz mid",
+    arrows: "Carbon 500 spine · 100gr",
+    rest_plunger: "Wrap-around rest + Beiter",
+    string: '16-strand 8125G (68")',
+    notes: "50m crawl: 3mm under nock"
+  },
+  olympic: {
+    label: "Olympic Recurve",
+    name: "Olympic Recurve 18m",
+    riser: '25" ILF Riser',
+    draw_weight_otf: "32 lb",
+    weights_desc: '30" long rod + 12" v-bar',
+    arrows: "X10 / ACE Indoor",
+    rest_plunger: "Shibuya Ultima + DX",
+    string: '16-strand 8125G (68")',
+    notes: "Clicker + sight mark recorded"
+  }
+};
+
 function cleanStr(val, maxLen = 140) {
   return String(val ?? "").trim().slice(0, maxLen);
 }
@@ -134,6 +170,48 @@ export function getArcherArrowSets(gear, archerName, { includeArchived = false }
     if (!key) return true;
     return !a.owner_key || archerDirectory.key(a.owner_key) === key;
   });
+}
+
+export function getLoadoutColor(gear, archerName, setupId) {
+  if (!setupId) return "#94a3b8";
+  const list = getArcherSetupProfiles(gear, archerName, { includeArchived: true });
+  const idx = list.findIndex(s => s.setup_id === setupId);
+  return COMPARE_PALETTE[Math.max(0, idx) % COMPARE_PALETTE.length];
+}
+
+// Identifies recent/open synced League entries missing a setup_id so a signed-in
+// Private Hub can automatically stamp each linked archer's Default Loadout
+// without rewriting older historical league nights.
+export function findUnstampedRecentLeagueTargets(events = [], gear = {}, { maxAgeDays = 7, now = new Date() } = {}) {
+  const ref = now instanceof Date ? now : new Date(now);
+  const cutoff = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - Math.max(0, Number(maxAgeDays) || 7));
+  const cutoffYmd = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+  const out = [];
+
+  (Array.isArray(events) ? events : []).forEach(ev => {
+    if (!ev || !ev.is_league_synced) return;
+    const evDate = String(ev.date || "").slice(0, 10);
+    const isRecent = !ev.is_locked || (Boolean(evDate) && evDate >= cutoffYmd);
+    if (!isRecent) return;
+
+    const people = Array.isArray(ev.participant_summaries) && ev.participant_summaries.length > 0
+      ? ev.participant_summaries
+      : (Array.isArray(ev.participants) ? ev.participants : []);
+
+    people.forEach(p => {
+      if (!p || p.setup_id) return;
+      const def = getDefaultSetupForArcher(gear, p.name);
+      if (!def) return;
+      out.push({
+        eventId: ev.id,
+        participantId: p.id || null,
+        archerName: p.name,
+        setupId: def.setup_id
+      });
+    });
+  });
+
+  return out;
 }
 
 // ---------------------------------------------------------------------------
