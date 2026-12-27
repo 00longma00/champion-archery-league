@@ -436,6 +436,7 @@
             </select>
           </div>
         </div>
+        <div id="hub-untagged-setup-banner" class="hidden rounded-2xl bg-slate-900/95 border border-amber-500/40 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs shadow"></div>
         <div id="events-list-container" class="space-y-3">
           <!-- Populated by JS -->
         </div>
@@ -1158,6 +1159,140 @@
           </div>
         </div>
       </section>
+
+      <!-- Equipment Preset Comparison & Presets Manager -->
+      <section id="analytics-equipment-section" class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-black text-white flex items-center flex-wrap gap-2">
+              <i class="fa-solid fa-sliders text-sky-400"></i>
+              <span>Equipment Preset Comparison</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Compare scores, consistency, and trend timelines across bow/arrow presets.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="eq-cmp-cat-filter" onchange="renderEquipmentComparisonSection()" class="bg-slate-950 border border-slate-700 text-slate-200 text-[11px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-500">
+              <option value="ALL">All Types</option>
+              <option value="Practice">Practice Only</option>
+              <option value="League">League Only</option>
+              <option value="Competition">Competition Only</option>
+            </select>
+            <select id="eq-cmp-window-filter" onchange="renderEquipmentComparisonSection()" class="bg-slate-950 border border-slate-700 text-slate-200 text-[11px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-500">
+              <option value="ALL">All Dates</option>
+              <option value="90">Last 90d</option>
+              <option value="60">Last 60d</option>
+              <option value="30">Last 30d</option>
+            </select>
+            <button type="button" onclick="openEquipmentPresetModal(null)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+              + New Preset
+            </button>
+          </div>
+        </div>
+
+        <div id="eq-cmp-empty" class="hidden rounded-xl bg-slate-950 border border-dashed border-slate-700 p-4 text-center space-y-2">
+          <div class="text-xs font-bold text-slate-200">No Equipment Presets saved for this archer yet</div>
+          <p class="text-[11px] text-slate-400 max-w-md mx-auto">Create a preset for your current bow setup — new Practice, League, and Competition sessions will auto-tag with it so you can compare gear changes over time.</p>
+          <button type="button" onclick="openEquipmentPresetModal(null)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-lg transition">
+            + Create First Preset
+          </button>
+        </div>
+
+        <div id="eq-cmp-content" class="hidden space-y-3.5">
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Toggle Presets to Compare</div>
+            <div id="eq-cmp-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="eq-cmp-diff-banner" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs space-y-1"></div>
+
+          <div id="eq-cmp-metrics-wrap" class="rounded-xl bg-slate-950 border border-slate-800 p-3 overflow-x-auto"></div>
+
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white">Score Trend by Equipment Preset</span>
+              <div id="eq-cmp-trend-legend" class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-300"></div>
+            </div>
+            <div id="eq-cmp-trend-readout" class="rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px] text-slate-400">
+              Hover or tap any session dot to inspect date, score, and equipment preset.
+            </div>
+            <div id="eq-cmp-trend-svg-wrap" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-white">Saved Presets</span>
+              <span class="text-[10px] text-slate-400">Use <strong>Clone &amp; Tweak</strong> to keep past session history intact</span>
+            </div>
+            <div id="eq-presets-manager-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Per-Arrow Score Diagnostic Report -->
+      <section id="analytics-per-arrow-section" class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-black text-white flex items-center flex-wrap gap-2">
+              <i class="fa-solid fa-arrows-to-dot text-emerald-400"></i>
+              <span>Per-Arrow Score Diagnostics</span>
+              <span id="pa-pool-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 shots</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Pooled from Per-Arrow ID sessions. Uses <strong>Δ vs. Session Avg</strong> so good days and off days don't skew arrow grades.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="pa-arrowset-select" onchange="renderPerArrowReportSection()" class="bg-slate-950 border border-slate-700 text-slate-200 text-[11px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500"></select>
+            <select id="pa-window-select" onchange="renderPerArrowReportSection()" class="bg-slate-950 border border-slate-700 text-slate-200 text-[11px] font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="ALL">All Sessions</option>
+              <option value="30">Last 30d</option>
+              <option value="LAST3">Last 3 Sessions</option>
+            </select>
+            <label class="inline-flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300">
+              <span>Min:</span>
+              <input id="pa-min-shots" type="number" min="3" max="20" value="8" oninput="renderPerArrowReportSection()" class="w-9 bg-transparent font-mono font-bold text-amber-300 text-center focus:outline-none">
+            </label>
+            <button type="button" onclick="openArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">
+              + Arrow Set
+            </button>
+          </div>
+        </div>
+
+        <div id="pa-empty" class="hidden rounded-xl bg-slate-950 border border-dashed border-slate-700 p-4 text-center space-y-1.5">
+          <div class="text-xs font-bold text-slate-200">No Per-Arrow ID shots logged yet</div>
+          <p class="text-[11px] text-slate-400 max-w-md mx-auto">Start a Practice session and choose <strong>Per-Arrow ID</strong> scoring to tag each arrow's shaft number right on the keypad.</p>
+        </div>
+
+        <div id="pa-content" class="hidden space-y-3.5">
+          <div id="pa-summary-banner" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs space-y-1"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,320px)_1fr] gap-4 items-start">
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2.5">
+              <div class="text-xs font-bold text-white">Δ vs. Session Avg by Arrow ID</div>
+              <div id="pa-diverging-svg-wrap" class="w-full overflow-x-auto"></div>
+              <div id="pa-bucket-summary" class="grid grid-cols-3 gap-1.5 text-center text-[11px]"></div>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 overflow-x-auto">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold text-white">Per-Arrow Breakdown</span>
+                <span class="text-[10px] text-slate-400">Tap any arrow row for ring split</span>
+              </div>
+              <table class="w-full text-[11px] text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400">
+                    <th class="py-1.5 pr-2">Arrow</th>
+                    <th class="py-1.5 pr-2">Shots</th>
+                    <th class="py-1.5 pr-2">Avg</th>
+                    <th class="py-1.5 pr-2">Δ Sess</th>
+                    <th class="py-1.5 pr-2">SD</th>
+                    <th class="py-1.5 pr-2">9+</th>
+                    <th class="py-1.5 pr-2">≤7</th>
+                    <th class="py-1.5">Tier</th>
+                  </tr>
+                </thead>
+                <tbody id="pa-table-body" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
   </div>
@@ -1179,17 +1314,38 @@
 
       <!-- Format Quick Presets & Session Type (Shown in Private Hub Mode) -->
       <div id="create-private-presets" class="hidden space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Session Type</label>
-          <input type="hidden" id="new-ev-category" value="Practice">
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="new-ev-cat-Practice" onclick="setNewEventCategory('Practice')" class="bg-sky-500/15 border border-sky-400/60 text-sky-200 rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-              <span>🎯 Practice</span>
-            </button>
-            <button type="button" id="new-ev-cat-Competition" onclick="setNewEventCategory('Competition')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <span>🏅 Competition</span>
-            </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Session Type</label>
+            <input type="hidden" id="new-ev-category" value="Practice">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="new-ev-cat-Practice" onclick="setNewEventCategory('Practice')" class="bg-sky-500/15 border border-sky-400/60 text-sky-200 rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <span>🎯 Practice</span>
+              </button>
+              <button type="button" id="new-ev-cat-Competition" onclick="setNewEventCategory('Competition')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🏅 Competition</span>
+              </button>
+            </div>
           </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Scoring Keypad</label>
+            <input type="hidden" id="new-ev-mode" value="standard">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="new-ev-mode-standard" onclick="setNewEventScoringMode('standard')" class="bg-amber-500/15 border border-amber-400/60 text-amber-300 rounded-xl px-2.5 py-2 text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                <span>Standard</span>
+              </button>
+              <button type="button" id="new-ev-mode-per_arrow" onclick="setNewEventScoringMode('per_arrow')" class="bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold flex items-center justify-center gap-1 transition">
+                <span># Per-Arrow ID</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="new-ev-arrowset-row" class="hidden rounded-xl bg-slate-950 border border-emerald-500/40 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="text-[11px] font-bold text-emerald-300 whitespace-nowrap">Arrow Set:</span>
+            <select id="new-ev-arrow-set-id" class="flex-1 min-w-[140px] bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <button type="button" onclick="openArrowSetModal()" class="text-[11px] font-bold text-emerald-300 hover:underline whitespace-nowrap">+ New Set</button>
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick Format Presets</label>
@@ -2086,6 +2242,121 @@
   </div>
 
   <!-- ==================================================================== -->
+  <!-- MODAL: CREATE / CLONE & TWEAK EQUIPMENT PRESET                       -->
+  <!-- ==================================================================== -->
+  <div id="equipment-preset-modal" onclick="if(event.target.id==='equipment-preset-modal') closeEquipmentPresetModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[75] hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-4 sm:p-5 space-y-3.5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 id="eq-modal-title" class="text-base font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-sky-400"></i>
+            <span>New Equipment Preset</span>
+          </h3>
+          <p id="eq-modal-sub" class="text-[11px] text-slate-400 mt-0.5">Presets auto-tag your new Practice, League, and Competition sessions.</p>
+        </div>
+        <button type="button" onclick="closeEquipmentPresetModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block text-slate-300 font-semibold mb-1">Preset Name *</label>
+          <input type="text" id="eq-pm-name" placeholder="e.g. Gillo GT · 10 oz Bottom (X23)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Riser</label>
+          <input type="text" id="eq-pm-riser" placeholder='e.g. Gillo GT 25"'
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Draw Weight OTF</label>
+          <input type="text" id="eq-pm-weight" placeholder="e.g. 34.5 lb"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Weights / Balance</label>
+          <input type="text" id="eq-pm-weights-desc" placeholder="e.g. 10 oz bottom stainless"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Arrows / Spine</label>
+          <input type="text" id="eq-pm-arrows" placeholder="e.g. Easton X23 2314 · 120gr"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Rest &amp; Plunger</label>
+          <input type="text" id="eq-pm-rest" placeholder="e.g. Zniper + Beiter (med)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">String</label>
+          <input type="text" id="eq-pm-string" placeholder='e.g. 16-strand 8125G (68")'
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-slate-300 font-semibold mb-1">Notes (Crawl / Brace Height / Tiller)</label>
+          <input type="text" id="eq-pm-notes" placeholder='e.g. 18m crawl 18mm · BH 8.75"'
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <label class="sm:col-span-2 inline-flex items-center gap-2 text-slate-200 font-semibold cursor-pointer pt-1">
+          <input type="checkbox" id="eq-pm-default" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+          <span>Set as Default Preset for new sessions</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeEquipmentPresetModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">Cancel</button>
+        <button type="button" id="btn-save-eq-preset" onclick="saveEquipmentPresetModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition">Save Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: CREATE ARROW SET FOR PER-ARROW ID SCORING                     -->
+  <!-- ==================================================================== -->
+  <div id="arrow-set-modal" onclick="if(event.target.id==='arrow-set-modal') closeArrowSetModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[76] hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-4 sm:p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-arrows-to-dot text-emerald-400"></i>
+            <span>New Arrow Set</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Used by the Per-Arrow ID keypad and Per-Arrow Score Diagnostics.</p>
+        </div>
+        <button type="button" onclick="closeArrowSetModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Arrow Set Name *</label>
+          <input type="text" id="aset-modal-name" placeholder="e.g. Easton X23 Indoor (#1–#12)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Number of Arrows</label>
+          <select id="aset-modal-count" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+            <option value="6">6 Arrows (#1–#6)</option>
+            <option value="8">8 Arrows (#1–#8)</option>
+            <option value="12" selected>12 Arrows (#1–#12)</option>
+            <option value="15">15 Arrows (#1–#15)</option>
+            <option value="18">18 Arrows (#1–#18)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeArrowSetModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">Cancel</button>
+        <button type="button" id="btn-save-arrow-set" onclick="saveArrowSetModal()" class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition">Save Arrow Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
   <!-- CUSTOM ON-SCREEN ARCHERY KEYPAD (Fixed Bottom Sheet — No OS Keyboard)-->
   <!-- ==================================================================== -->
   <div id="archery-keypad-sheet" class="fixed inset-x-0 bottom-0 z-50 hidden">
@@ -2117,12 +2388,21 @@
 
       <!-- Entered Arrows Strip (Auto-Sorted Preview) -->
       <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-2xl p-2.5">
-        <div id="kp-arrow-slots" class="flex items-center gap-2 flex-1 justify-center">
+        <div id="kp-arrow-slots" class="flex items-center gap-2 flex-1 justify-center flex-wrap">
           <!-- Populated by JS -->
         </div>
-        <div class="text-[10px] text-slate-500 font-semibold px-2 hidden sm:block">
+        <div id="kp-sort-hint" class="text-[10px] text-slate-500 font-semibold px-2 hidden sm:block">
           Auto-sorted Hi→Lo
         </div>
+      </div>
+
+      <!-- Compact Per-Arrow ID Picker (Shown ONLY in Per-Arrow ID sessions) -->
+      <div id="kp-arrow-id-section" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span id="kp-arrow-id-prompt" class="font-bold text-emerald-300">Tap Arrow # then Score (or Score then #)</span>
+          <span id="kp-arrow-set-label" class="text-[10px] font-mono text-slate-400 truncate"></span>
+        </div>
+        <div id="kp-arrow-id-grid" class="grid grid-cols-6 gap-1.5"></div>
       </div>
 
       <!-- Dynamic Target Keypad Buttons -->
@@ -2177,6 +2457,10 @@
       savePrivateBaleAssignments,
       updatePrivateParticipantNote,
       savePrivateTargetPattern,
+      getPrivateHubGear,
+      savePrivateHubGear,
+      updatePrivateParticipantSetup,
+      bulkAssignPrivateSetup,
       getPrivateAnalyticsData,
       checkPrivateHubDevice,
       forgetPrivateHubDevice,
@@ -2187,7 +2471,7 @@
       submitFeatureRequest,
       voteFeatureRequest,
       updateFeatureRequestStatus
-    } from './firebase-adapter.js?v=20261226';
+    } from './firebase-adapter.js?v=20261226b';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
@@ -2214,7 +2498,7 @@
       allowedPositions,
       SINGLE_BALE_CAPACITY
     } from './bale-capacity.js';
-    import { buildAvgTrendSeries, normalizeSessionCategory } from './scoring-data.js?v=20261208a';
+    import { buildAvgTrendSeries, normalizeSessionCategory } from './scoring-data.js?v=20261226b';
     import {
       SCORECARD_AI_PROMPT,
       parseScorecardImportText,
@@ -2241,10 +2525,27 @@
       filterRecentTargetSessions,
       analyzeTargetTrend
     } from './target-pattern.js?v=20261221a';
+    import {
+      DEFAULT_ARROW_IDS,
+      COMPARE_PALETTE,
+      normalizeSessionMode,
+      normalizeSetupProfile,
+      normalizeArrowSet,
+      normalizeHubGear,
+      getArcherSetupProfiles,
+      getDefaultSetupForArcher,
+      getArcherArrowSets,
+      normalizeArrowEntries,
+      buildEquipmentComparison,
+      buildPerArrowReport,
+      buildEquipmentTrendSvg,
+      buildPerArrowDivergingSvg
+    } from './equipment-diagnostics.js?v=20261226b';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
     let activePrivateHub = null; // { id, name, linked_archers, passkeys }
+    let activeHubGear = { setup_profiles: [], arrow_sets: [] };
     let confirmedPrivateHubId = null; // hub this browser is known to be signed in to
     let hubData = { events: [], rsvpImport: { yesArchers: [], allArchers: [] } };
     let activeEventData = null; // { event, groups, participants, leaderboard, scores }
@@ -3028,6 +3329,7 @@
         if (cachedHub && Array.isArray(cachedHub.events) && cachedHub.events.length > 0) {
           usedCache = true;
           hubData = { ...cachedHub };
+          if (cachedHub.hubGear) activeHubGear = normalizeHubGear(cachedHub.hubGear);
           renderEventsHub();
           setSyncPill(true, 'Syncing latest...');
         } else if (listEl && (!hubData || !Array.isArray(hubData.events) || hubData.events.length === 0)) {
@@ -3043,6 +3345,9 @@
             activePrivateHub.linked_archers || ['Long', 'Weijia'],
             { pageSize: hubInitialLoadCount() }
           );
+          if (hubData && hubData.hubGear) {
+            activeHubGear = normalizeHubGear(hubData.hubGear);
+          }
         } else {
           console.log("Loading events hub from Firebase...");
           hubData = await getScoringEventsHub({ pageSize: hubInitialLoadCount() });
@@ -3050,6 +3355,7 @@
 
         writeCache(hubCacheKey, {
           events: hubData.events || [],
+          hubGear: hubData.hubGear || activeHubGear,
           rsvpImport: hubData.rsvpImport || null,
           hasMore: Boolean(hubData.hasMore)
         });
@@ -3368,6 +3674,20 @@
                 `
                 : '';
 
+              const archerPresets = getArcherSetupProfiles(activeHubGear, ps.name);
+              const presetSelectHtml = archerPresets.length > 0
+                ? `
+                  <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
+                    <select onchange="handleHubSessionSetupChange('${safeEvId}', '${safePartId}', '${safeName}', this.value)"
+                      aria-label="Equipment Preset for ${escapeHtml(ps.name)}"
+                      class="bg-slate-900 border ${ps.setup_id ? 'border-sky-500/40 text-sky-300' : 'border-slate-700 text-slate-400'} rounded-lg px-2 py-0.5 text-[10px] font-bold max-w-[165px] focus:outline-none focus:border-amber-500 cursor-pointer">
+                      <option value="">No Preset</option>
+                      ${archerPresets.map(sp => `<option value="${escapeHtml(sp.setup_id)}" ${sp.setup_id === ps.setup_id ? 'selected' : ''}>${escapeHtml(sp.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                `
+                : '';
+
               return `
               <div class="bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl min-w-0">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -3379,6 +3699,7 @@
                       <span class="text-amber-300 font-mono text-[10px] font-bold">(${ps.avg}/shot • ${ps.tens}×10+${sdPart})</span>
                     ` : `<span class="text-[10px] text-slate-400 italic">No arrows</span>`}
                   </div>
+                  ${presetSelectHtml}
                 </div>
                 ${ps.archer_notes ? `
                   <div class="text-[11px] text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1.5 italic leading-snug">
@@ -3402,6 +3723,7 @@
                   <span class="text-[11px] font-mono bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700 whitespace-nowrap">${escapeHtml(ev.date)}</span>
                   ${statusPill}
                   ${ev.is_league_synced ? `<span class="text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full whitespace-nowrap"><i class="fa-solid fa-link mr-1"></i>League</span>` : ''}
+                  ${appMode === 'private' && normalizeSessionMode(ev.mode) === 'per_arrow' ? `<span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full whitespace-nowrap"># Per-Arrow ID</span>` : ''}
                   <span class="text-[11px] text-slate-400">${fmt.shortLabel} • ${ev.ends_per_round}×${ev.arrows_per_end}</span>
                   ${appMode === 'private'
                     ? (() => {
@@ -3424,6 +3746,7 @@
           </div>
         `;
       }).join('');
+      renderHubUntaggedSetupBanner();
     }
 
     // ========================================================================
@@ -3638,6 +3961,7 @@
 
       if (appMode === 'private') {
         setNewEventCategory('Practice', { preserveName: true });
+        setNewEventScoringMode('standard');
         const maxBalesInput = document.getElementById('new-ev-max-bales');
         if (maxBalesInput) maxBalesInput.value = 1;
         const balesPerGroupEl = document.getElementById('new-ev-bales-per-group');
@@ -3652,10 +3976,12 @@
           const clean = String(archName || '').trim();
           const resolvedBowCat = getBowCategoryForArcher(clean);
           const resolvedAv = getAvatarForArcher(clean);
+          const defSetup = getDefaultSetupForArcher(activeHubGear, clean);
           return {
             name: clean,
             bow_category: resolvedBowCat || 'BAREBOW',
             avatar_id: (resolvedAv && resolvedAv.id) || null,
+            setup_id: defSetup ? defSetup.setup_id : null,
             bale_number: 1,
             is_selected: true
           };
@@ -3828,35 +4154,48 @@
                 const isSelected = p.is_selected !== false;
                 const posLabel = isSelected ? (targetPositions[activePosIdx++] || `1${String.fromCharCode(65 + activePosIdx - 1)}`) : 'Sitting Out';
                 const catMeta = getBowCategoryMeta(p.bow_category);
+                const archerPresets = getArcherSetupProfiles(activeHubGear, p.name);
                 return `
-                  <div class="rounded-xl border transition-all p-2.5 flex items-center justify-between gap-2.5 text-xs ${isSelected ? 'bg-slate-900 border-slate-700/80 hover:border-amber-500/50 shadow-sm' : 'bg-slate-950/40 border-slate-800/50 opacity-50'}">
-                    <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
-                      <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="togglePrivateArcherSelection(${idx})" class="w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0">
-                      ${renderArcherAvatarCircle(p.name, p.avatar_id, 'w-8 h-8')}
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <span class="text-white font-bold truncate ${!isSelected ? 'line-through text-slate-500' : ''}">${escapeHtml(p.name)}</span>
-                          <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded border ${isSelected ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-slate-800 border-slate-700 text-slate-500'}">
-                            ${posLabel}
-                          </span>
+                  <div class="rounded-xl border transition-all p-2.5 space-y-2 text-xs ${isSelected ? 'bg-slate-900 border-slate-700/80 hover:border-amber-500/50 shadow-sm' : 'bg-slate-950/40 border-slate-800/50 opacity-50'}">
+                    <div class="flex items-center justify-between gap-2.5">
+                      <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="togglePrivateArcherSelection(${idx})" class="w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0">
+                        ${renderArcherAvatarCircle(p.name, p.avatar_id, 'w-8 h-8')}
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-white font-bold truncate ${!isSelected ? 'line-through text-slate-500' : ''}">${escapeHtml(p.name)}</span>
+                            <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded border ${isSelected ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-slate-800 border-slate-700 text-slate-500'}">
+                              ${posLabel}
+                            </span>
+                          </div>
+                          <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                            <span class="w-3.5 h-3.5 inline-block shrink-0">${catMeta.svg}</span>
+                            <span class="${catMeta.textClass}">${catMeta.label}</span>
+                          </div>
                         </div>
-                        <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
-                          <span class="w-3.5 h-3.5 inline-block shrink-0">${catMeta.svg}</span>
-                          <span class="${catMeta.textClass}">${catMeta.label}</span>
-                        </div>
+                      </label>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <select onchange="updateCreateEventParticipant(${idx}, 'bow_category', this.value)"
+                          class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold ${catMeta.textClass}">
+                          <option value="BAREBOW" ${p.bow_category === 'BAREBOW' ? 'selected' : ''}>🏹 Barebow</option>
+                          <option value="OLYMPIC_RECURVE" ${p.bow_category === 'OLYMPIC_RECURVE' ? 'selected' : ''}>🎯 Olympic</option>
+                          <option value="TRADITIONAL" ${p.bow_category === 'TRADITIONAL' ? 'selected' : ''}>🪶 Trad</option>
+                        </select>
+                        <button type="button" onclick="removeCreateEventParticipant(${idx})" class="text-slate-500 hover:text-rose-400 p-1 rounded transition" title="Remove archer">
+                          <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
                       </div>
-                    </label>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <select onchange="updateCreateEventParticipant(${idx}, 'bow_category', this.value)"
-                        class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold ${catMeta.textClass}">
-                        <option value="BAREBOW" ${p.bow_category === 'BAREBOW' ? 'selected' : ''}>🏹 Barebow</option>
-                        <option value="OLYMPIC_RECURVE" ${p.bow_category === 'OLYMPIC_RECURVE' ? 'selected' : ''}>🎯 Olympic</option>
-                        <option value="TRADITIONAL" ${p.bow_category === 'TRADITIONAL' ? 'selected' : ''}>🪶 Trad</option>
-                      </select>
-                      <button type="button" onclick="removeCreateEventParticipant(${idx})" class="text-slate-500 hover:text-rose-400 p-1 rounded transition" title="Remove archer">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                      </button>
                     </div>
+                    ${archerPresets.length > 0 && isSelected ? `
+                      <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/70">
+                        <span class="text-[10px] font-semibold text-slate-400">Equipment Preset:</span>
+                        <select onchange="updateCreateEventParticipant(${idx}, 'setup_id', this.value || null)"
+                          class="bg-slate-950 border border-sky-500/40 rounded-lg px-2 py-1 text-[11px] font-bold text-sky-300 max-w-[220px]">
+                          <option value="">No Preset</option>
+                          ${archerPresets.map(sp => `<option value="${escapeHtml(sp.setup_id)}" ${sp.setup_id === p.setup_id ? 'selected' : ''}>${escapeHtml(sp.name)}${sp.is_default ? ' ★' : ''}</option>`).join('')}
+                        </select>
+                      </div>
+                    ` : ''}
                   </div>
                 `;
               }).join('')}
@@ -4450,6 +4789,7 @@
             name: p.name.trim(),
             bow_category: p.bow_category || 'BAREBOW',
             avatar_id: p.avatar_id || null,
+            setup_id: p.setup_id || null,
             bale_number: 1,
             position: cfg.position,
             shooting_line: cfg.shooting_line,
@@ -4461,9 +4801,15 @@
         const newEvCat = (document.getElementById('new-ev-category') && document.getElementById('new-ev-category').value === 'Competition')
           ? 'Competition'
           : 'Practice';
+        const newEvMode = normalizeSessionMode(document.getElementById('new-ev-mode')?.value);
+        const newEvArrowSetId = newEvMode === 'per_arrow'
+          ? (document.getElementById('new-ev-arrow-set-id')?.value || null)
+          : null;
         const payload = {
           name: document.getElementById('new-ev-name').value.trim() || `${newEvCat} ${targetDateVal}`,
           session_category: newEvCat,
+          mode: newEvMode,
+          arrow_set_id: newEvArrowSetId,
           date: targetDateVal,
           start_time: (document.getElementById('new-ev-time') && document.getElementById('new-ev-time').value) || '18:00',
           max_bales: 1,
@@ -5114,13 +5460,16 @@
           ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
           : 'bg-purple-500/20 text-purple-300 border-purple-500/40';
 
+        const endEntries = endScoreObj && Array.isArray(endScoreObj.arrow_entries) ? endScoreObj.arrow_entries : null;
         let arrowBoxesHtml = '';
         for (let i = 0; i < ev.arrows_per_end; i++) {
           const val = arrows[i] || '';
+          const aid = endEntries && endEntries[i] && endEntries[i].arrow_id ? endEntries[i].arrow_id : null;
           const styleClass = getArrowBadgeStyle(val, ev.scoring_type);
           arrowBoxesHtml += `
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center text-xs sm:text-sm font-mono transition ${styleClass}">
-              ${val || '·'}
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex flex-col items-center justify-center text-xs sm:text-sm font-mono leading-none transition ${styleClass}">
+              <span>${val || '·'}</span>
+              ${aid ? `<span class="text-[8px] font-bold opacity-85 mt-0.5">#${escapeHtml(aid)}</span>` : ''}
             </div>
           `;
         }
@@ -5199,6 +5548,25 @@
     // ========================================================================
     // CUSTOM ON-SCREEN ARCHERY KEYPAD LOGIC
     // ========================================================================
+    let kpEntriesBuffer = [];   // [{ score, arrow_id }] used in per_arrow mode
+    let kpPendingArrowId = null;
+
+    function isActiveEventPerArrowMode() {
+      return Boolean(appMode === 'private' && activeEventData && activeEventData.event && normalizeSessionMode(activeEventData.event.mode) === 'per_arrow');
+    }
+
+    function getActiveKeypadArrowSet(archerName) {
+      const ev = activeEventData && activeEventData.event;
+      const allSets = (activeHubGear && Array.isArray(activeHubGear.arrow_sets)) ? activeHubGear.arrow_sets : [];
+      if (ev && ev.arrow_set_id) {
+        const found = allSets.find(a => a.arrow_set_id === ev.arrow_set_id);
+        if (found) return found;
+      }
+      const archerSets = getArcherArrowSets(activeHubGear, archerName);
+      if (archerSets.length > 0) return archerSets[0];
+      return { arrow_set_id: null, name: 'Default (#1–#12)', arrow_ids: [...DEFAULT_ARROW_IDS] };
+    }
+
     function openKeypadForArcher(participantId) {
       if (!activeEventData || !activeEventData.event) return;
       const p = (activeEventData.participants || []).find(a => a.id === participantId);
@@ -5207,6 +5575,16 @@
       kpParticipantId = participantId;
       const existingEnd = (p.scores || []).find(s => s.round_number === activeRound && s.end_number === activeEnd);
       kpArrowsBuffer = existingEnd && Array.isArray(existingEnd.arrows) ? [...existingEnd.arrows] : [];
+      kpPendingArrowId = null;
+      if (isActiveEventPerArrowMode()) {
+        if (existingEnd && Array.isArray(existingEnd.arrow_entries) && existingEnd.arrow_entries.length > 0) {
+          kpEntriesBuffer = existingEnd.arrow_entries.map(e => ({ score: String(e.score), arrow_id: e.arrow_id || null }));
+        } else {
+          kpEntriesBuffer = kpArrowsBuffer.map(score => ({ score: String(score), arrow_id: null }));
+        }
+      } else {
+        kpEntriesBuffer = [];
+      }
 
       document.getElementById('archery-keypad-sheet').classList.remove('hidden');
       renderScoringSubview();
@@ -5216,6 +5594,8 @@
     function closeKeypad() {
       kpParticipantId = null;
       kpArrowsBuffer = [];
+      kpEntriesBuffer = [];
+      kpPendingArrowId = null;
       const sheet = document.getElementById('archery-keypad-sheet');
       if (sheet) sheet.classList.add('hidden');
       if (pendingLiveEventData) {
@@ -5230,6 +5610,7 @@
       const ev = activeEventData.event;
       const p = (activeEventData.participants || []).find(a => a.id === kpParticipantId);
       if (!p) return;
+      const perArrowMode = isActiveEventPerArrowMode();
 
       const targetState = getEffectiveTargetFace(p.initial_target, activeEnd, ev.ends_per_round, ev.swap_top_bottom);
       const kpAvHolder = document.getElementById('kp-avatar-holder');
@@ -5237,26 +5618,99 @@
       document.getElementById('kp-bale-badge').textContent = `${p.bale_number}${p.position}`;
       document.getElementById('kp-archer-name').textContent = p.name;
       document.getElementById('kp-archer-meta').textContent =
-        `End ${activeEnd}/${ev.ends_per_round} • ${p.lane} Lane • ${targetState.current} Target${targetState.swapped ? ' (Swapped)' : ''}`;
+        `End ${activeEnd}/${ev.ends_per_round} • ${p.lane} Lane • ${targetState.current} Target${targetState.swapped ? ' (Swapped)' : ''}${perArrowMode ? ' • # Per-Arrow ID' : ''}`;
 
-      // Auto-sort buffer descending on every keystroke
-      kpArrowsBuffer = sortArrowsClient(kpArrowsBuffer, ev.scoring_type);
+      if (perArrowMode) {
+        kpArrowsBuffer = sortArrowsClient(kpEntriesBuffer.map(e => e.score), ev.scoring_type);
+      } else {
+        kpArrowsBuffer = sortArrowsClient(kpArrowsBuffer, ev.scoring_type);
+      }
       const endTotal = calcEndTotalClient(kpArrowsBuffer, ev.scoring_type);
       document.getElementById('kp-end-total').textContent = endTotal;
+
+      const sortHintEl = document.getElementById('kp-sort-hint');
+      if (sortHintEl) {
+        sortHintEl.textContent = perArrowMode ? 'Any pulling order' : 'Auto-sorted Hi→Lo';
+      }
 
       // Render arrow slots
       let slotsHtml = '';
       for (let i = 0; i < ev.arrows_per_end; i++) {
-        const val = kpArrowsBuffer[i] || '';
-        const isNextSlot = i === kpArrowsBuffer.length;
-        const badgeStyle = getArrowBadgeStyle(val, ev.scoring_type);
-        slotsHtml += `
-          <div class="w-11 h-11 rounded-xl border-2 flex items-center justify-center text-base font-mono transition ${val ? badgeStyle : (isNextSlot ? 'border-amber-400 bg-slate-900 text-amber-400 animate-pulse' : 'border-slate-800 bg-slate-900 text-slate-600')}">
-            ${val || (isNextSlot ? '?' : '·')}
-          </div>
-        `;
+        if (perArrowMode) {
+          const entry = kpEntriesBuffer[i] || null;
+          const isPendingSlot = !entry && i === kpEntriesBuffer.length && kpPendingArrowId;
+          const isNextSlot = !entry && i === kpEntriesBuffer.length;
+          const needsId = entry && !entry.arrow_id;
+          const badgeStyle = entry ? getArrowBadgeStyle(entry.score, ev.scoring_type) : '';
+          slotsHtml += `
+            <div class="min-w-[52px] h-11 px-1.5 rounded-xl border-2 flex flex-col items-center justify-center font-mono leading-tight transition ${
+              entry
+                ? (needsId ? 'border-amber-400 bg-slate-900 text-amber-300' : badgeStyle)
+                : (isPendingSlot ? 'border-emerald-400 bg-slate-900 text-emerald-300 animate-pulse' : (isNextSlot ? 'border-amber-400 bg-slate-900 text-amber-400' : 'border-slate-800 bg-slate-900 text-slate-600'))
+            }">
+              ${entry
+                ? `<span class="text-sm font-black">${entry.score}</span><span class="text-[9px] font-extrabold opacity-85">${entry.arrow_id ? '#' + escapeHtml(entry.arrow_id) : '#?'}</span>`
+                : (isPendingSlot ? `<span class="text-[11px] font-black">#${escapeHtml(kpPendingArrowId)}</span><span class="text-[9px]">score?</span>` : `<span class="text-sm">${isNextSlot ? '?' : '·'}</span>`)}
+            </div>
+          `;
+        } else {
+          const val = kpArrowsBuffer[i] || '';
+          const isNextSlot = i === kpArrowsBuffer.length;
+          const badgeStyle = getArrowBadgeStyle(val, ev.scoring_type);
+          slotsHtml += `
+            <div class="w-11 h-11 rounded-xl border-2 flex items-center justify-center text-base font-mono transition ${val ? badgeStyle : (isNextSlot ? 'border-amber-400 bg-slate-900 text-amber-400 animate-pulse' : 'border-slate-800 bg-slate-900 text-slate-600')}">
+              ${val || (isNextSlot ? '?' : '·')}
+            </div>
+          `;
+        }
       }
       document.getElementById('kp-arrow-slots').innerHTML = slotsHtml;
+
+      // Render Per-Arrow ID chip strip if in per_arrow mode
+      const aidSection = document.getElementById('kp-arrow-id-section');
+      if (aidSection) {
+        if (perArrowMode) {
+          aidSection.classList.remove('hidden');
+          const aset = getActiveKeypadArrowSet(p.name);
+          const setLbl = document.getElementById('kp-arrow-set-label');
+          if (setLbl) setLbl.textContent = aset.name || '';
+          const untagged = kpEntriesBuffer.find(e => !e.arrow_id);
+          const promptEl = document.getElementById('kp-arrow-id-prompt');
+          if (promptEl) {
+            promptEl.textContent = untagged
+              ? `Tap Arrow # for the ${untagged.score} you entered:`
+              : kpPendingArrowId
+                ? `Arrow #${kpPendingArrowId} selected — tap its score below:`
+                : kpEntriesBuffer.length >= ev.arrows_per_end
+                  ? 'All arrows tagged — tap Save!'
+                  : 'Tap Arrow # then Score (or Score then #):';
+          }
+          const usedMap = new Map();
+          kpEntriesBuffer.forEach(e => { if (e.arrow_id) usedMap.set(e.arrow_id, e.score); });
+          const idGrid = document.getElementById('kp-arrow-id-grid');
+          if (idGrid) {
+            idGrid.innerHTML = (aset.arrow_ids || DEFAULT_ARROW_IDS).map(aid => {
+              const safeAid = escapeHtml(aid).replace(/'/g, "\\'");
+              const isPending = kpPendingArrowId === aid;
+              const usedScore = usedMap.get(aid);
+              const cls = isPending
+                ? 'bg-emerald-500 text-slate-950 border-emerald-400 ring-2 ring-emerald-400/40'
+                : usedScore
+                  ? 'bg-slate-950 text-slate-500 border-slate-800 opacity-50'
+                  : 'bg-slate-950 hover:bg-slate-800 text-slate-200 border-slate-700';
+              return `
+                <button type="button" onclick="keypadPickArrowId('${safeAid}')"
+                  class="keypad-btn h-9 rounded-lg border font-mono text-xs font-extrabold transition flex flex-col items-center justify-center leading-none ${cls}">
+                  <span>#${escapeHtml(aid)}</span>
+                  ${usedScore ? `<span class="text-[9px] opacity-80">${escapeHtml(usedScore)}</span>` : ''}
+                </button>
+              `;
+            }).join('');
+          }
+        } else {
+          aidSection.classList.add('hidden');
+        }
+      }
 
       // Render keypad buttons based on scoring_type
       const fmt = FORMAT_META[ev.scoring_type] || FORMAT_META.USAA_10;
@@ -5275,11 +5729,47 @@
       }).join('');
     }
 
+    function keypadPickArrowId(arrowId) {
+      if (!activeEventData || !kpParticipantId || !isActiveEventPerArrowMode()) return;
+      const aid = String(arrowId || '').trim();
+      if (!aid) return;
+      const maxArrows = activeEventData.event.arrows_per_end;
+
+      // If user tapped a score first, attach this arrow ID to the first untagged slot
+      const untagged = kpEntriesBuffer.find(e => !e.arrow_id);
+      if (untagged) {
+        if (kpEntriesBuffer.some(e => e.arrow_id === aid)) return;
+        untagged.arrow_id = aid;
+        kpPendingArrowId = null;
+        renderKeypadModal();
+        return;
+      }
+
+      // If already scored in this end, remove it so user can re-score it cleanly
+      const existingIdx = kpEntriesBuffer.findIndex(e => e.arrow_id === aid);
+      if (existingIdx >= 0) {
+        kpEntriesBuffer.splice(existingIdx, 1);
+        kpPendingArrowId = aid;
+        renderKeypadModal();
+        return;
+      }
+
+      if (kpEntriesBuffer.length >= maxArrows) return;
+      kpPendingArrowId = kpPendingArrowId === aid ? null : aid;
+      renderKeypadModal();
+    }
+
     function keypadPress(keyVal) {
       if (!activeEventData || !kpParticipantId) return;
       const maxArrows = activeEventData.event.arrows_per_end;
+      if (isActiveEventPerArrowMode()) {
+        if (kpEntriesBuffer.length >= maxArrows) return;
+        kpEntriesBuffer.push({ score: keyVal, arrow_id: kpPendingArrowId || null });
+        kpPendingArrowId = null;
+        renderKeypadModal();
+        return;
+      }
       if (kpArrowsBuffer.length >= maxArrows) {
-        // Replace lowest arrow or ignore if full; let's ignore if full unless user hits Undo/Clear
         return;
       }
       kpArrowsBuffer.push(keyVal);
@@ -5288,6 +5778,15 @@
     }
 
     function keypadBackspace() {
+      if (isActiveEventPerArrowMode()) {
+        if (kpPendingArrowId) {
+          kpPendingArrowId = null;
+        } else if (kpEntriesBuffer.length > 0) {
+          kpEntriesBuffer.pop();
+        }
+        renderKeypadModal();
+        return;
+      }
       if (kpArrowsBuffer.length > 0) {
         kpArrowsBuffer.pop();
         renderKeypadModal();
@@ -5296,6 +5795,8 @@
 
     function keypadClear() {
       kpArrowsBuffer = [];
+      kpEntriesBuffer = [];
+      kpPendingArrowId = null;
       renderKeypadModal();
     }
 
@@ -5453,7 +5954,17 @@
       const currentArcherId = kpParticipantId;
       const p = (activeEventData.participants || []).find(a => a.id === currentArcherId);
       if (!p) return;
-      const arrowsToSave = sortArrowsClient([...kpArrowsBuffer], ev.scoring_type);
+      const perArrowMode = isActiveEventPerArrowMode();
+      if (perArrowMode && kpEntriesBuffer.some(e => !e.arrow_id)) {
+        alert('Please tag each scored arrow with its Arrow # before saving.');
+        return;
+      }
+      const normalizedEntries = perArrowMode
+        ? normalizeArrowEntries(kpEntriesBuffer, ev.scoring_type)
+        : null;
+      const arrowsToSave = normalizedEntries
+        ? normalizedEntries.map(e => e.score)
+        : sortArrowsClient([...kpArrowsBuffer], ev.scoring_type);
       const endTotal = calcEndTotalClient(arrowsToSave, ev.scoring_type);
       const fmt = FORMAT_META[ev.scoring_type] || FORMAT_META.USAA_10;
       const maxVal = ev.scoring_type && ev.scoring_type.startsWith('NFAA') ? 5 : 10;
@@ -5476,6 +5987,8 @@
         roundNumber: activeRound,
         endNumber: activeEnd,
         arrows: arrowsToSave,
+        arrowEntries: normalizedEntries,
+        scoringType: ev.scoring_type,
         endTotal,
         xCount,
         tenCount,
@@ -6096,13 +6609,15 @@
             isMidpoint
           });
 
+          const endArrowEntries = s && Array.isArray(s.arrow_entries) ? s.arrow_entries : null;
           let arrowChips = '';
           for (let i = 0; i < ev.arrows_per_end; i++) {
             const val = arrows[i] || '';
+            const aid = endArrowEntries && endArrowEntries[i] && endArrowEntries[i].arrow_id ? endArrowEntries[i].arrow_id : null;
             const styleClass = getArrowBadgeStyle(val, ev.scoring_type);
             arrowChips += `
-              <span class="inline-flex w-6 h-6 rounded-md border items-center justify-center text-[11px] font-mono ${styleClass}">
-                ${val || '·'}
+              <span class="inline-flex ${aid ? 'px-1.5 min-w-[34px]' : 'w-6'} h-6 rounded-md border items-center justify-center gap-0.5 text-[11px] font-mono ${styleClass}">
+                <span>${val || '·'}</span>${aid ? `<span class="text-[8px] font-bold opacity-80">#${escapeHtml(aid)}</span>` : ''}
               </span>
             `;
           }
@@ -7011,6 +7526,9 @@
           activePrivateHub.id,
           activePrivateHub.linked_archers || ['Long', 'Weijia']
         );
+        if (analyticsRawData && analyticsRawData.hubGear) {
+          activeHubGear = normalizeHubGear(analyticsRawData.hubGear);
+        }
         renderAnalyticsArcherTabs();
         renderAnalyticsDashboard();
         if (analyticsViewEl) animateReveal(analyticsViewEl);
@@ -7413,6 +7931,8 @@
       renderChart4RingDist(primary);
 
       renderAnalyticsTargetPatternSection(computeFilteredArcherStats(rawTarget, 'ALL'));
+      renderEquipmentComparisonSection(rawTarget);
+      renderPerArrowReportSection(rawTarget);
     }
 
     let expandedJournalTargetKey = null;
@@ -9489,6 +10009,665 @@
       if (!confirm('Remove the saved target pattern from this session?')) return;
       await persistTargetPatternChange(null);
     }
+
+    // ========================================================================
+    // EQUIPMENT PRESETS, COMPARISON & PER-ARROW SCORE DIAGNOSTICS
+    // ========================================================================
+    let eqCompareSelectedIds = [];
+    let eqModalCloneSourceId = null;
+    let eqModalTargetArcher = '';
+    let paExpandedArrowId = null;
+
+    function getActiveGearArcherName() {
+      if (analyticsRawData && analyticsRawData.archers && selectedAnalyticsArcher && analyticsRawData.archers[selectedAnalyticsArcher]) {
+        return analyticsRawData.archers[selectedAnalyticsArcher].name;
+      }
+      const linked = (activePrivateHub && Array.isArray(activePrivateHub.linked_archers) && activePrivateHub.linked_archers.length > 0)
+        ? activePrivateHub.linked_archers
+        : ['Long Ma'];
+      return linked[0] || 'Long Ma';
+    }
+
+    function setNewEventScoringMode(mode) {
+      const clean = normalizeSessionMode(mode);
+      const hidden = document.getElementById('new-ev-mode');
+      if (hidden) hidden.value = clean;
+      const stdBtn = document.getElementById('new-ev-mode-standard');
+      const paBtn = document.getElementById('new-ev-mode-per_arrow');
+      if (stdBtn) {
+        stdBtn.className = clean === 'standard'
+          ? 'bg-amber-500/15 border border-amber-400/60 text-amber-300 rounded-xl px-2.5 py-2 text-xs font-extrabold flex items-center justify-center gap-1 transition'
+          : 'bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold flex items-center justify-center gap-1 transition';
+      }
+      if (paBtn) {
+        paBtn.className = clean === 'per_arrow'
+          ? 'bg-emerald-500/15 border border-emerald-400/60 text-emerald-300 rounded-xl px-2.5 py-2 text-xs font-extrabold flex items-center justify-center gap-1 transition'
+          : 'bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold flex items-center justify-center gap-1 transition';
+      }
+      const row = document.getElementById('new-ev-arrowset-row');
+      if (row) row.classList.toggle('hidden', clean !== 'per_arrow');
+      if (clean === 'per_arrow') populateNewEventArrowSetSelect();
+    }
+
+    function populateNewEventArrowSetSelect() {
+      const sel = document.getElementById('new-ev-arrow-set-id');
+      if (!sel) return;
+      const sets = (activeHubGear && Array.isArray(activeHubGear.arrow_sets))
+        ? activeHubGear.arrow_sets.filter(a => !a.archived)
+        : [];
+      if (sets.length === 0) {
+        sel.innerHTML = `<option value="">Default (#1–#12)</option>`;
+      } else {
+        sel.innerHTML = sets.map(a => `<option value="${escapeHtml(a.arrow_set_id)}">${escapeHtml(a.name)}</option>`).join('');
+      }
+    }
+
+    function renderHubUntaggedSetupBanner() {
+      const banner = document.getElementById('hub-untagged-setup-banner');
+      if (!banner) return;
+      if (appMode !== 'private' || !activePrivateHub) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const allPresets = (activeHubGear && Array.isArray(activeHubGear.setup_profiles))
+        ? activeHubGear.setup_profiles.filter(s => !s.archived)
+        : [];
+      if (allPresets.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const untaggedTargets = [];
+      (hubData.events || []).forEach(ev => {
+        (ev.participant_summaries || []).forEach(ps => {
+          const archerPresets = getArcherSetupProfiles(activeHubGear, ps.name);
+          if (!ps.setup_id && archerPresets.length > 0) {
+            untaggedTargets.push({ eventId: ev.id, participantId: ps.id, archerName: ps.name });
+          }
+        });
+      });
+      if (untaggedTargets.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="space-y-0.5 min-w-0">
+          <div class="font-extrabold text-white">${untaggedTargets.length} loaded session entry${untaggedTargets.length === 1 ? '' : ' entries'} without an Equipment Preset</div>
+          <p class="text-[11px] text-slate-400">Tag past Practice, League, or Competition sessions in 1 click for Equipment Comparison.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <select id="hub-backfill-setup-select" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-300">
+            ${allPresets.map(sp => `<option value="${escapeHtml(sp.setup_id)}" ${sp.is_default ? 'selected' : ''}>${escapeHtml(sp.name)}${sp.owner_name ? ' (' + escapeHtml(sp.owner_name) + ')' : ''}</option>`).join('')}
+          </select>
+          <button type="button" id="btn-hub-backfill-apply" onclick="handleBulkAssignHubSetup()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs transition whitespace-nowrap">
+            Tag All Untagged
+          </button>
+        </div>
+      `;
+    }
+
+    async function handleHubSessionSetupChange(eventId, participantId, archerName, setupId) {
+      if (!activePrivateHub) return;
+      const cleanSetupId = setupId ? String(setupId).trim() : null;
+      // Optimistically update local hubData
+      (hubData.events || []).forEach(ev => {
+        if (ev.id !== eventId) return;
+        (ev.participant_summaries || []).forEach(ps => {
+          if ((participantId && ps.id === participantId) || sameArcher(ps.name, archerName)) {
+            ps.setup_id = cleanSetupId;
+          }
+        });
+      });
+      renderEventsHub();
+      try {
+        await updatePrivateParticipantSetup(activePrivateHub.id, eventId, {
+          participantId,
+          archerName,
+          setupId: cleanSetupId
+        });
+        if (analyticsRawData && analyticsRawData.archers) {
+          Object.values(analyticsRawData.archers).forEach(arch => {
+            if (!sameArcher(arch.name, archerName)) return;
+            (arch.sessions || []).forEach(s => {
+              if (s.event_id === eventId) s.setup_id = cleanSetupId;
+            });
+          });
+        }
+      } catch (err) {
+        console.error('Failed to update session preset:', err);
+        alert('Could not save equipment preset. Make sure you are signed in to this Private Hub.');
+      }
+    }
+
+    async function handleBulkAssignHubSetup() {
+      if (!activePrivateHub) return;
+      const sel = document.getElementById('hub-backfill-setup-select');
+      const setupId = sel ? sel.value : '';
+      if (!setupId) return;
+      const preset = (activeHubGear.setup_profiles || []).find(s => s.setup_id === setupId);
+      const targets = [];
+      (hubData.events || []).forEach(ev => {
+        (ev.participant_summaries || []).forEach(ps => {
+          if (ps.setup_id) return;
+          if (preset && preset.owner_key && !sameArcher(ps.name, preset.owner_name || preset.owner_key)) return;
+          targets.push({ eventId: ev.id, participantId: ps.id, archerName: ps.name });
+        });
+      });
+      if (targets.length === 0) return;
+      const btn = document.getElementById('btn-hub-backfill-apply');
+      if (btn) { btn.disabled = true; btn.textContent = 'Tagging...'; }
+      try {
+        await bulkAssignPrivateSetup(activePrivateHub.id, targets, setupId);
+        targets.forEach(t => {
+          const ev = (hubData.events || []).find(e => e.id === t.eventId);
+          if (!ev) return;
+          (ev.participant_summaries || []).forEach(ps => {
+            if ((t.participantId && ps.id === t.participantId) || sameArcher(ps.name, t.archerName)) {
+              ps.setup_id = setupId;
+            }
+          });
+        });
+        renderEventsHub();
+      } catch (err) {
+        console.error('Bulk setup tag failed:', err);
+        alert('Failed to tag untagged sessions: ' + (err && err.message ? err.message : err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Tag All Untagged'; }
+      }
+    }
+
+    function openEquipmentPresetModal(cloneFromId = null) {
+      eqModalCloneSourceId = cloneFromId || null;
+      eqModalTargetArcher = getActiveGearArcherName();
+      const src = cloneFromId
+        ? (activeHubGear.setup_profiles || []).find(s => s.setup_id === cloneFromId)
+        : null;
+      const titleEl = document.getElementById('eq-modal-title');
+      const subEl = document.getElementById('eq-modal-sub');
+      if (titleEl) {
+        titleEl.innerHTML = `<i class="fa-solid fa-sliders text-sky-400"></i><span>${src ? 'Clone &amp; Tweak Preset' : 'New Equipment Preset'} (${escapeHtml(eqModalTargetArcher)})</span>`;
+      }
+      if (subEl) {
+        subEl.textContent = src
+          ? `Creates a new preset version from "${src.name}" so past session history stays intact.`
+          : 'Presets auto-tag your new Practice, League, and Competition sessions.';
+      }
+      document.getElementById('eq-pm-name').value = src ? `${src.name} (v2)` : '';
+      document.getElementById('eq-pm-riser').value = src ? (src.riser || '') : '';
+      document.getElementById('eq-pm-weight').value = src ? (src.draw_weight_otf || '') : '';
+      document.getElementById('eq-pm-weights-desc').value = src ? (src.weights_desc || '') : '';
+      document.getElementById('eq-pm-arrows').value = src ? (src.arrows || '') : '';
+      document.getElementById('eq-pm-rest').value = src ? (src.rest_plunger || '') : '';
+      document.getElementById('eq-pm-string').value = src ? (src.string || '') : '';
+      document.getElementById('eq-pm-notes').value = src ? (src.notes || '') : '';
+      document.getElementById('eq-pm-default').checked = true;
+      document.getElementById('equipment-preset-modal').classList.remove('hidden');
+    }
+
+    function closeEquipmentPresetModal() {
+      const m = document.getElementById('equipment-preset-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function saveEquipmentPresetModal() {
+      if (!activePrivateHub) return;
+      const name = String(document.getElementById('eq-pm-name')?.value || '').trim();
+      if (!name) {
+        alert('Please enter a preset name.');
+        return;
+      }
+      const makeDefault = Boolean(document.getElementById('eq-pm-default')?.checked);
+      const ownerName = eqModalTargetArcher || getActiveGearArcherName();
+      const ownerKey = archerDirectory.key(ownerName);
+      const now = new Date().toISOString();
+
+      const nextSetups = (activeHubGear.setup_profiles || []).map(s => ({ ...s }));
+      if (makeDefault) {
+        nextSetups.forEach(s => {
+          if (!s.owner_key || archerDirectory.key(s.owner_key) === ownerKey) s.is_default = false;
+        });
+      }
+      const created = normalizeSetupProfile({
+        setup_id: `setup_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+        owner_key: ownerKey,
+        owner_name: ownerName,
+        name,
+        riser: document.getElementById('eq-pm-riser')?.value || '',
+        draw_weight_otf: document.getElementById('eq-pm-weight')?.value || '',
+        weights_desc: document.getElementById('eq-pm-weights-desc')?.value || '',
+        arrows: document.getElementById('eq-pm-arrows')?.value || '',
+        rest_plunger: document.getElementById('eq-pm-rest')?.value || '',
+        string: document.getElementById('eq-pm-string')?.value || '',
+        notes: document.getElementById('eq-pm-notes')?.value || '',
+        is_default: makeDefault,
+        archived: false,
+        created_at: now,
+        updated_at: now
+      }, ownerName);
+      nextSetups.push(created);
+
+      const btn = document.getElementById('btn-save-eq-preset');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const res = await savePrivateHubGear(activePrivateHub.id, {
+          setup_profiles: nextSetups,
+          arrow_sets: activeHubGear.arrow_sets || []
+        });
+        activeHubGear = res.gear;
+        eqCompareSelectedIds = [...new Set([...eqCompareSelectedIds.slice(-1), created.setup_id])];
+        closeEquipmentPresetModal();
+        renderEquipmentComparisonSection();
+        renderEventsHub();
+      } catch (err) {
+        console.error('Failed to save equipment preset:', err);
+        alert('Could not save preset. Make sure you are signed in to this Private Hub.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Preset'; }
+      }
+    }
+
+    async function setEquipmentPresetDefault(setupId) {
+      if (!activePrivateHub) return;
+      const ownerName = getActiveGearArcherName();
+      const ownerKey = archerDirectory.key(ownerName);
+      const nextSetups = (activeHubGear.setup_profiles || []).map(s => {
+        if (!s.owner_key || archerDirectory.key(s.owner_key) === ownerKey) {
+          return { ...s, is_default: s.setup_id === setupId, updated_at: new Date().toISOString() };
+        }
+        return s;
+      });
+      try {
+        const res = await savePrivateHubGear(activePrivateHub.id, {
+          setup_profiles: nextSetups,
+          arrow_sets: activeHubGear.arrow_sets || []
+        });
+        activeHubGear = res.gear;
+        renderEquipmentComparisonSection();
+        renderEventsHub();
+      } catch (err) {
+        console.error('Failed to update default preset:', err);
+        alert('Could not update default preset.');
+      }
+    }
+
+    function openArrowSetModal() {
+      const nameInput = document.getElementById('aset-modal-name');
+      if (nameInput) nameInput.value = '';
+      document.getElementById('arrow-set-modal').classList.remove('hidden');
+    }
+
+    function closeArrowSetModal() {
+      const m = document.getElementById('arrow-set-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function saveArrowSetModal() {
+      if (!activePrivateHub) return;
+      const name = String(document.getElementById('aset-modal-name')?.value || '').trim();
+      if (!name) {
+        alert('Please enter an arrow set name.');
+        return;
+      }
+      const count = Math.max(3, Math.min(24, parseInt(document.getElementById('aset-modal-count')?.value, 10) || 12));
+      const arrowIds = Array.from({ length: count }, (_, i) => String(i + 1));
+      const ownerName = getActiveGearArcherName();
+      const ownerKey = archerDirectory.key(ownerName);
+      const now = new Date().toISOString();
+
+      const created = normalizeArrowSet({
+        arrow_set_id: `aset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+        owner_key: ownerKey,
+        owner_name: ownerName,
+        name,
+        arrow_ids: arrowIds,
+        archived: false,
+        created_at: now,
+        updated_at: now
+      }, ownerName);
+
+      const nextSets = [...(activeHubGear.arrow_sets || []), created];
+      const btn = document.getElementById('btn-save-arrow-set');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const res = await savePrivateHubGear(activePrivateHub.id, {
+          setup_profiles: activeHubGear.setup_profiles || [],
+          arrow_sets: nextSets
+        });
+        activeHubGear = res.gear;
+        closeArrowSetModal();
+        populateNewEventArrowSetSelect();
+        const newSel = document.getElementById('new-ev-arrow-set-id');
+        if (newSel) newSel.value = created.arrow_set_id;
+        renderPerArrowReportSection();
+      } catch (err) {
+        console.error('Failed to save arrow set:', err);
+        alert('Could not save arrow set. Make sure you are signed in to this Private Hub.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Arrow Set'; }
+      }
+    }
+
+    function toggleCompareSetupSelection(setupId) {
+      if (eqCompareSelectedIds.includes(setupId)) {
+        if (eqCompareSelectedIds.length > 1) {
+          eqCompareSelectedIds = eqCompareSelectedIds.filter(id => id !== setupId);
+        }
+      } else {
+        eqCompareSelectedIds = [...eqCompareSelectedIds, setupId];
+      }
+      renderEquipmentComparisonSection();
+    }
+
+    function renderEquipmentComparisonSection(rawTargetArg = null) {
+      const rawTarget = rawTargetArg || getSelectedAnalyticsArcherRaw();
+      const emptyEl = document.getElementById('eq-cmp-empty');
+      const contentEl = document.getElementById('eq-cmp-content');
+      if (!emptyEl || !contentEl) return;
+
+      const archerName = rawTarget ? rawTarget.name : getActiveGearArcherName();
+      const setups = getArcherSetupProfiles(activeHubGear, archerName);
+      if (setups.length === 0) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      let selectedIds = eqCompareSelectedIds.filter(id => setups.some(s => s.setup_id === id));
+      if (selectedIds.length === 0) {
+        selectedIds = setups.slice(0, Math.min(2, setups.length)).map(s => s.setup_id);
+        eqCompareSelectedIds = selectedIds;
+      }
+
+      const chipsEl = document.getElementById('eq-cmp-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = setups.map((sp, idx) => {
+          const isSel = selectedIds.includes(sp.setup_id);
+          const col = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
+          const safeId = escapeHtml(sp.setup_id).replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="toggleCompareSetupSelection('${safeId}')"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ${isSel ? 'bg-slate-800 text-white border-amber-500/60 shadow-sm' : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'}">
+              <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${col}"></span>
+              <span>${escapeHtml(sp.name)}</span>
+              ${sp.is_default ? '<span class="text-emerald-400 text-[10px]">★</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const chosenSetups = setups.filter(s => selectedIds.includes(s.setup_id));
+      const catFilter = document.getElementById('eq-cmp-cat-filter')?.value || 'ALL';
+      const winVal = document.getElementById('eq-cmp-window-filter')?.value || 'ALL';
+      let cutoffDate = '';
+      if (winVal !== 'ALL') {
+        const d = new Date();
+        d.setDate(d.getDate() - Number(winVal));
+        cutoffDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const cmp = buildEquipmentComparison(rawTarget ? (rawTarget.sessions || []) : [], chosenSetups, {
+        categoryFilter: catFilter,
+        cutoffDate
+      });
+
+      const diffEl = document.getElementById('eq-cmp-diff-banner');
+      if (diffEl) {
+        if (chosenSetups.length < 2) {
+          diffEl.innerHTML = `<div class="text-slate-400">Select 2 or more presets above to compare scores and highlight gear differences.</div>`;
+        } else {
+          const diffHtml = cmp.fieldDiffs.diffs.length > 0
+            ? cmp.fieldDiffs.diffs.map(d => `<strong class="text-white">${escapeHtml(d.label)}:</strong> ${d.values.map(v => escapeHtml(v)).join(' vs ')}`).join(' · ')
+            : 'Tracked specs match across selected presets (check Notes for crawl/tune differences).';
+          diffEl.innerHTML = `
+            <div class="font-extrabold text-sky-300">What Differs Between Selected Presets</div>
+            <div class="text-slate-300">${diffHtml}</div>
+            ${cmp.fieldDiffs.same.length > 0 ? `<div class="text-[11px] text-slate-400">Identical: ${escapeHtml(cmp.fieldDiffs.same.join(', '))}</div>` : ''}
+          `;
+        }
+      }
+
+      const metricsWrap = document.getElementById('eq-cmp-metrics-wrap');
+      if (metricsWrap) {
+        const base = cmp.rows[0];
+        metricsWrap.innerHTML = `
+          <table class="w-full text-[11px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-2">Preset</th>
+                <th class="py-1.5 pr-2">Sample</th>
+                <th class="py-1.5 pr-2">Norm / 300</th>
+                <th class="py-1.5 pr-2">Avg</th>
+                <th class="py-1.5 pr-2">SD</th>
+                <th class="py-1.5 pr-2">9+ %</th>
+                <th class="py-1.5 pr-2">≤7 %</th>
+                <th class="py-1.5">P50 / P90</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono divide-y divide-slate-800/70">
+              ${cmp.rows.map((r, i) => {
+                const delta = i > 0 && base && base.arrows > 0 && r.arrows > 0 ? Number((r.norm300 - base.norm300).toFixed(1)) : null;
+                return `
+                  <tr>
+                    <td class="py-2 pr-2 font-sans">
+                      <div class="flex items-center gap-1.5 font-bold text-white">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.color}"></span>
+                        <span>${escapeHtml(r.setup.name)}</span>
+                      </div>
+                      ${r.lowSample ? '<div class="text-[10px] text-amber-400 font-semibold">Low sample (&lt; 90 arr)</div>' : ''}
+                    </td>
+                    <td class="py-2 pr-2 text-slate-300">${r.sessionCount}s · ${r.arrows}a</td>
+                    <td class="py-2 pr-2 font-black text-white">
+                      ${r.arrows > 0 ? r.norm300.toFixed(1) : '—'}
+                      ${delta !== null ? `<div class="text-[10px] ${delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${delta >= 0 ? '+' : ''}${delta.toFixed(1)}</div>` : ''}
+                    </td>
+                    <td class="py-2 pr-2 text-amber-300 font-bold">${r.arrows > 0 ? r.avg.toFixed(2) : '—'}</td>
+                    <td class="py-2 pr-2 text-slate-300">${r.sd !== null ? r.sd.toFixed(2) : '—'}</td>
+                    <td class="py-2 pr-2 text-slate-300">${r.arrows > 0 ? r.goldPct.toFixed(0) + '%' : '—'}</td>
+                    <td class="py-2 pr-2 text-slate-300">${r.arrows > 0 ? r.lowPct.toFixed(1) + '%' : '—'}</td>
+                    <td class="py-2 text-slate-300">${r.avgP50 !== null ? `${r.avgP50}/${r.avgP90}r` : '—'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const legendEl = document.getElementById('eq-cmp-trend-legend');
+      if (legendEl) {
+        legendEl.innerHTML = cmp.rows.map(r => `
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${r.color}"></span>
+            <span>${escapeHtml(r.setup.name)}</span>
+          </span>
+        `).join('');
+      }
+
+      const svgWrap = document.getElementById('eq-cmp-trend-svg-wrap');
+      const readoutEl = document.getElementById('eq-cmp-trend-readout');
+      if (svgWrap) {
+        svgWrap.innerHTML = buildEquipmentTrendSvg(cmp.timelinePoints);
+        svgWrap.querySelectorAll('.eq-trend-dot').forEach(dot => {
+          const show = () => {
+            const pt = cmp.timelinePoints[Number(dot.dataset.eqPt)];
+            if (!pt || !readoutEl) return;
+            readoutEl.innerHTML = `<strong class="text-white">${escapeHtml(pt.date)} · ${escapeHtml(pt.event_name)}</strong> (${escapeHtml(pt.category)}) · Preset: <strong class="text-sky-300">${escapeHtml(pt.setup_name)}</strong> · Score: <strong class="text-emerald-400">${pt.total_score}</strong> · Avg: <strong class="text-amber-300">${pt.avg_per_arrow.toFixed(2)}</strong>`;
+          };
+          dot.addEventListener('mouseenter', show);
+          dot.addEventListener('click', show);
+        });
+      }
+
+      const mgrEl = document.getElementById('eq-presets-manager-list');
+      if (mgrEl) {
+        const allSess = rawTarget ? (rawTarget.sessions || []) : [];
+        mgrEl.innerHTML = setups.map(sp => {
+          const cnt = allSess.filter(s => s.setup_id === sp.setup_id).length;
+          const safeId = escapeHtml(sp.setup_id).replace(/'/g, "\\'");
+          return `
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white flex flex-wrap items-center gap-1.5">
+                    <span>${escapeHtml(sp.name)}</span>
+                    ${sp.is_default ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">Default</span>' : ''}
+                  </div>
+                  <div class="text-[10px] text-slate-400">${cnt} tagged session${cnt === 1 ? '' : 's'}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openEquipmentPresetModal('${safeId}')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-sky-300 transition">Clone &amp; Tweak</button>
+                  ${!sp.is_default ? `<button type="button" onclick="setEquipmentPresetDefault('${safeId}')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300 transition">Set Default</button>` : ''}
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80 flex flex-wrap gap-x-3 gap-y-0.5">
+                ${sp.riser ? `<span>Riser: <strong class="text-slate-200">${escapeHtml(sp.riser)}</strong></span>` : ''}
+                ${sp.draw_weight_otf ? `<span>OTF: <strong class="text-slate-200">${escapeHtml(sp.draw_weight_otf)}</strong></span>` : ''}
+                ${sp.weights_desc ? `<span>Weights: <strong class="text-slate-200">${escapeHtml(sp.weights_desc)}</strong></span>` : ''}
+                ${sp.arrows ? `<span>Arrows: <strong class="text-slate-200">${escapeHtml(sp.arrows)}</strong></span>` : ''}
+                ${sp.notes ? `<span class="w-full text-[10px] italic">Notes: ${escapeHtml(sp.notes)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function togglePerArrowRowExpand(arrowId) {
+      paExpandedArrowId = paExpandedArrowId === arrowId ? null : arrowId;
+      renderPerArrowReportSection();
+    }
+
+    function renderPerArrowReportSection(rawTargetArg = null) {
+      const rawTarget = rawTargetArg || getSelectedAnalyticsArcherRaw();
+      const emptyEl = document.getElementById('pa-empty');
+      const contentEl = document.getElementById('pa-content');
+      const badgeEl = document.getElementById('pa-pool-badge');
+      const asetSel = document.getElementById('pa-arrowset-select');
+      if (!emptyEl || !contentEl) return;
+
+      const archerName = rawTarget ? rawTarget.name : getActiveGearArcherName();
+      const arrowSets = getArcherArrowSets(activeHubGear, archerName);
+      if (asetSel) {
+        const prev = asetSel.value;
+        if (arrowSets.length === 0) {
+          asetSel.innerHTML = `<option value="">All Tagged Arrows (#1–#12)</option>`;
+        } else {
+          asetSel.innerHTML = arrowSets.map(a => `<option value="${escapeHtml(a.arrow_set_id)}">${escapeHtml(a.name)}</option>`).join('');
+          if (arrowSets.some(a => a.arrow_set_id === prev)) asetSel.value = prev;
+        }
+      }
+      const selectedSet = arrowSets.find(a => a.arrow_set_id === (asetSel ? asetSel.value : '')) || null;
+      const winMode = document.getElementById('pa-window-select')?.value || 'ALL';
+      const minShots = Math.max(1, parseInt(document.getElementById('pa-min-shots')?.value, 10) || 8);
+
+      const report = buildPerArrowReport(rawTarget ? (rawTarget.sessions || []) : [], selectedSet, {
+        minShots,
+        windowMode: winMode
+      });
+
+      if (badgeEl) badgeEl.textContent = `${report.totalTaggedShots} shots`;
+      if (report.totalTaggedShots === 0) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      const compRows = report.rows.filter(r => r.tier === 'Competition');
+      const inspRows = report.rows.filter(r => r.tier === 'Inspect');
+      const summaryEl = document.getElementById('pa-summary-banner');
+      if (summaryEl) {
+        const compAvgDelta = compRows.length > 0 ? compRows.reduce((s, r) => s + r.meanDelta, 0) / compRows.length : 0;
+        summaryEl.innerHTML = `
+          <div class="font-extrabold text-white">Quiver Summary (${report.sessionCount} session${report.sessionCount === 1 ? '' : 's'} · ${report.totalTaggedShots} tagged arrows)</div>
+          <p class="text-[11px] text-slate-300">
+            ${compRows.length > 0 ? `<strong class="text-emerald-400">${compRows.length} Competition arrows</strong> (${compRows.map(r => '#' + escapeHtml(r.arrow_id)).join(', ')}) average <strong>+${compAvgDelta.toFixed(2)} pts/arrow</strong> vs session mean.` : 'Keep logging Per-Arrow ID ends to unlock Competition quiver tiers.'}
+            ${inspRows.length > 0 ? ` <strong class="text-rose-400">${inspRows.length} Inspect</strong> (${inspRows.map(r => `#${escapeHtml(r.arrow_id)} (${r.meanDelta.toFixed(2)})`).join(', ')}) — check nock, vanes, or spin.` : ''}
+          </p>
+        `;
+      }
+
+      const svgWrap = document.getElementById('pa-diverging-svg-wrap');
+      if (svgWrap) svgWrap.innerHTML = buildPerArrowDivergingSvg(report.byIdRows, report.minShots);
+
+      const bucketEl = document.getElementById('pa-bucket-summary');
+      if (bucketEl) {
+        bucketEl.innerHTML = `
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-black font-mono text-emerald-400 text-sm">${report.counts.competition}</div>
+            <div class="text-slate-400">Competition</div>
+          </div>
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-black font-mono text-amber-300 text-sm">${report.counts.practice}</div>
+            <div class="text-slate-400">Practice</div>
+          </div>
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="font-black font-mono text-rose-400 text-sm">${report.counts.inspect}</div>
+            <div class="text-slate-400">Inspect</div>
+          </div>
+        `;
+      }
+
+      const tbody = document.getElementById('pa-table-body');
+      if (tbody) {
+        tbody.innerHTML = report.rows.map(r => {
+          const isExp = paExpandedArrowId === r.arrow_id;
+          const safeAid = escapeHtml(r.arrow_id).replace(/'/g, "\\'");
+          const tierCls = r.tier === 'Competition'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : r.tier === 'Inspect'
+              ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+              : r.tier === 'Practice'
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                : 'bg-slate-800 text-slate-400 border-slate-700';
+          return `
+            <tr onclick="togglePerArrowRowExpand('${safeAid}')" class="cursor-pointer hover:bg-slate-900/70 transition ${isExp ? 'bg-slate-900' : ''}">
+              <td class="py-1.5 pr-2 font-mono font-extrabold text-white">#${escapeHtml(r.arrow_id)}</td>
+              <td class="py-1.5 pr-2 font-mono text-slate-300">${r.shots}</td>
+              <td class="py-1.5 pr-2 font-mono font-bold text-white">${r.shots > 0 ? r.avg.toFixed(2) : '—'}</td>
+              <td class="py-1.5 pr-2 font-mono font-extrabold ${r.shots < report.minShots ? 'text-slate-400' : (r.meanDelta >= 0 ? 'text-emerald-400' : 'text-rose-400')}">${r.shots > 0 ? (r.meanDelta >= 0 ? '+' : '') + r.meanDelta.toFixed(2) : '—'}</td>
+              <td class="py-1.5 pr-2 font-mono text-slate-300">${r.sd !== null ? r.sd.toFixed(2) : '—'}</td>
+              <td class="py-1.5 pr-2 font-mono text-slate-300">${r.shots > 0 ? r.goldPct + '%' : '—'}</td>
+              <td class="py-1.5 pr-2 font-mono text-slate-300">${r.shots > 0 ? r.lowPct + '%' : '—'}</td>
+              <td class="py-1.5">
+                <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${tierCls}">
+                  ${r.tier === 'Need Data' ? `Need ${report.minShots - r.shots}` : r.tier}
+                </span>
+              </td>
+            </tr>
+            ${isExp ? `
+              <tr class="bg-slate-900/60">
+                <td colspan="8" class="p-2 text-[11px] font-mono text-slate-300">
+                  <span class="font-sans font-bold text-white mr-2">Ring Split (#${escapeHtml(r.arrow_id)}):</span>
+                  X:${r.dist.X} · 10:${r.dist['10']} · 9:${r.dist['9']} · 8:${r.dist['8']} · ≤7:${r.dist.low}
+                </td>
+              </tr>
+            ` : ''}
+          `;
+        }).join('');
+      }
+    }
+
+    Object.assign(window, {
+      keypadPickArrowId,
+      setNewEventScoringMode,
+      handleHubSessionSetupChange,
+      handleBulkAssignHubSetup,
+      openEquipmentPresetModal,
+      closeEquipmentPresetModal,
+      saveEquipmentPresetModal,
+      setEquipmentPresetDefault,
+      openArrowSetModal,
+      closeArrowSetModal,
+      saveArrowSetModal,
+      toggleCompareSetupSelection,
+      renderEquipmentComparisonSection,
+      togglePerArrowRowExpand,
+      renderPerArrowReportSection
+    });
 
     function bootScoringPage() {
       injectLoadingStyles();

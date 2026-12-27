@@ -29,6 +29,7 @@ import {
   normalizeLinkedArcherMatch,
   leagueNotesMap,
   leagueTargetPatternsMap,
+  leagueSetupIdsMap,
   linkedArcherNames,
   isTestLeagueEventName,
   sortEventsNewestFirst,
@@ -43,7 +44,12 @@ import {
   buildLeagueHubCard,
   buildArcherAnalytics,
   createMergedPager
-} from "./scoring-data.js?v=20261208a";
+} from "./scoring-data.js?v=20261226b";
+import {
+  normalizeHubGear,
+  normalizeSessionMode,
+  normalizeArrowEntries
+} from "./equipment-diagnostics.js?v=20261226b";
 
 // Same SDK version as firebase-config.js; loaded only when the Private Hub needs it.
 const FIREBASE_AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -1128,12 +1134,31 @@ function isPermissionDenied(err) {
 }
 
 function hubSummary(data, fallbackId) {
+  const gear = normalizeHubGear(data);
   return {
     id: data.id || fallbackId,
     name: data.name,
     linked_archers: linkedArcherNames(Array.isArray(data.linked_archers) ? data.linked_archers : ["Long", "Weijia"]),
-    passkeys: Array.isArray(data.passkeys) ? data.passkeys : []
+    passkeys: Array.isArray(data.passkeys) ? data.passkeys : [],
+    setup_profiles: gear.setup_profiles,
+    arrow_sets: gear.arrow_sets
   };
+}
+
+export async function getPrivateHubGear(hubId = "long_weijia") {
+  const snap = await getDoc(doc(db, "private_hubs", hubId));
+  return normalizeHubGear(snap.exists() ? snap.data() : {});
+}
+
+export async function savePrivateHubGear(hubId = "long_weijia", gear = {}) {
+  const clean = normalizeHubGear(gear);
+  const now = new Date().toISOString();
+  await updateDoc(doc(db, "private_hubs", hubId), {
+    setup_profiles: clean.setup_profiles,
+    arrow_sets: clean.arrow_sets,
+    updated_at: now
+  });
+  return { success: true, gear: clean };
 }
 
 // Hubs get a `generation` when they are secured (new hubs, or by
@@ -1425,14 +1450,17 @@ export async function getPrivateScoringEventsHub(hubId = "long_weijia", linkedAr
   linkedArchers = linkedArcherNames(linkedArchers);
   const now = new Date();
   const batchSize = Math.min(30, Math.max(5, pageSize));
-  const [rosterDocs, notesSnap] = await Promise.all([
+  const [rosterDocs, notesSnap, hubSnap] = await Promise.all([
     loadRosterDocs().catch(() => []),
-    getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId))).catch(() => null)
+    getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId))).catch(() => null),
+    getDoc(doc(db, "private_hubs", hubId)).catch(() => null)
   ]);
+  const hubGear = normalizeHubGear(hubSnap && hubSnap.exists() ? hubSnap.data() : {});
   const rosterBadges = rosterAvatarsByArcher(rosterDocs);
   const leagueNotesDocs = notesSnap ? docList(notesSnap) : [];
   const notesMap = leagueNotesMap(leagueNotesDocs);
   const targetPatternsMap = leagueTargetPatternsMap(leagueNotesDocs);
+  const setupIdsMap = leagueSetupIdsMap(leagueNotesDocs);
 
   const privateSource = pagedEventSource({
     batchSize,
@@ -1457,7 +1485,7 @@ export async function getPrivateScoringEventsHub(hubId = "long_weijia", linkedAr
       const locked = new Set(real.filter(e => leagueEventLockFields(e, now).is_locked).map(e => e.id));
       const ends = await endsForParticipants(parts, "end_scores", "event_participants", p => locked.has(p.event_id));
       return real
-        .map(ev => buildSyncedLeagueCard(ev, parts.filter(p => p.event_id === ev.id), ends, { rosterBadges, linkedArchers, notesMap, targetPatternsMap, now }))
+        .map(ev => buildSyncedLeagueCard(ev, parts.filter(p => p.event_id === ev.id), ends, { rosterBadges, linkedArchers, notesMap, targetPatternsMap, setupIdsMap, now }))
         .filter(Boolean);
     }
   });
@@ -1483,6 +1511,7 @@ export async function getPrivateScoringEventsHub(hubId = "long_weijia", linkedAr
   );
 
   return hubPage(pager, firstEvents, {
+    hubGear,
     roster: Array.from(rosterMap.values()),
     rsvpImport: {
       date: new Date().toISOString().slice(0, 10),
@@ -1500,6 +1529,7 @@ export async function createPrivateScoringEvent(hubId = "long_weijia", { event, 
   const now = new Date().toISOString();
   const eventId = event.id || `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const balesPerGroup = Math.max(1, Number(event.bales_per_group) || 2);
+  const sessionMode = normalizeSessionMode(event.mode);
 
   const eventData = {
     id: eventId,
@@ -1508,6 +1538,8 @@ export async function createPrivateScoringEvent(hubId = "long_weijia", { event, 
     date: event.date || now.slice(0, 10),
     start_time: event.start_time || "18:00",
     session_category: event.session_category || "Practice",
+    mode: sessionMode,
+    arrow_set_id: sessionMode === "per_arrow" ? (event.arrow_set_id || null) : null,
     distance: event.distance || "18m",
     target_face: event.target_face || "Multi-color face",
     notes: event.notes || "",
@@ -1564,6 +1596,7 @@ export async function createPrivateScoringEvent(hubId = "long_weijia", { event, 
         bow_category: p.bow_category || "BAREBOW",
         avatar_id: p.avatar_id || null,
         archer_notes: p.archer_notes || "",
+        setup_id: p.setup_id || null,
         bale_number: bNum,
         position: p.position || "A",
         shooting_line: p.shooting_line || "AB",
@@ -1696,7 +1729,7 @@ export async function importPrivateScorecardSession(hubId = "long_weijia", { eve
   return { success: true, eventId, participantId: pId };
 }
 
-export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, participantId, roundNumber, endNumber, arrows, endTotal, xCount, tenCount, scoredBy, onOptimistic }) {
+export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, participantId, roundNumber, endNumber, arrows, arrowEntries = null, scoringType = "USAA_10", endTotal, xCount, tenCount, scoredBy, onOptimistic }) {
   const cleanEventId = String(eventId || "").replace(/^league:/, "");
   if (String(eventId || "").startsWith("league:")) {
     return await submitEndScore({
@@ -1714,6 +1747,9 @@ export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, pa
   }
 
   const id = `scr_${cleanEventId}_${participantId}_r${roundNumber}_e${endNumber}`;
+  const cleanEntries = Array.isArray(arrowEntries) && arrowEntries.length > 0
+    ? normalizeArrowEntries(arrowEntries, scoringType)
+    : null;
   const score = {
     id,
     hub_id: hubId,
@@ -1729,6 +1765,9 @@ export async function submitPrivateEndScore(hubId = "long_weijia", { eventId, pa
     scored_by: scoredBy || "",
     updated_at: new Date().toISOString()
   };
+  if (cleanEntries && cleanEntries.length > 0) {
+    score.arrow_entries = cleanEntries;
+  }
   return saveEndScore({
     scoresColl: "private_end_scores",
     partsColl: "private_participants",
@@ -1879,21 +1918,67 @@ export async function savePrivateTargetPattern(hubId = "long_weijia", eventId, {
   return await getPrivateEventData(eventId, hubId, linkedArchers);
 }
 
+export async function updatePrivateParticipantSetup(hubId = "long_weijia", eventId, { participantId, archerName, setupId = null }) {
+  const cleanSetupId = setupId ? String(setupId).trim() : null;
+  const now = new Date().toISOString();
+
+  if (String(eventId || "").startsWith("league:")) {
+    const rawId = String(eventId).replace(/^league:/, "");
+    const aKey = archerDirectory.key(archerName || "Long");
+    const docId = `${hubId}_${rawId}_${aKey}`;
+    await setDoc(doc(db, "private_league_notes", docId), {
+      hub_id: hubId,
+      league_event_id: rawId,
+      archer_key: aKey,
+      setup_id: cleanSetupId,
+      updated_at: now
+    }, { merge: true });
+    return { success: true, setup_id: cleanSetupId };
+  }
+
+  await updateDoc(doc(db, "private_participants", participantId), {
+    setup_id: cleanSetupId
+  });
+  await updateDoc(doc(db, "private_events", eventId), {
+    updated_at: now
+  });
+  return { success: true, setup_id: cleanSetupId };
+}
+
+export async function bulkAssignPrivateSetup(hubId = "long_weijia", targets = [], setupId = null) {
+  const cleanSetupId = setupId ? String(setupId).trim() : null;
+  const list = Array.isArray(targets) ? targets : [];
+  let updated = 0;
+  for (const part of chunk(list, 8)) {
+    await Promise.all(part.map(t =>
+      updatePrivateParticipantSetup(hubId, t.eventId, {
+        participantId: t.participantId,
+        archerName: t.archerName,
+        setupId: cleanSetupId
+      }).then(() => { updated++; })
+    ));
+  }
+  return { success: true, updated, setup_id: cleanSetupId };
+}
+
 export async function getPrivateAnalyticsData(hubId = "long_weijia", linkedArchers = ["Long", "Weijia"]) {
   linkedArchers = linkedArcherNames(linkedArchers);
   const now = new Date();
-  const [rosterDocs, privEvSnap, privPartSnap, leagueEvSnap, leaguePartSnap, leagueNotesSnap] = await Promise.all([
+  const [rosterDocs, privEvSnap, privPartSnap, leagueEvSnap, leaguePartSnap, leagueNotesSnap, hubSnap] = await Promise.all([
     loadRosterDocs().catch(() => []),
     getDocs(query(collection(db, "private_events"), where("hub_id", "==", hubId))),
     getDocs(query(collection(db, "private_participants"), where("hub_id", "==", hubId))),
     getDocs(collection(db, "scoring_events")),
     getDocs(collection(db, "event_participants")),
-    getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId)))
+    getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId))),
+    getDoc(doc(db, "private_hubs", hubId)).catch(() => null)
   ]);
+  const hubGear = normalizeHubGear(hubSnap && hubSnap.exists() ? hubSnap.data() : {});
   const rosterBadges = rosterAvatarsByArcher(rosterDocs);
   const leagueNotesDocs = docList(leagueNotesSnap);
   const notesMap = leagueNotesMap(leagueNotesDocs);
   const targetPatternsMap = leagueTargetPatternsMap(leagueNotesDocs);
+  const setupIdsMap = leagueSetupIdsMap(leagueNotesDocs);
 
   const events = [];
   const privateDatesSet = new Set();
@@ -1931,14 +2016,18 @@ export async function getPrivateAnalyticsData(hubId = "long_weijia", linkedArche
         name: dispName,
         event_id: syncedEvId,
         archer_notes: notesMap[noteKey] || "",
-        target_pattern: targetPatternsMap[noteKey] || null
+        target_pattern: targetPatternsMap[noteKey] || null,
+        setup_id: setupIdsMap[noteKey] || null
       });
       endsByParticipant[key] = leagueEnds[lp.id] || [];
     });
   });
 
   flushScoreSummaries();
-  return buildArcherAnalytics({ events, participants, endsByParticipant, rosterBadges });
+  return {
+    ...buildArcherAnalytics({ events, participants, endsByParticipant, rosterBadges }),
+    hubGear
+  };
 }
 
 // ============================================================================

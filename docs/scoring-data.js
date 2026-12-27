@@ -58,6 +58,20 @@ export function leagueTargetPatternsMap(notes = []) {
   return map;
 }
 
+export function leagueSetupIdsMap(notes = []) {
+  const map = {};
+  notes.forEach(n => {
+    if (!("setup_id" in n)) return;
+    const k = `${n.league_event_id}_${archerDirectory.key(n.archer_key)}`;
+    const stamp = String(n.updated_at || "");
+    if (!(k in map) || stamp >= (map[`${k}__at`] || "")) {
+      map[k] = n.setup_id || null;
+      map[`${k}__at`] = stamp;
+    }
+  });
+  return map;
+}
+
 // An archer's own badge (from the roster) wins over whatever a past entry saved.
 export function badgeFrom(rosterBadges, name, saved) {
   return (rosterBadges && rosterBadges.get(archerDirectory.key(name))) || saved || null;
@@ -106,14 +120,27 @@ export function buildScoreSummary(scores = [], now = new Date().toISOString()) {
   const ends = scores
     .map(s => ({ s, arrows: parseArrows(s) }))
     .filter(({ arrows }) => arrows.length > 0)
-    .map(({ s, arrows }) => ({
-      round_number: Number(s.round_number) || 1,
-      end_number: Number(s.end_number) || 1,
-      arrows: arrows.map(String),
-      end_total: Number(s.end_total) || 0,
-      x_count: Number(s.x_count) || 0,
-      ten_count: Number(s.ten_count) || 0
-    }))
+    .map(({ s, arrows }) => {
+      const entry = {
+        round_number: Number(s.round_number) || 1,
+        end_number: Number(s.end_number) || 1,
+        arrows: arrows.map(String),
+        end_total: Number(s.end_total) || 0,
+        x_count: Number(s.x_count) || 0,
+        ten_count: Number(s.ten_count) || 0
+      };
+      if (Array.isArray(s.arrow_entries) && s.arrow_entries.length > 0) {
+        entry.arrow_entries = s.arrow_entries
+          .filter(ae => ae && typeof ae === "object" && ae.score !== undefined)
+          .map(ae => ({
+            score: String(ae.score),
+            arrow_id: ae.arrow_id !== undefined && ae.arrow_id !== null && String(ae.arrow_id).trim() !== ""
+              ? String(ae.arrow_id).trim()
+              : null
+          }));
+      }
+      return entry;
+    })
     .sort(sortByRoundEnd);
   return { v: SCORE_SUMMARY_VERSION, ends, updated_at: now };
 }
@@ -319,6 +346,7 @@ export function buildPrivateLeagueEventData(raw, { rosterBadges = new Map(), lin
   const ev = { ...raw.event };
   const notesMap = leagueNotesMap(raw.notes || []);
   const targetPatternsMap = leagueTargetPatternsMap(raw.notes || []);
+  const setupIdsMap = leagueSetupIdsMap(raw.notes || []);
 
   ev.id = `league:${rawId}`;
   ev.raw_league_id = rawId;
@@ -342,7 +370,8 @@ export function buildPrivateLeagueEventData(raw, { rosterBadges = new Map(), lin
     return enrichParticipant(p, (byPart[p.id] || []).sort(sortByRoundEnd), ev.arrows_per_end, {
       bow_category: "BAREBOW",
       archer_notes: notesMap[`${rawId}_${aKey}`] || "",
-      target_pattern: targetPatternsMap[`${rawId}_${aKey}`] || null
+      target_pattern: targetPatternsMap[`${rawId}_${aKey}`] || null,
+      setup_id: setupIdsMap[`${rawId}_${aKey}`] || null
     }, ev.scoring_type);
   });
 
@@ -386,7 +415,8 @@ export function buildPrivateSessionData(raw, { rosterBadges = new Map() } = {}) 
     enrichParticipant(p, (byPart[p.id] || []).sort(sortByRoundEnd), ev.arrows_per_end, {
       bow_category: p.bow_category || "BAREBOW",
       archer_notes: p.archer_notes || "",
-      target_pattern: p.target_pattern || null
+      target_pattern: p.target_pattern || null,
+      setup_id: p.setup_id || null
     }, ev.scoring_type)
   );
 
@@ -436,7 +466,8 @@ function participantSummary(p, ends, arrowsPerEnd, note, scoringType = "USAA_10"
       nines: arrowStats.nines,
       std_dev: arrowStats.stdDev,
       archer_notes: note,
-      target_pattern: p.target_pattern || null
+      target_pattern: p.target_pattern || null,
+      setup_id: p.setup_id || null
     }
   };
 }
@@ -455,7 +486,7 @@ export function buildPrivateSessionCard(ev, parts = [], endsByParticipant = {}, 
   people.forEach(p => {
     const { stats, card } = participantSummary(p, endsByParticipant[p.id] || [], ev.arrows_per_end, String(p.archer_notes || "").trim(), ev.scoring_type);
     completedEndsCount += stats.completedEnds;
-    if (stats.arrows > 0 || card.archer_notes || card.target_pattern) participantSummaries.push(card);
+    if (stats.arrows > 0 || card.archer_notes || card.target_pattern || card.setup_id) participantSummaries.push(card);
   });
 
   const totalExpectedEnds = people.length * (ev.rounds || 1) * (ev.ends_per_round || 10);
@@ -475,7 +506,7 @@ export function buildPrivateSessionCard(ev, parts = [], endsByParticipant = {}, 
 }
 
 // A league event as a Private Hub card, or null when none of the hub's archers shot in it.
-export function buildSyncedLeagueCard(ev, parts = [], endsByParticipant = {}, { rosterBadges = new Map(), linkedArchers = [], notesMap = {}, targetPatternsMap = {}, now = new Date() } = {}) {
+export function buildSyncedLeagueCard(ev, parts = [], endsByParticipant = {}, { rosterBadges = new Map(), linkedArchers = [], notesMap = {}, targetPatternsMap = {}, setupIdsMap = {}, now = new Date() } = {}) {
   if (isTestLeagueEventName(ev.name)) return null;
   const participantSummaries = [];
   let completedEndsCount = 0;
@@ -486,7 +517,8 @@ export function buildSyncedLeagueCard(ev, parts = [], endsByParticipant = {}, { 
     const noteKey = `${ev.id}_${archerDirectory.key(canonicalName)}`;
     const note = notesMap[noteKey] || "";
     const targetPattern = targetPatternsMap[noteKey] || p.target_pattern || null;
-    const person = { ...p, name: canonicalName, avatar_id: badgeFrom(rosterBadges, canonicalName, p.avatar_id), target_pattern: targetPattern };
+    const setupId = setupIdsMap[noteKey] || p.setup_id || null;
+    const person = { ...p, name: canonicalName, avatar_id: badgeFrom(rosterBadges, canonicalName, p.avatar_id), target_pattern: targetPattern, setup_id: setupId };
     const { stats, card } = participantSummary(person, endsByParticipant[p.id] || [], ev.arrows_per_end, note, ev.scoring_type);
     if (stats.arrows > 0 || note || targetPattern) {
       activeCount++;
@@ -590,6 +622,7 @@ export function buildArcherAnalytics({ events = [], participants = [], endsByPar
         round_number: s.round_number,
         end_number: s.end_number,
         arrows: s.arrows,
+        arrow_entries: Array.isArray(s.arrow_entries) && s.arrow_entries.length > 0 ? s.arrow_entries : null,
         arrow_values: endArrowVals,
         end_total: s.end_total,
         end_avg: s.arrows.length > 0 ? Number((s.end_total / s.arrows.length).toFixed(2)) : 0,
@@ -616,6 +649,9 @@ export function buildArcherAnalytics({ events = [], participants = [], endsByPar
       event_name: ev.name,
       date: ev.date,
       session_category: ev.session_category || "Practice",
+      mode: ev.mode || "standard",
+      arrow_set_id: ev.arrow_set_id || null,
+      setup_id: p.setup_id || null,
       distance: ev.distance || "18m",
       target_face: ev.target_face || "Multi-color face",
       notes: effectiveNote,
