@@ -52,24 +52,24 @@ export function displayPbDistance(raw) {
   return clean || "18m";
 }
 
-function isStandardFullMultiColorFace(lower) {
+function isStandardMultiColorFace(lower) {
   if (!lower) return true;
-  if (/(3[-\s]?spot|5[-\s]?spot|blue\s?face|nfaa|vegas|60\s?cm|80\s?cm|122\s?cm)/.test(lower)) {
+  if (/(5[-\s]?spot|blue\s?face|nfaa|60\s?cm|80\s?cm|122\s?cm)/.test(lower)) {
     return false;
   }
-  return /(multi[-\s]?colou?r|full[-\s]?size|full\s+face|single[-\s]?spot|^40\s?cm(\s+face)?$)/.test(lower);
+  return /(multi[-\s]?colou?r|full[-\s]?size|full\s+face|single[-\s]?spot|3[-\s]?spot|vegas|^40\s?cm(\s+face)?$)/.test(lower);
 }
 
 export function normalizePbTargetFace(raw) {
   const clean = String(raw ?? "").trim().replace(/\s+/g, " ");
   const lower = clean.toLowerCase();
-  if (isStandardFullMultiColorFace(lower)) return "multi-color face";
+  if (isStandardMultiColorFace(lower)) return "multi-color face";
   return lower;
 }
 
 export function displayPbTargetFace(raw) {
   const clean = String(raw ?? "").trim().replace(/\s+/g, " ");
-  if (isStandardFullMultiColorFace(clean.toLowerCase())) return "Multi-color face";
+  if (isStandardMultiColorFace(clean.toLowerCase())) return "Multi-color face";
   return clean;
 }
 

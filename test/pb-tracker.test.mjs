@@ -51,7 +51,7 @@ test("buildPbCondition buckets by total arrows per session (30 Arr vs 60 Arr) an
   const cLeague60 = buildPbCondition({ ...baseEv, rounds: 2 }, part);
   const cLeague10x6 = buildPbCondition({ ...baseEv, ends_per_round: 10, arrows_per_end: 6 }, part);
   const cOutdoor50m = buildPbCondition({ ...baseEv, distance: "50m" }, part);
-  const cThreeSpot = buildPbCondition({ ...baseEv, target_face: "3-Spot Vertical" }, part);
+  const cOutdoor122 = buildPbCondition({ ...baseEv, target_face: "122cm Outdoor Face" }, part);
   const cOlympic = buildPbCondition(baseEv, { ...part, bow_category: "OLYMPIC_RECURVE" });
 
   // Same total arrows (10x3 vs 5x6 = 30 Arr, and 2x10x3 vs 10x6 = 60 Arr) share the same bucket
@@ -65,7 +65,7 @@ test("buildPbCondition buckets by total arrows per session (30 Arr vs 60 Arr) an
     cComp30.key,
     cLeague60.key,
     cOutdoor50m.key,
-    cThreeSpot.key,
+    cOutdoor122.key,
     cOlympic.key
   ]);
   assert.equal(distinctKeys.size, 7);
@@ -74,17 +74,19 @@ test("buildPbCondition buckets by total arrows per session (30 Arr vs 60 Arr) an
   assert.equal(formatPbConditionShort(cLeague10x3), "League · 18m · 30 Arr");
   assert.match(formatPbConditionFull(cLeague10x3), /League · USAA 10-Ring 30 Arr · 18m · Multi-color face/);
 
-  // Full-sized face and multi-color face variants unify into the same PB bucket
+  // Full-sized face, 3-spot, and multi-color face variants unify into the same PB bucket
   const cFullSized = buildPbCondition({ ...baseEv, target_face: "Full sized face" }, part);
   const cFullSizeHyphen = buildPbCondition({ ...baseEv, target_face: "Full-size 40cm face" }, part);
   const cMulticolored = buildPbCondition({ ...baseEv, target_face: "Multicolored" }, part);
   const cSingleSpot = buildPbCondition({ ...baseEv, target_face: "40cm single spot" }, part);
+  const cThreeSpot = buildPbCondition({ ...baseEv, target_face: "40cm 3-Spot Vertical" }, part);
   assert.equal(cFullSized.key, cLeague10x3.key);
   assert.equal(cFullSizeHyphen.key, cLeague10x3.key);
   assert.equal(cMulticolored.key, cLeague10x3.key);
   assert.equal(cSingleSpot.key, cLeague10x3.key);
-  assert.equal(cFullSized.targetFace, "Multi-color face");
-  assert.notEqual(cThreeSpot.key, cLeague10x3.key);
+  assert.equal(cThreeSpot.key, cLeague10x3.key);
+  assert.equal(cThreeSpot.targetFace, "Multi-color face");
+  assert.notEqual(cOutdoor122.key, cLeague10x3.key);
 
   // Odd practice sessions (not a multiple of 30 arrows) are filtered out
   const oddEv18 = { ...baseEv, id: "odd1", session_category: "Practice", ends_per_round: 6, arrows_per_end: 3 };
