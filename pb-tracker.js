@@ -72,11 +72,16 @@ export function normalizePbBowDiscipline(raw) {
   return "BAREBOW";
 }
 
+export function isValidPbArrowCount(expectedArrows) {
+  const n = Number(expectedArrows) || 0;
+  return n >= 30 && n % 30 === 0;
+}
+
 export function buildSessionLayout({ rounds = 1, endsPerRound = 10, arrowsPerEnd = 3 } = {}) {
   const r = Math.max(1, Number(rounds) || 1);
   const e = Math.max(1, Number(endsPerRound) || 10);
   const a = Math.max(1, Number(arrowsPerEnd) || 3);
-  return r > 1 ? `${r}×${e}×${a}` : `${e}×${a}`;
+  return `${r * e * a} Arr`;
 }
 
 export function maxPossibleForFormat({ scoringType = "USAA_10", rounds = 1, endsPerRound = 10, arrowsPerEnd = 3 } = {}) {
@@ -98,15 +103,15 @@ export function buildPbCondition(ev = {}, participant = {}, defaultCategory = "L
   const targetFaceNorm = normalizePbTargetFace(ev.target_face);
   const targetFaceLabel = displayPbTargetFace(ev.target_face);
   const bowDiscipline = normalizePbBowDiscipline(participant.bow_category || ev.bow_category);
-  const sessionLayout = buildSessionLayout({ rounds, endsPerRound, arrowsPerEnd });
   const expectedEnds = rounds * endsPerRound;
   const expectedArrows = expectedEnds * arrowsPerEnd;
+  const sessionLayout = `${expectedArrows} Arr`;
   const maxPossible = maxPossibleForFormat({ scoringType, rounds, endsPerRound, arrowsPerEnd });
 
   const key = [
     category.toLowerCase(),
     scoringType,
-    `${rounds}x${endsPerRound}x${arrowsPerEnd}`,
+    `${expectedArrows}arr`,
     distanceNorm,
     targetFaceNorm,
     bowDiscipline
@@ -169,6 +174,9 @@ export function buildPbEntry({
   if (!archerKey) return null;
 
   const condition = buildPbCondition(event, participant, defaultCategory);
+  // Only count standard 30-arrow increment sessions (30, 60, 90, ...); filter out odd sessions.
+  if (!isValidPbArrowCount(condition.expectedArrows)) return null;
+
   const t = scoreTotals(ends, condition.arrowsPerEnd);
   const arrowStats = computeArrowStats(ends, condition.scoringType);
   const isComplete = t.arrows >= condition.expectedArrows && t.completedEnds >= condition.expectedEnds;
@@ -388,6 +396,7 @@ export function resolveLiveParticipantPb(pbIndex, event, participant, { defaultC
   const cached = pbIndex.bySessionKey?.[sessionKey] || (rawSessionKey ? pbIndex.bySessionKey?.[rawSessionKey] : null) || null;
 
   const condition = buildPbCondition(event, participant, defaultCategory);
+  if (!isValidPbArrowCount(condition.expectedArrows)) return null;
   const arrowsShot = Number(participant.arrows_shot) || 0;
   const endsCompleted = Number(participant.ends_completed) || 0;
   const score = Number(participant.running_total) || 0;

@@ -32,7 +32,7 @@ function makeEnds(totalScore, { rounds = 1, endsPerRound = 10, arrowsPerEnd = 3,
   return ends;
 }
 
-test("buildPbCondition separates categories, exact session layouts, distances, target faces, and bow disciplines", () => {
+test("buildPbCondition buckets by total arrows per session (30 Arr vs 60 Arr) and separates categories, distances, faces, and disciplines", () => {
   const baseEv = {
     session_category: "League",
     scoring_type: "USAA_10",
@@ -45,30 +45,42 @@ test("buildPbCondition separates categories, exact session layouts, distances, t
   const part = { name: "Long Ma", bow_category: "BAREBOW" };
 
   const cLeague10x3 = buildPbCondition(baseEv, part);
-  const cPractice10x3 = buildPbCondition({ ...baseEv, session_category: "Practice" }, part);
-  const cComp10x3 = buildPbCondition({ ...baseEv, session_category: "Competition" }, part);
-  const cPractice5x6 = buildPbCondition({ ...baseEv, session_category: "Practice", ends_per_round: 5, arrows_per_end: 6 }, part);
-  const cLeague600 = buildPbCondition({ ...baseEv, rounds: 2 }, part);
+  const cLeague5x6 = buildPbCondition({ ...baseEv, ends_per_round: 5, arrows_per_end: 6 }, part);
+  const cPractice30 = buildPbCondition({ ...baseEv, session_category: "Practice" }, part);
+  const cComp30 = buildPbCondition({ ...baseEv, session_category: "Competition" }, part);
+  const cLeague60 = buildPbCondition({ ...baseEv, rounds: 2 }, part);
+  const cLeague10x6 = buildPbCondition({ ...baseEv, ends_per_round: 10, arrows_per_end: 6 }, part);
   const cOutdoor50m = buildPbCondition({ ...baseEv, distance: "50m" }, part);
   const cThreeSpot = buildPbCondition({ ...baseEv, target_face: "3-Spot Vertical" }, part);
   const cOlympic = buildPbCondition(baseEv, { ...part, bow_category: "OLYMPIC_RECURVE" });
 
-  const keys = new Set([
+  // Same total arrows (10x3 vs 5x6 = 30 Arr, and 2x10x3 vs 10x6 = 60 Arr) share the same bucket
+  assert.equal(cLeague10x3.key, cLeague5x6.key);
+  assert.equal(cLeague60.key, cLeague10x6.key);
+  assert.notEqual(cLeague10x3.key, cLeague60.key);
+
+  const distinctKeys = new Set([
     cLeague10x3.key,
-    cPractice10x3.key,
-    cComp10x3.key,
-    cPractice5x6.key,
-    cLeague600.key,
+    cPractice30.key,
+    cComp30.key,
+    cLeague60.key,
     cOutdoor50m.key,
     cThreeSpot.key,
     cOlympic.key
   ]);
-  assert.equal(keys.size, 8);
-  assert.equal(cLeague10x3.sessionLayout, "10×3");
-  assert.equal(cPractice5x6.sessionLayout, "5×6");
-  assert.equal(cLeague600.sessionLayout, "2×10×3");
-  assert.equal(formatPbConditionShort(cLeague10x3), "League · 18m · 10×3");
-  assert.match(formatPbConditionFull(cLeague10x3), /League · USAA 10-Ring 10×3 · 18m · Multi-color face/);
+  assert.equal(distinctKeys.size, 7);
+  assert.equal(cLeague10x3.sessionLayout, "30 Arr");
+  assert.equal(cLeague60.sessionLayout, "60 Arr");
+  assert.equal(formatPbConditionShort(cLeague10x3), "League · 18m · 30 Arr");
+  assert.match(formatPbConditionFull(cLeague10x3), /League · USAA 10-Ring 30 Arr · 18m · Multi-color face/);
+
+  // Odd practice sessions (not a multiple of 30 arrows) are filtered out
+  const oddEv18 = { ...baseEv, id: "odd1", session_category: "Practice", ends_per_round: 6, arrows_per_end: 3 };
+  const oddEv36 = { ...baseEv, id: "odd2", session_category: "Practice", ends_per_round: 6, arrows_per_end: 6 };
+  const oddEv45 = { ...baseEv, id: "odd3", session_category: "Practice", ends_per_round: 9, arrows_per_end: 5 };
+  assert.equal(buildPbEntry({ event: oddEv18, participant: { id: "p1", name: "Long Ma" }, ends: makeEnds(150, { endsPerRound: 6, arrowsPerEnd: 3 }), defaultCategory: "Practice" }), null);
+  assert.equal(buildPbEntry({ event: oddEv36, participant: { id: "p2", name: "Long Ma" }, ends: makeEnds(300, { endsPerRound: 6, arrowsPerEnd: 6 }), defaultCategory: "Practice" }), null);
+  assert.equal(buildPbEntry({ event: oddEv45, participant: { id: "p3", name: "Long Ma" }, ends: makeEnds(360, { endsPerRound: 9, arrowsPerEnd: 5 }), defaultCategory: "Practice" }), null);
 });
 
 test("computePbRecords marks debut as baseline (not isNewPb), flags improvements, ignores ties, and merges aliases", () => {

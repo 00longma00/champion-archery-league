@@ -311,33 +311,38 @@
     }
     .pb-card-inner {
       position: relative;
-      border-radius: 22px;
-      padding: 2px;
+      height: 100%;
+      border-radius: 16px;
+      padding: 1.5px;
       background: linear-gradient(125deg, #facc15, #f472b6, #38bdf8, #a855f7, #34d399, #facc15);
       background-size: 260% 260%;
-      animation: pbHoloShift 6.5s ease infinite;
+      animation: pbHoloShift 7s ease infinite;
       transform: rotateX(var(--rx)) rotateY(var(--ry));
       transform-style: preserve-3d;
-      transition: transform 0.16s ease-out, box-shadow 0.25s ease;
-      box-shadow: 0 10px 28px -10px rgba(168, 85, 247, 0.32), 0 4px 12px -4px rgba(56, 189, 248, 0.24);
+      transition: transform 0.14s ease-out, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px -8px rgba(168, 85, 247, 0.32), 0 3px 10px -4px rgba(56, 189, 248, 0.22);
     }
     .pb-card-shell.pb-card-spotlight .pb-card-inner {
-      animation: pbHoloShift 6.5s ease infinite, pbSpotlightPulse 1.4s ease-in-out 2;
+      animation: pbHoloShift 7s ease infinite, pbSpotlightPulse 1.4s ease-in-out 2;
     }
     .pb-card-face {
       position: relative;
-      border-radius: 20px;
+      height: 100%;
+      border-radius: 14.5px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       background:
-        radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.18), transparent 36%),
-        radial-gradient(circle at 12% 94%, rgba(56, 189, 248, 0.14), transparent 40%),
-        linear-gradient(155deg, #ffffff 0%, #fdf8ff 48%, #f4fbff 100%);
+        radial-gradient(circle at 92% 8%, rgba(250, 204, 21, 0.14), transparent 42%),
+        radial-gradient(circle at 8% 92%, rgba(56, 189, 248, 0.12), transparent 44%),
+        linear-gradient(160deg, #ffffff 0%, #fefaff 55%, #f5fbff 100%);
     }
     html[data-site-theme="nyc_2027"] .pb-card-face {
       background:
-        radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.18), transparent 38%),
-        radial-gradient(circle at 14% 94%, rgba(56, 189, 248, 0.18), transparent 42%),
-        linear-gradient(155deg, #0d122b 0%, #161036 52%, #0c1b33 100%);
+        radial-gradient(circle at 92% 8%, rgba(250, 204, 21, 0.14), transparent 44%),
+        radial-gradient(circle at 10% 92%, rgba(56, 189, 248, 0.14), transparent 46%),
+        linear-gradient(160deg, #0d122b 0%, #161036 55%, #0c1b33 100%);
     }
     .pb-card-glare {
       position: absolute;
@@ -695,8 +700,8 @@
         </div>
       </section>
 
-      <!-- Responsive Scrollable Grid Feed (1 col on mobile, 2 balanced cols on md+; never misaligns when adding cards) -->
-      <div id="pb-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+      <!-- Responsive Compact Tile Grid (2 cols on phone, 3 on tablet, 4 on desktop) -->
+      <div id="pb-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 items-stretch">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -2745,12 +2750,12 @@
       getLeaguePbIndex,
       getPrivatePbIndex,
       invalidatePbCache
-    } from './firebase-adapter.js?v=20261227';
+    } from './firebase-adapter.js?v=20261227c';
     import {
       resolveLiveParticipantPb,
       formatPbConditionShort,
       formatPbConditionFull
-    } from './pb-tracker.js?v=20261227';
+    } from './pb-tracker.js?v=20261227c';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
@@ -2920,13 +2925,11 @@
       return `<svg class="${gold ? 'pb-holo-sparkle-gold' : 'pb-holo-sparkle'} ${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.3 6.7 6.7 2.3-6.7 2.3L12 19.5l-2.3-6.7L3 10.5l6.7-2.3L12 1.5z"/></svg>`;
     }
 
-    function renderPbHoloPill(delta, label = 'NEW PB') {
-      const deltaStr = Number.isFinite(Number(delta)) && Number(delta) > 0 ? `<span class="opacity-90 font-mono">+${Number(delta)}</span>` : '';
+    function renderPbHoloPill(_delta, label = 'NEW PB') {
       return `
         <span class="pb-holo-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight whitespace-nowrap shrink-0">
           <svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.3 6.7 6.7 2.3-6.7 2.3L12 19.5l-2.3-6.7L3 10.5l6.7-2.3L12 1.5z"/></svg>
           <span>${escapeHtml(label)}</span>
-          ${deltaStr}
         </span>
       `;
     }
@@ -3811,7 +3814,7 @@
       }
       if (container && appMode === 'league') {
         container.className = tab === 'pb-cards'
-          ? 'relative z-10 w-full max-w-4xl mx-auto space-y-5'
+          ? 'relative z-10 w-full max-w-5xl mx-auto space-y-5'
           : 'relative z-10 w-full max-w-2xl mx-auto space-y-5';
       }
     }
@@ -9379,14 +9382,20 @@
       });
     }
 
-    function renderPbCategoryBadgeHtml(cat) {
-      if (cat === 'Competition') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35 whitespace-nowrap">🏅 Competition</span>`;
-      }
-      if (cat === 'Practice') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 whitespace-nowrap">🎯 Practice</span>`;
-      }
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap">🏆 League</span>`;
+    function formatPbShortDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return String(isoDate);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const m = months[Number(parts[1]) - 1];
+      const d = Number(parts[2]);
+      return m && d ? `${m} ${d}` : String(isoDate);
+    }
+
+    function pbCatIcon(cat) {
+      if (cat === 'Competition') return '🏅';
+      if (cat === 'Practice') return '🎯';
+      return '🏆';
     }
 
     function renderPbCardHtml(card) {
@@ -9398,178 +9407,82 @@
       const pb = pbs[activeIdx];
       const isFlipped = Boolean(pbCardsFlipped[card.archerKey]);
       const isSpotlight = pbCardsSpotlightKey && pbCardsSpotlightKey === card.archerKey;
-      const av = getAvatarForArcher(card.name, card.avatarId);
       const safeKey = escapeHtml(card.archerKey).replace(/'/g, "\\'");
-      const safeEventId = (!pb.isPrivateSource && pb.eventId) ? escapeHtml(pb.eventId).replace(/'/g, "\\'") : '';
-      const goldLabel = pb.condition && pb.condition.scoringType && pb.condition.scoringType.startsWith('NFAA') ? 'X/5/4' : 'X/10/9';
-      const goldSplit = `${pb.xCount || 0}/${pb.pureTenCount || 0}/${pb.nineCount || 0}`;
-      const sdText = pb.stdDev !== null && pb.stdDev !== undefined ? `σ ${Number(pb.stdDev).toFixed(2)}` : '';
-
-      const condTabsHtml = pbs.length > 1
-        ? `
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-              <span class="font-bold">PB Conditions (${pbs.length})</span>
-              <span class="truncate max-w-[170px]">${escapeHtml(pb.eventName || '')}</span>
-            </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              ${pbs.map((item, idx) => {
-                const active = idx === activeIdx;
-                const catShort = item.condition.category === 'Competition' ? 'Comp' : item.condition.category;
-                const label = `${catShort} · ${item.condition.distance} · ${item.condition.sessionLayout}${item.condition.scoringType.startsWith('NFAA') ? ' · NFAA' : ''}`;
-                return `
-                  <button type="button" onclick="selectPbCardCondition('${safeKey}', ${idx})"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'pb-holo-pill border-transparent'
-                        : 'bg-slate-950/75 text-slate-300 border-slate-700 hover:border-fuchsia-400/60'
-                    }">
-                    ${escapeHtml(label)}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `
-        : `
-          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
-            <span class="truncate">📅 ${escapeHtml(pb.eventName || 'League Night')}</span>
-            ${safeEventId ? `<button type="button" onclick="openEventWorkspace('${safeEventId}', 'leaderboard')" class="text-fuchsia-400 hover:underline font-bold shrink-0">View Event →</button>` : ''}
-          </div>
-        `;
-
-      const gearSummary = pb.equipment && pb.equipment.name
-        ? [pb.equipment.riser, pb.equipment.draw_weight_otf, pb.equipment.arrows].filter(Boolean).join(' · ')
-        : '';
+      const divLabel = getBowCategoryMeta(card.bowDiscipline).label.replace(' Recurve', '');
+      const dateShort = formatPbShortDate(pb.date);
 
       const frontBody = `
-        <div class="pb-card-hero rounded-2xl p-3.5 space-y-2.5 relative overflow-hidden">
-          <span class="absolute top-2 right-3 pointer-events-none pb-twinkle-2">${renderPbSparkleSvg('w-4 h-4', true)}</span>
-          <span class="absolute bottom-2 right-12 pointer-events-none pb-float-1">${renderPbSparkleSvg('w-3 h-3', false)}</span>
-
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              ${renderPbCategoryBadgeHtml(pb.condition.category)}
-              ${pb.isNewPb && pb.delta > 0
-                ? renderPbHoloPill(pb.delta, 'PB')
-                : `<span class="pb-holo-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black">✦ PB</span>`}
+        <!-- Top: Avatar + Name + Flip -->
+        <div class="relative z-10 flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative shrink-0">
+              <div class="pb-holo-avatar-wrap">
+                <div class="pb-holo-avatar-ring"></div>
+                <div class="relative z-10">${renderArcherAvatarCircle(card.name, card.avatarId, 'w-8 h-8')}</div>
+              </div>
+              <span class="absolute -top-1 -right-1 pointer-events-none pb-twinkle-1 z-20">${renderPbSparkleSvg('w-2.5 h-2.5', true)}</span>
             </div>
-            <span class="text-[11px] font-mono font-bold text-slate-400">${escapeHtml(pb.date || '')}</span>
-          </div>
-
-          <div class="flex items-end justify-between gap-3">
             <div class="min-w-0">
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-3xl sm:text-4xl font-black tracking-tight text-emerald-400 leading-none">${pb.score}</span>
-                <span class="text-xs font-mono font-bold text-slate-400">/ ${pb.maxPossible}</span>
-              </div>
-              <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
-                ${pb.prevPb !== null && pb.prevPb !== undefined ? `<span>Prev <strong class="font-mono text-white">${pb.prevPb}</strong> ·</span>` : ''}
-                <span>Avg <strong class="font-mono text-white">${Number(pb.avgPerArrow || 0).toFixed(2)}</strong></span>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[10px] font-bold uppercase text-slate-400">${goldLabel}</div>
-              <div class="text-xs sm:text-sm font-black font-mono text-amber-300">${goldSplit}</div>
-              ${sdText ? `<div class="text-[10px] font-mono text-slate-400">${sdText}</div>` : ''}
+              <div class="text-xs font-extrabold text-white truncate leading-tight">${escapeHtml(card.name)}</div>
+              <div class="text-[11px] text-slate-400 truncate leading-tight">${escapeHtml(divLabel)}</div>
             </div>
           </div>
-
-          <div class="pt-2 border-t border-slate-800/40 flex flex-wrap gap-1.5">
-            <span class="bg-slate-950/80 border border-slate-700/80 px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-200">📐 ${escapeHtml(pb.condition.scoringLabel)} · ${escapeHtml(pb.condition.sessionLayout)}</span>
-            <span class="bg-slate-950/80 border border-slate-700/80 px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-200">📏 ${escapeHtml(pb.condition.distance)}</span>
-            <span class="bg-slate-950/80 border border-slate-700/80 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-300">🎯 ${escapeHtml(pb.condition.targetFace)}</span>
-          </div>
+          ${pbs.length > 1 ? `
+            <button type="button" onclick="togglePbCardFlip('${safeKey}')" title="Flip to see all PBs"
+              class="bg-slate-950/80 border border-slate-700 hover:border-fuchsia-400 px-1.5 py-0.5 rounded-md text-[11px] font-bold text-slate-200 transition cursor-pointer shrink-0 leading-none">
+              ⇄
+            </button>
+          ` : ''}
         </div>
 
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[11px] font-extrabold text-white truncate">🏹 ${escapeHtml(pb.equipment && pb.equipment.name ? pb.equipment.name : getBowCategoryMeta(pb.condition.bowDiscipline).label)}</div>
-            <div class="text-[10px] text-slate-400 truncate">${escapeHtml(gearSummary || getBowCategoryMeta(pb.condition.bowDiscipline).subtitle)}</div>
+        <!-- Center: Clean PB Score -->
+        <div class="relative z-10 py-2 flex items-baseline justify-between gap-1.5">
+          <div class="flex items-baseline gap-1 min-w-0">
+            <span class="text-2xl sm:text-3xl font-black tracking-tight text-emerald-400 leading-none">${pb.score}</span>
+            <span class="text-[11px] font-mono text-slate-400">/${pb.maxPossible}</span>
           </div>
-          ${safeEventId && pbs.length > 1 ? `<button type="button" onclick="openEventWorkspace('${safeEventId}', 'leaderboard')" class="text-[11px] font-bold text-fuchsia-400 hover:underline shrink-0">Event →</button>` : ''}
+          <span class="text-[11px] font-bold text-amber-300 shrink-0 whitespace-nowrap">${pbCatIcon(pb.condition.category)} ${escapeHtml(pb.condition.category === 'Competition' ? 'Comp' : pb.condition.category)}</span>
         </div>
 
-        ${condTabsHtml}
+        <!-- Bottom: Single Clean Condition Line -->
+        <div class="relative z-10 pt-1.5 border-t border-slate-800/40 flex items-center justify-between gap-1.5 text-[11px] text-slate-400">
+          <span class="truncate font-medium">${escapeHtml(pb.condition.distance)} · ${escapeHtml(pb.condition.sessionLayout)}</span>
+          <span class="shrink-0">${escapeHtml(dateShort)}</span>
+        </div>
       `;
 
       const backBody = `
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-400">All PBs · League, Comp &amp; Practice (${pbs.length})</span>
-            <span class="text-[11px] text-slate-400 shrink-0">Tap to feature</span>
-          </div>
-          <div class="space-y-2">
-            ${pbs.map((item, idx) => `
-              <div onclick="selectPbCardConditionAndFront('${safeKey}', ${idx})"
-                class="bg-slate-950/85 border border-slate-800 hover:border-fuchsia-400/60 rounded-xl p-2.5 cursor-pointer transition space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                    ${renderPbCategoryBadgeHtml(item.condition.category)}
-                    <span class="text-xs font-bold text-white">${escapeHtml(item.condition.distance)} · ${escapeHtml(item.condition.sessionLayout)}</span>
-                  </div>
-                  <div class="flex items-baseline gap-1 shrink-0">
-                    <span class="text-base font-black text-emerald-400">${item.score}</span>
-                    <span class="text-[11px] font-mono text-slate-400">/${item.maxPossible}</span>
-                    ${item.isNewPb && item.delta > 0 ? `<span class="text-[11px] font-mono font-bold text-fuchsia-400">+${item.delta}</span>` : ''}
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400">
-                  <span class="truncate">${escapeHtml(item.condition.scoringLabel)} · ${escapeHtml(item.condition.targetFace)}</span>
-                  <span class="font-mono shrink-0">${escapeHtml(item.date || '')}</span>
-                </div>
-                ${item.equipment && item.equipment.name ? `
-                  <div class="text-[10px] text-slate-400 truncate">🏹 ${escapeHtml(item.equipment.name)}</div>
-                ` : ''}
+        <div class="relative z-10 flex items-center justify-between gap-1.5 pb-1.5 border-b border-slate-800/40">
+          <span class="text-xs font-extrabold text-fuchsia-400 truncate">${escapeHtml(card.name)}</span>
+          <button type="button" onclick="togglePbCardFlip('${safeKey}')" title="Back to front"
+            class="bg-slate-950/80 border border-slate-700 hover:border-fuchsia-400 px-1.5 py-0.5 rounded-md text-[11px] font-bold text-slate-200 transition cursor-pointer shrink-0 leading-none">
+            ↩
+          </button>
+        </div>
+        <div class="relative z-10 space-y-1.5 flex-1 pt-1.5">
+          ${pbs.map((item, idx) => `
+            <button type="button" onclick="selectPbCardConditionAndFront('${safeKey}', ${idx})"
+              class="w-full text-left bg-slate-950/80 border border-slate-800 hover:border-fuchsia-400/60 rounded-lg px-2 py-1.5 cursor-pointer transition space-y-0.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-white truncate">${pbCatIcon(item.condition.category)} ${escapeHtml(item.condition.distance)} · ${escapeHtml(item.condition.sessionLayout)}</span>
+                <span class="text-[11px] font-black text-emerald-400 shrink-0">${item.score}<span class="font-normal text-slate-400">/${item.maxPossible}</span></span>
               </div>
-            `).join('')}
-          </div>
+              <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+                <span class="truncate">${escapeHtml((item.equipment && item.equipment.name) || item.condition.targetFace)}</span>
+                <span class="shrink-0">${escapeHtml(formatPbShortDate(item.date))}</span>
+              </div>
+            </button>
+          `).join('')}
         </div>
       `;
 
       return `
         <article class="pb-card-shell ${isSpotlight ? 'pb-card-spotlight' : ''}" data-pb-card-archer="${escapeHtml(card.archerKey)}">
           <div class="pb-card-inner">
-            <div class="pb-card-face p-4 space-y-3">
+            <div class="pb-card-face p-2.5 sm:p-3">
               <div class="pb-holo-sheen"></div>
               <div class="pb-card-glare"></div>
-
-              <span class="absolute top-3 right-12 pointer-events-none pb-twinkle-1 z-10">${renderPbSparkleSvg('w-3.5 h-3.5', false)}</span>
-              <span class="absolute top-12 right-4 pointer-events-none pb-twinkle-3 z-10">${renderPbSparkleSvg('w-3 h-3', true)}</span>
-
-              <!-- Card Header -->
-              <div class="relative z-10 flex items-start justify-between gap-2.5">
-                <div class="flex items-center gap-3 min-w-0 flex-1">
-                  ${renderPbHoloAvatarCircle(card.name, card.avatarId, 'w-12 h-12')}
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <h3 class="text-base font-black text-white truncate">${escapeHtml(card.name)}</h3>
-                      ${card.hasRecentNewPb ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 leading-none">NEW</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                      ${renderBowCategoryBadge(card.bowDiscipline, 'sm')}
-                      ${(av.species && av.species !== 'Cat Archer' && av.species !== 'Dog Archer' && av.species !== 'New Archer')
-                        ? `<span class="text-[11px] text-slate-400 truncate">${av.emoji} ${escapeHtml(av.species)}</span>`
-                        : ''}
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-col items-end gap-1 shrink-0">
-                  <span class="text-[11px] font-mono font-bold text-slate-400">${escapeHtml(card.cardNo || '')}</span>
-                  ${pbs.length > 1 ? `
-                    <button type="button" onclick="togglePbCardFlip('${safeKey}')"
-                      class="bg-slate-950/80 border border-slate-700 hover:border-fuchsia-400 px-2 py-1 rounded-lg text-[11px] font-bold text-slate-200 transition cursor-pointer whitespace-nowrap">
-                      ${isFlipped ? '↩ Front' : `⇄ All (${pbs.length})`}
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-
-              <!-- Card Body -->
-              <div class="relative z-10 space-y-3">
-                ${isFlipped ? backBody : frontBody}
-              </div>
+              ${isFlipped ? backBody : frontBody}
             </div>
           </div>
         </article>
