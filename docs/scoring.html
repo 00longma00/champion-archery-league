@@ -189,6 +189,197 @@
     .shadow-2xl, .shadow-xl, .shadow-lg {
       box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
     }
+
+    /* ======================================================================
+       HOLOGRAPHIC PERSONAL BEST (PB) SPARKLING HIGHLIGHTS & ARCHER PB CARDS
+       ====================================================================== */
+    @keyframes pbHoloShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes pbHoloSheen {
+      0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      18%  { opacity: 0.9; }
+      48%  { transform: translateX(250%) skewX(-24deg); opacity: 0; }
+      100% { transform: translateX(250%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes pbHoloRingSpin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pbHoloTwinkle {
+      0%, 100% { transform: scale(0.38) rotate(0deg); opacity: 0.18; }
+      45%      { transform: scale(1.18) rotate(26deg); opacity: 1; }
+      70%      { transform: scale(0.88) rotate(42deg); opacity: 0.8; }
+    }
+    @keyframes pbHoloFloat {
+      0%   { transform: translateY(4px) scale(0.45) rotate(0deg); opacity: 0; }
+      30%  { opacity: 1; }
+      75%  { opacity: 0.85; }
+      100% { transform: translateY(-10px) scale(1.05) rotate(45deg); opacity: 0; }
+    }
+    @keyframes pbSpotlightPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.55), 0 12px 32px -8px rgba(56, 189, 248, 0.45); }
+      50%      { box-shadow: 0 0 0 6px rgba(236, 72, 153, 0), 0 16px 40px -6px rgba(168, 85, 247, 0.65); }
+    }
+
+    .pb-holo-row {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(115deg, #fefce8 0%, #fdf2f8 36%, #ecfeff 70%, #fef9c3 100%) !important;
+      background-size: 220% 220% !important;
+      animation: pbHoloShift 6s ease infinite;
+      box-shadow: inset 3px 0 0 #ec4899, inset 0 0 0 1px rgba(168, 85, 247, 0.28);
+    }
+    html[data-site-theme="nyc_2027"] .pb-holo-row {
+      background: linear-gradient(115deg, rgba(250, 204, 21, 0.16) 0%, rgba(236, 72, 153, 0.18) 38%, rgba(56, 189, 248, 0.18) 72%, rgba(168, 85, 247, 0.18) 100%) !important;
+      background-size: 220% 220% !important;
+      box-shadow: inset 3px 0 0 #e879f9, inset 0 0 22px rgba(232, 121, 249, 0.16);
+    }
+
+    .pb-holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .pb-holo-sheen::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: 0;
+      width: 44%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), rgba(232, 121, 249, 0.28), rgba(56, 189, 248, 0.28), transparent);
+      animation: pbHoloSheen 4.2s ease-in-out infinite;
+    }
+    html[data-site-theme="nyc_2027"] .pb-holo-sheen::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.26), rgba(244, 114, 182, 0.22), transparent);
+    }
+
+    .pb-holo-pill {
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #0ea5e9 100%) !important;
+      background-size: 190% 190% !important;
+      animation: pbHoloShift 4.2s ease infinite;
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.32);
+    }
+    .pb-holo-pill * {
+      color: #ffffff !important;
+    }
+
+    .pb-holo-avatar-wrap {
+      position: relative;
+      display: inline-flex;
+      border-radius: 9999px;
+      padding: 2.5px;
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.3);
+    }
+    .pb-holo-avatar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, #facc15, #f472b6, #38bdf8, #a855f7, #34d399, #facc15);
+      animation: pbHoloRingSpin 4s linear infinite;
+    }
+
+    .pb-holo-sparkle {
+      color: #e879f9;
+      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.85));
+    }
+    .pb-holo-sparkle-gold {
+      color: #facc15;
+      filter: drop-shadow(0 0 4px rgba(244, 114, 182, 0.85));
+    }
+    .pb-twinkle-1 { animation: pbHoloTwinkle 2.2s ease-in-out infinite; }
+    .pb-twinkle-2 { animation: pbHoloTwinkle 2.7s ease-in-out 0.7s infinite; }
+    .pb-twinkle-3 { animation: pbHoloTwinkle 1.9s ease-in-out 1.2s infinite; }
+    .pb-float-1   { animation: pbHoloFloat 3.1s ease-out 0.3s infinite; }
+
+    /* Scrollable Grid Feed Collector Cards */
+    .pb-card-shell {
+      perspective: 1100px;
+      --mx: 50%;
+      --my: 50%;
+      --rx: 0deg;
+      --ry: 0deg;
+      --glare-op: 0;
+      min-width: 0;
+      width: 100%;
+    }
+    .pb-card-inner {
+      position: relative;
+      border-radius: 22px;
+      padding: 2px;
+      background: linear-gradient(125deg, #facc15, #f472b6, #38bdf8, #a855f7, #34d399, #facc15);
+      background-size: 260% 260%;
+      animation: pbHoloShift 6.5s ease infinite;
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, box-shadow 0.25s ease;
+      box-shadow: 0 10px 28px -10px rgba(168, 85, 247, 0.32), 0 4px 12px -4px rgba(56, 189, 248, 0.24);
+    }
+    .pb-card-shell.pb-card-spotlight .pb-card-inner {
+      animation: pbHoloShift 6.5s ease infinite, pbSpotlightPulse 1.4s ease-in-out 2;
+    }
+    .pb-card-face {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.18), transparent 36%),
+        radial-gradient(circle at 12% 94%, rgba(56, 189, 248, 0.14), transparent 40%),
+        linear-gradient(155deg, #ffffff 0%, #fdf8ff 48%, #f4fbff 100%);
+    }
+    html[data-site-theme="nyc_2027"] .pb-card-face {
+      background:
+        radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.18), transparent 38%),
+        radial-gradient(circle at 14% 94%, rgba(56, 189, 248, 0.18), transparent 42%),
+        linear-gradient(155deg, #0d122b 0%, #161036 52%, #0c1b33 100%);
+    }
+    .pb-card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      opacity: var(--glare-op);
+      transition: opacity 0.25s ease;
+      background:
+        radial-gradient(circle 220px at var(--mx) var(--my), rgba(255, 255, 255, 0.42), transparent 62%),
+        conic-gradient(from 120deg at var(--mx) var(--my),
+          rgba(250, 204, 21, 0.16),
+          rgba(236, 72, 153, 0.18),
+          rgba(56, 189, 248, 0.2),
+          rgba(168, 85, 247, 0.18),
+          rgba(52, 211, 153, 0.16),
+          rgba(250, 204, 21, 0.16)
+        );
+      mix-blend-mode: overlay;
+    }
+    .pb-card-hero {
+      background: linear-gradient(120deg, #fefce8 0%, #fdf2f8 38%, #ecfeff 72%, #f5f3ff 100%);
+      background-size: 220% 220%;
+      animation: pbHoloShift 7s ease infinite;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+    html[data-site-theme="nyc_2027"] .pb-card-hero {
+      background: linear-gradient(120deg, rgba(250, 204, 21, 0.14) 0%, rgba(236, 72, 153, 0.16) 38%, rgba(56, 189, 248, 0.16) 72%, rgba(168, 85, 247, 0.16) 100%);
+      border: 1px solid rgba(232, 121, 249, 0.35);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pb-holo-row, .pb-holo-sheen::after, .pb-holo-pill, .pb-holo-avatar-ring,
+      .pb-twinkle-1, .pb-twinkle-2, .pb-twinkle-3, .pb-float-1,
+      .pb-card-inner, .pb-card-hero {
+        animation: none !important;
+        transition: none !important;
+      }
+      .pb-card-inner {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start p-3 sm:p-6 pb-36">
@@ -221,20 +412,25 @@
         </div>
       </div>
 
-      <!-- League Navigation Bar: Scoring, Private Hub, then separated RSVP -->
-      <div id="nav-group-league" class="flex flex-wrap items-center gap-2">
-        <button id="btn-all-events" onclick="showEventsHub()" class="hidden text-xs text-slate-300 hover:text-white transition bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+      <!-- League Navigation Bar: Scoring, PB Cards, Private Hub, then separated RSVP -->
+      <div id="nav-group-league" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btn-all-events" onclick="showEventsHub()" class="hidden text-xs text-slate-300 hover:text-white transition bg-slate-900 border border-slate-800 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <i class="fa-solid fa-layer-group text-amber-400"></i>
           <span>All Events</span>
         </button>
-        <button onclick="switchToPublicLeagueMode()" 
-                class="text-xs text-amber-300 transition bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-bold"
+        <button id="btn-league-scoring" onclick="switchToPublicLeagueMode()" 
+                class="text-xs text-amber-300 transition bg-amber-500/15 border border-amber-500/40 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-bold"
                 title="Tournament & League Live Scoring">
           <i class="fa-solid fa-bullseye text-amber-400"></i>
           <span>Scoring</span>
         </button>
+        <button id="btn-league-pb-cards" onclick="showPbCardsPage()"
+                class="text-xs text-fuchsia-300 hover:text-fuchsia-200 transition bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/40 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold shadow-sm"
+                title="Holographic Archer Personal Best Cards">
+          <span>✦ PB Cards</span>
+        </button>
         <button onclick="enterPrivateHubMode()" 
-                class="text-xs text-sky-300 hover:text-sky-200 transition bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold shadow-sm"
+                class="text-xs text-sky-300 hover:text-sky-200 transition bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold shadow-sm"
                 title="Personal practice scorecards & analytics">
           <i class="fa-solid fa-user-shield text-sky-400"></i>
           <span>Private Hub</span>
@@ -245,7 +441,7 @@
 
         <!-- Return to RSVP Tracker -->
         <a href="index.html" 
-           class="text-xs text-slate-300 hover:text-white transition bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-medium"
+           class="text-xs text-slate-300 hover:text-white transition bg-slate-900 hover:bg-slate-800 border border-slate-800 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-medium"
            title="Return to League RSVP & Lineup">
           <i class="fa-solid fa-calendar-check text-emerald-400"></i>
           <span>RSVP</span>
@@ -465,6 +661,47 @@
     </div>
 
     <!-- ================================================================== -->
+    <!-- VIEW 1B: LEAGUE ARCHER PB CARDS (HOLOGRAPHIC SCROLLABLE GRID FEED) -->
+    <!-- ================================================================== -->
+    <div id="view-pb-cards" class="hidden space-y-4">
+      <section class="relative overflow-hidden rounded-2xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-xl space-y-3.5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="pb-holo-pill inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-tight">✦ League PB Hall</span>
+              <span id="pb-cards-count-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 Archers</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Archer PB Cards</h2>
+            <p class="text-xs text-slate-400">League PB featured on the front — tap condition pills or flip any card to view all League, Competition, and Practice PBs.</p>
+          </div>
+          <button type="button" onclick="showEventsHub()"
+                  class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+            <i class="fa-solid fa-arrow-left text-amber-400"></i>
+            <span>League Events</span>
+          </button>
+        </div>
+
+        <!-- Division Filter Pills & Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-800">
+          <div id="pb-cards-division-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="relative w-full sm:w-52 shrink-0">
+            <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="pb-cards-search-input" type="search" oninput="onPbCardsSearchInput(this.value)"
+                   placeholder="Find archer..."
+                   class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-400" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Responsive Scrollable Grid Feed (1 col on mobile, 2 balanced cols on md+; never misaligns when adding cards) -->
+      <div id="pb-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
     <!-- VIEW 2: ACTIVE EVENT WORKSPACE (Tabs: Score, Leaderboard, Setup)   -->
     <!-- ================================================================== -->
     <div id="view-event" class="hidden space-y-4">
@@ -638,9 +875,10 @@
       <div id="subview-leaderboard" class="hidden space-y-4">
         <section class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-black text-white flex items-center gap-2">
+            <h3 class="text-base font-black text-white flex items-center gap-2 flex-wrap">
               <i class="fa-solid fa-trophy text-amber-400"></i>
               <span>Division Standings</span>
+              <span id="leaderboard-pb-summary-badge" class="hidden pb-holo-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black tracking-tight"></span>
             </h3>
             <button onclick="exportLeaderboardCSV()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition">
               <i class="fa-solid fa-file-csv"></i>
@@ -1997,6 +2235,7 @@
   <!-- ==================================================================== -->
   <div id="scorecard-modal" onclick="if(event.target.id==='scorecard-modal') closeArcherScorecard()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-start justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-4 sm:p-5 space-y-4 shadow-2xl my-auto">
+      <div id="sc-modal-pb-banner" class="hidden rounded-xl overflow-hidden"></div>
       <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <div id="sc-modal-cat-icon" class="w-10 h-10 rounded-xl bg-slate-950 border border-slate-700 p-1 flex items-center justify-center shrink-0"></div>
@@ -2502,8 +2741,16 @@
       getFeatureRequestCount,
       submitFeatureRequest,
       voteFeatureRequest,
-      updateFeatureRequestStatus
-    } from './firebase-adapter.js?v=20261226d';
+      updateFeatureRequestStatus,
+      getLeaguePbIndex,
+      getPrivatePbIndex,
+      invalidatePbCache
+    } from './firebase-adapter.js?v=20261227';
+    import {
+      resolveLiveParticipantPb,
+      formatPbConditionShort,
+      formatPbConditionFull
+    } from './pb-tracker.js?v=20261227';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
@@ -2589,6 +2836,111 @@
     let selectedGroupId = null;
     let activeRound = 1;
     let activeEnd = 1;
+
+    // Condition-bounded Personal Best (PB) state & Archer PB Cards view state
+    let leaguePbIndex = null;
+    let privatePbIndex = null;
+    let pbIndexLoadingPromise = null;
+    let pbCardsDivisionFilter = 'ALL';
+    let pbCardsSearchQuery = '';
+    let pbCardsSelectedIdx = {};
+    let pbCardsFlipped = {};
+    let pbCardsSpotlightKey = null;
+
+    function getActivePbIndex() {
+      return appMode === 'private' ? privatePbIndex : leaguePbIndex;
+    }
+
+    function lookupEquipmentSetup(setupId) {
+      if (!setupId || !activeHubGear || !Array.isArray(activeHubGear.setups)) return null;
+      return activeHubGear.setups.find(s => s.setup_id === setupId) || null;
+    }
+
+    function getParticipantPbInfo(ev, participant) {
+      const idx = getActivePbIndex();
+      if (!idx || !ev || !participant) return null;
+      const defaultCategory = appMode === 'private' ? (ev.session_category || 'Practice') : 'League';
+      const equipment = participant.setup_id ? lookupEquipmentSetup(participant.setup_id) : null;
+      return resolveLiveParticipantPb(idx, ev, participant, { defaultCategory, equipment });
+    }
+
+    function getHubSessionParticipantPb(ev, ps) {
+      const idx = getActivePbIndex();
+      if (!idx || !ev || !ps) return null;
+      const key = archerDirectory.key(ps.name);
+      if (!key) return null;
+      const sk = `${ev.id}__${key}`;
+      const rawSk = ev.raw_league_id ? `${ev.raw_league_id}__${key}` : null;
+      return idx.bySessionKey?.[sk] || (rawSk ? idx.bySessionKey?.[rawSk] : null) || null;
+    }
+
+    async function ensurePbIndexLoaded({ forceRefresh = false } = {}) {
+      const targetMode = appMode;
+      const hubId = activePrivateHub ? activePrivateHub.id : null;
+      const linked = activePrivateHub ? activePrivateHub.linked_archers : null;
+      if (!forceRefresh) {
+        if (targetMode === 'league' && leaguePbIndex) return leaguePbIndex;
+        if (targetMode === 'private' && privatePbIndex) return privatePbIndex;
+      }
+      if (pbIndexLoadingPromise && !forceRefresh) return pbIndexLoadingPromise;
+
+      const req = (async () => {
+        try {
+          if (targetMode === 'private' && hubId) {
+            const idx = await getPrivatePbIndex(hubId, linked || [], { forceRefresh });
+            privatePbIndex = idx;
+            return idx;
+          } else {
+            const idx = await getLeaguePbIndex({ forceRefresh });
+            leaguePbIndex = idx;
+            return idx;
+          }
+        } catch (err) {
+          console.warn('Could not load PB index:', err);
+          return null;
+        } finally {
+          if (pbIndexLoadingPromise === req) pbIndexLoadingPromise = null;
+        }
+      })();
+      pbIndexLoadingPromise = req;
+      const result = await req;
+      // Re-render whichever surface is currently visible so PB highlights pop in seamlessly
+      if (result) {
+        const vHub = document.getElementById('view-hub');
+        const vEvent = document.getElementById('view-event');
+        const vPb = document.getElementById('view-pb-cards');
+        if (vHub && !vHub.classList.contains('hidden')) renderEventsHub();
+        if (vEvent && !vEvent.classList.contains('hidden') && currentEventTab === 'leaderboard') renderLeaderboardSubview();
+        if (vPb && !vPb.classList.contains('hidden')) renderPbCardsView();
+      }
+      return result;
+    }
+
+    function renderPbSparkleSvg(cls = 'w-3.5 h-3.5', gold = false) {
+      return `<svg class="${gold ? 'pb-holo-sparkle-gold' : 'pb-holo-sparkle'} ${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.3 6.7 6.7 2.3-6.7 2.3L12 19.5l-2.3-6.7L3 10.5l6.7-2.3L12 1.5z"/></svg>`;
+    }
+
+    function renderPbHoloPill(delta, label = 'NEW PB') {
+      const deltaStr = Number.isFinite(Number(delta)) && Number(delta) > 0 ? `<span class="opacity-90 font-mono">+${Number(delta)}</span>` : '';
+      return `
+        <span class="pb-holo-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight whitespace-nowrap shrink-0">
+          <svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.3 6.7 6.7 2.3-6.7 2.3L12 19.5l-2.3-6.7L3 10.5l6.7-2.3L12 1.5z"/></svg>
+          <span>${escapeHtml(label)}</span>
+          ${deltaStr}
+        </span>
+      `;
+    }
+
+    function renderPbHoloAvatarCircle(name, explicitAvatarId, sizeClass = 'w-11 h-11') {
+      return `
+        <div class="pb-holo-avatar-wrap shrink-0">
+          <div class="pb-holo-avatar-ring"></div>
+          <div class="relative z-10">${renderArcherAvatarCircle(name, explicitAvatarId, sizeClass)}</div>
+          <span class="absolute -top-1.5 -right-1 pointer-events-none pb-twinkle-1 z-20">${renderPbSparkleSvg('w-3.5 h-3.5', true)}</span>
+          <span class="absolute -bottom-0.5 -left-1.5 pointer-events-none pb-twinkle-2 z-20">${renderPbSparkleSvg('w-2.5 h-2.5', false)}</span>
+        </div>
+      `;
+    }
 
     // Pagination state for Events Hub & Analytics Session Journal
     let hubCurrentPage = 1;
@@ -3061,6 +3413,7 @@
         activePrivateHub = saved;
         applyModeUIChrome();
         document.getElementById('view-private-auth').classList.add('hidden');
+        document.getElementById('view-pb-cards')?.classList.add('hidden');
         document.getElementById('view-event').classList.add('hidden');
         document.getElementById('view-loadouts')?.classList.add('hidden');
         document.getElementById('view-analytics').classList.add('hidden');
@@ -3078,6 +3431,7 @@
     async function showPrivateAuthView({ pushHistory = false, hubId = null, notice = '', error = '' } = {}) {
       applyModeUIChrome();
       document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-pb-cards')?.classList.add('hidden');
       document.getElementById('view-event').classList.add('hidden');
       document.getElementById('view-loadouts')?.classList.add('hidden');
       document.getElementById('view-analytics').classList.add('hidden');
@@ -3163,11 +3517,13 @@
       closeQrModal();
       applyModeUIChrome();
       document.getElementById('view-private-auth').classList.add('hidden');
+      document.getElementById('view-pb-cards')?.classList.add('hidden');
       document.getElementById('view-event').classList.add('hidden');
       document.getElementById('view-loadouts')?.classList.add('hidden');
       document.getElementById('view-analytics').classList.add('hidden');
       document.getElementById('btn-all-events').classList.add('hidden');
       document.getElementById('view-hub').classList.remove('hidden');
+      setLeagueTopNavActive('scoring');
       if (pushHistory) {
         window.history.pushState({ mode: 'league', view: 'hub' }, '', window.location.pathname);
       }
@@ -3399,6 +3755,7 @@
           hasMore: Boolean(hubData.hasMore)
         });
         renderEventsHub();
+        ensurePbIndexLoaded();
         if (appMode === 'private' && activePrivateHub && Array.isArray(hubData.events)) {
           autoStampDefaultLoadoutsForActiveLeagueEvents(hubData.events);
         }
@@ -3406,6 +3763,10 @@
           animateReveal(listEl);
         }
 
+        if (appMode === 'league' && viewParam === 'pb-cards') {
+          await showPbCardsPage(params.get('archer') || null, false);
+          return;
+        }
         if (appMode === 'private' && viewParam === 'loadouts') {
           await showLoadoutsPage(false);
           return;
@@ -3434,6 +3795,27 @@
       }
     }
 
+    function setLeagueTopNavActive(tab = 'scoring') {
+      const btnScoring = document.getElementById('btn-league-scoring');
+      const btnPb = document.getElementById('btn-league-pb-cards');
+      const container = document.getElementById('main-app-container');
+      if (btnScoring) {
+        btnScoring.className = tab === 'scoring'
+          ? 'text-xs text-amber-300 transition bg-amber-500/15 border border-amber-500/40 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-bold'
+          : 'text-xs text-slate-300 hover:text-amber-300 transition bg-slate-900 hover:bg-slate-800 border border-slate-800 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm font-bold';
+      }
+      if (btnPb) {
+        btnPb.className = tab === 'pb-cards'
+          ? 'pb-holo-pill text-xs px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-black shadow-sm transition'
+          : 'text-xs text-fuchsia-300 hover:text-fuchsia-200 transition bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/40 px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold shadow-sm';
+      }
+      if (container && appMode === 'league') {
+        container.className = tab === 'pb-cards'
+          ? 'relative z-10 w-full max-w-4xl mx-auto space-y-5'
+          : 'relative z-10 w-full max-w-2xl mx-auto space-y-5';
+      }
+    }
+
     function showEventsHub(pushHistory = true) {
       stopLiveEvent();
       activeEventData = null;
@@ -3441,6 +3823,7 @@
       closeArcherScorecard();
       closeQrModal();
       document.getElementById('view-event').classList.add('hidden');
+      document.getElementById('view-pb-cards')?.classList.add('hidden');
       const vLoadouts = document.getElementById('view-loadouts');
       if (vLoadouts) vLoadouts.classList.add('hidden');
       const vAnalytics = document.getElementById('view-analytics');
@@ -3450,6 +3833,7 @@
       document.getElementById('btn-all-events').classList.add('hidden');
       document.getElementById('view-hub').classList.remove('hidden');
       setTopNavActive('sessions');
+      if (appMode === 'league') setLeagueTopNavActive('scoring');
       if (pushHistory) {
         const targetUrl = appMode === 'private' ? `${window.location.pathname}?mode=private` : window.location.pathname;
         window.history.pushState({ mode: appMode, view: 'hub' }, '', targetUrl);
@@ -3469,6 +3853,8 @@
       if (eventIdParam) {
         if (groupIdParam) selectedGroupId = groupIdParam;
         await openEventWorkspace(eventIdParam, tabParam || null, false);
+      } else if (vp === 'pb-cards' && appMode === 'league') {
+        await showPbCardsPage(params.get('archer') || null, false);
       } else if (vp === 'loadouts') {
         await showLoadoutsPage(false);
       } else if (vp === 'analytics' || vp === 'insights') {
@@ -3737,9 +4123,16 @@
                 </div>
               `;
 
+              const pbInfo = getHubSessionParticipantPb(ev, ps);
+              const isNewPb = Boolean(pbInfo && pbInfo.isNewPb);
+              const pbConditionChip = isNewPb && pbInfo.condition
+                ? `<span class="text-[10px] font-mono font-bold text-fuchsia-400 whitespace-nowrap">${escapeHtml(pbInfo.condition.distance)} · ${escapeHtml(pbInfo.condition.sessionLayout)}</span>`
+                : '';
+
               return `
-              <div class="bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl min-w-0">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="${isNewPb ? 'pb-holo-row border border-fuchsia-400/40' : 'bg-slate-950 border border-slate-800'} px-3 py-2.5 rounded-xl min-w-0">
+                ${isNewPb ? `<div class="pb-holo-sheen"></div><span class="absolute top-1.5 right-3 pointer-events-none pb-twinkle-1 z-10">${renderPbSparkleSvg('w-3 h-3', true)}</span>` : ''}
+                <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                     ${renderArcherAvatarCircle(ps.name, ps.avatar_id, 'w-5 h-5')}
                     <span class="text-xs font-extrabold text-white">${escapeHtml(ps.name)}:</span>
@@ -3747,11 +4140,13 @@
                       <span class="text-xs text-emerald-400 font-black">${ps.score}</span>
                       <span class="text-amber-300 font-mono text-[10px] font-bold">(${ps.avg}/shot • ${ps.tens}×10+${sdPart})</span>
                     ` : `<span class="text-[10px] text-slate-400 italic">No arrows</span>`}
+                    ${isNewPb ? renderPbHoloPill(pbInfo.delta, 'PB') : ''}
+                    ${pbConditionChip}
                   </div>
                   ${presetChipHtml}
                 </div>
                 ${ps.archer_notes ? `
-                  <div class="text-[11px] text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1.5 italic leading-snug">
+                  <div class="relative z-10 text-[11px] text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 mt-1.5 italic leading-snug">
                     📝 "${escapeHtml(ps.archer_notes)}"
                   </div>
                 ` : ''}
@@ -3763,6 +4158,14 @@
           </div>
         ` : '';
 
+        const activePbIdx = getActivePbIndex();
+        const eventNewPbCount = appMode === 'league' && activePbIdx && activePbIdx.byEventNewPbCount
+          ? (activePbIdx.byEventNewPbCount[ev.id] || 0)
+          : 0;
+        const eventPbPillHtml = eventNewPbCount > 0
+          ? `<span class="pb-holo-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap">✦ ${eventNewPbCount} New PB${eventNewPbCount === 1 ? '' : 's'}</span>`
+          : '';
+
         return `
           <div onclick="openEventWorkspace('${ev.id}')" class="cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-3.5 sm:p-4 shadow-lg transition space-y-2">
             <div class="flex items-start justify-between gap-2.5">
@@ -3771,6 +4174,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                   <span class="text-[11px] font-mono bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700 whitespace-nowrap">${escapeHtml(ev.date)}</span>
                   ${statusPill}
+                  ${eventPbPillHtml}
                   ${ev.is_league_synced ? `<span class="text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full whitespace-nowrap"><i class="fa-solid fa-link mr-1"></i>League</span>` : ''}
                   ${appMode === 'private' && normalizeSessionMode(ev.mode) === 'per_arrow' ? `<span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full whitespace-nowrap"># Per-Arrow ID</span>` : ''}
                   <span class="text-[11px] text-slate-400">${fmt.shortLabel} • ${ev.ends_per_round}×${ev.arrows_per_end}</span>
@@ -5032,6 +5436,9 @@
         if (vLoadouts) vLoadouts.classList.add('hidden');
         const vAnalytics = document.getElementById('view-analytics');
         if (vAnalytics) vAnalytics.classList.add('hidden');
+        document.getElementById('view-pb-cards')?.classList.add('hidden');
+        if (appMode === 'league') setLeagueTopNavActive('scoring');
+        ensurePbIndexLoaded();
         if (appMode === 'private' && activePrivateHub && String(eventId).startsWith('league:')) {
           autoStampActiveLeagueWorkspace(activeEventData);
         }
@@ -6051,9 +6458,12 @@
       pendingScoreSaves += 1;
       updateScoreSyncPill('auto');
 
-      const commitPromise = isPrivateMode
+      const commitPromise = (isPrivateMode
         ? submitPrivateEndScore(hubSnapshot.id, payload)
-        : submitEndScore(payload);
+        : submitEndScore(payload)).then(res => {
+          invalidatePbCache(hubSnapshot ? hubSnapshot.id : null);
+          return res;
+        });
 
       // Fast path: live event updated synchronously via onOptimistic — let Firestore
       // commit in the background without blocking the keypad.
@@ -6133,15 +6543,36 @@
 
       const goldLabel = getGoldSplitLabel(ev.scoring_type);
 
+      // Compute PB status for all participants in this event
+      const pbByParticipantId = new Map();
+      let newPbCount = 0;
+      board.forEach(p => {
+        const info = getParticipantPbInfo(ev, p);
+        if (info) {
+          pbByParticipantId.set(p.id, info);
+          if (info.isNewPb) newPbCount++;
+        }
+      });
+
+      const pbSummaryBadge = document.getElementById('leaderboard-pb-summary-badge');
+      if (pbSummaryBadge) {
+        if (newPbCount > 0) {
+          pbSummaryBadge.textContent = `✦ ${newPbCount} New PB${newPbCount === 1 ? '' : 's'}`;
+          pbSummaryBadge.classList.remove('hidden');
+        } else {
+          pbSummaryBadge.classList.add('hidden');
+        }
+      }
+
       if (board.length === 0) {
         container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">No participants registered yet.</div>`;
       } else if (appMode === 'private') {
         const rowsHtml = board.map((p, idx) => {
           const rank = p.rank || (idx + 1);
-          let rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center">${rank}</span>`;
-          if (rank === 1) rankBadge = `<span class="w-7 h-7 rounded-full bg-yellow-400 text-slate-950 text-xs font-black flex items-center justify-center shadow">🥇</span>`;
-          if (rank === 2) rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-300 text-slate-950 text-xs font-black flex items-center justify-center">🥈</span>`;
-          if (rank === 3) rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center">🥉</span>`;
+          let rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">${rank}</span>`;
+          if (rank === 1) rankBadge = `<span class="w-7 h-7 rounded-full bg-yellow-400 text-slate-950 text-xs font-black flex items-center justify-center shadow shrink-0">🥇</span>`;
+          if (rank === 2) rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-300 text-slate-950 text-xs font-black flex items-center justify-center shrink-0">🥈</span>`;
+          if (rank === 3) rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center shrink-0">🥉</span>`;
 
           const av = getAvatarForArcher(p.name, p.avatar_id);
           const stats = getParticipantGoldAndStdDev(p, ev.scoring_type);
@@ -6149,19 +6580,31 @@
           const sdInline = sdMeta.hasValue
             ? ` • <span class="font-mono font-bold ${sdMeta.textClass}" title="Session Std Dev (${sdMeta.label})">${sdMeta.formatted}</span>`
             : '';
+          const pbInfo = pbByParticipantId.get(p.id) || null;
+          const isNewPb = Boolean(pbInfo && pbInfo.isNewPb);
+          const prevBestInline = isNewPb && pbInfo.prevPb !== null
+            ? ` • <span class="font-bold text-fuchsia-400">Prev best ${pbInfo.prevPb}</span>`
+            : '';
+
           return `
-            <div onclick="openArcherScorecard('${p.id}')" class="cursor-pointer py-3 px-3 sm:px-3.5 flex items-center justify-between gap-2 hover:bg-slate-900/70 active:bg-slate-900 transition group">
-              <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <div onclick="openArcherScorecard('${p.id}')" class="cursor-pointer ${isNewPb ? 'pb-holo-row py-3.5' : 'py-3 hover:bg-slate-900/70 active:bg-slate-900'} px-3 sm:px-3.5 flex items-center justify-between gap-2 transition group">
+              ${isNewPb ? `
+                <div class="pb-holo-sheen"></div>
+                <span class="absolute top-1.5 right-24 pointer-events-none pb-float-1 z-10 hidden sm:inline">${renderPbSparkleSvg('w-3.5 h-3.5', false)}</span>
+                <span class="absolute bottom-1.5 right-40 pointer-events-none pb-twinkle-3 z-10 hidden sm:inline">${renderPbSparkleSvg('w-3 h-3', true)}</span>
+              ` : ''}
+              <div class="relative z-10 flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 ${rankBadge}
                 <div class="relative shrink-0">
-                  ${renderArcherAvatarCircle(p.name, p.avatar_id, 'w-11 h-11')}
-                  <span class="absolute -bottom-1 -right-1 px-1 py-0.1 rounded bg-slate-900 border border-amber-500/50 text-amber-300 font-mono text-[9px] font-black">
+                  ${isNewPb ? renderPbHoloAvatarCircle(p.name, p.avatar_id, 'w-11 h-11') : renderArcherAvatarCircle(p.name, p.avatar_id, 'w-11 h-11')}
+                  <span class="absolute -bottom-1 -right-1 px-1 py-0.1 rounded bg-slate-900 border border-amber-500/50 text-amber-300 font-mono text-[9px] font-black z-20">
                     ${p.designation}
                   </span>
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="text-sm font-extrabold text-white group-hover:text-amber-300 transition flex items-center gap-1.5 flex-wrap">
                     <span>${escapeHtml(p.name)}</span>
+                    ${isNewPb ? renderPbHoloPill(pbInfo.delta, 'NEW PB') : ''}
                     <i class="fa-solid fa-table-list text-[10px] text-slate-500 group-hover:text-amber-400"></i>
                   </div>
                   ${(av.species && av.species !== 'Cat Archer' && av.species !== 'Dog Archer' && av.species !== 'New Archer') ? `
@@ -6171,7 +6614,7 @@
                     </span>
                   </div>` : ''}
                   <div class="text-[10px] text-slate-400 mt-1 leading-tight flex items-center gap-2 flex-wrap">
-                    <span>${p.ends_completed}/${ev.ends_per_round * ev.rounds} Ends • Avg ${p.avg_per_arrow}${sdInline} • <span class="text-amber-400/80 underline">Scorecard</span></span>
+                    <span>${p.ends_completed}/${ev.ends_per_round * ev.rounds} Ends • Avg ${p.avg_per_arrow}${sdInline}${prevBestInline} • <span class="text-amber-400/80 underline">Scorecard</span></span>
                     <button type="button" onclick="event.stopPropagation(); openArcherNoteModal('${p.id}')" class="text-[10px] font-bold text-amber-300 hover:underline">
                       <i class="fa-regular fa-pen-to-square mr-0.5"></i>${p.archer_notes ? 'Edit Note' : '+ Add Note'}
                     </button>
@@ -6184,14 +6627,14 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-2.5 sm:gap-4 text-right shrink-0">
+              <div class="relative z-10 flex items-center gap-2.5 sm:gap-4 text-right shrink-0">
                 <div>
                   <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase">${goldLabel}</div>
                   <div class="text-xs font-extrabold font-mono text-amber-300">${stats.xs}<span class="text-slate-500 font-normal">/</span>${stats.pureTens}<span class="text-slate-500 font-normal">/</span>${stats.nines}</div>
                 </div>
                 <div class="min-w-[44px] sm:min-w-[52px]">
-                  <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase">Score</div>
-                  <div class="text-base font-black text-emerald-400">${p.running_total}</div>
+                  <div class="text-[9px] sm:text-[10px] ${isNewPb ? 'text-fuchsia-400' : 'text-slate-400'} font-bold uppercase">${isNewPb ? '✦ PB' : 'Score'}</div>
+                  <div class="${isNewPb ? 'text-lg' : 'text-base'} font-black text-emerald-400 leading-tight">${p.running_total}</div>
                 </div>
               </div>
             </div>
@@ -6212,10 +6655,10 @@
             ? `<div class="py-4 text-center text-xs text-slate-500 italic">No archers registered in ${escapeHtml(meta.label)} for this event.</div>`
             : archers.map((p, idx) => {
                 const catRank = p.category_rank || (idx + 1);
-                let rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center">${catRank}</span>`;
-                if (catRank === 1) rankBadge = `<span class="w-7 h-7 rounded-full bg-yellow-400 text-slate-950 text-xs font-black flex items-center justify-center shadow">🥇</span>`;
-                if (catRank === 2) rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-300 text-slate-950 text-xs font-black flex items-center justify-center">🥈</span>`;
-                if (catRank === 3) rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center">🥉</span>`;
+                let rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">${catRank}</span>`;
+                if (catRank === 1) rankBadge = `<span class="w-7 h-7 rounded-full bg-yellow-400 text-slate-950 text-xs font-black flex items-center justify-center shadow shrink-0">🥇</span>`;
+                if (catRank === 2) rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-300 text-slate-950 text-xs font-black flex items-center justify-center shrink-0">🥈</span>`;
+                if (catRank === 3) rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center shrink-0">🥉</span>`;
 
                 const av = getAvatarForArcher(p.name, p.avatar_id);
                 const stats = getParticipantGoldAndStdDev(p, ev.scoring_type);
@@ -6223,19 +6666,36 @@
                 const sdInline = sdMeta.hasValue
                   ? ` • <span class="font-mono font-bold ${sdMeta.textClass}" title="Session Std Dev (${sdMeta.label})">${sdMeta.formatted}</span>`
                   : '';
+                const pbInfo = pbByParticipantId.get(p.id) || null;
+                const isNewPb = Boolean(pbInfo && pbInfo.isNewPb);
+                const prevBestInline = isNewPb && pbInfo.prevPb !== null
+                  ? ` • <span class="font-bold text-fuchsia-400">Prev best ${pbInfo.prevPb}</span>`
+                  : '';
+                const safeArcherName = escapeHtml(p.name).replace(/'/g, "\\'");
+                const cardJumpBtn = isNewPb
+                  ? `<button type="button" onclick="event.stopPropagation(); showPbCardsPage('${safeArcherName}')" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 border border-fuchsia-400/50 text-fuchsia-300 hover:border-fuchsia-300 transition whitespace-nowrap">🃏 Card</button>`
+                  : '';
+
                 return `
-                  <div onclick="openArcherScorecard('${p.id}')" class="cursor-pointer py-3 px-3 sm:px-3.5 flex items-center justify-between gap-2 hover:bg-slate-900/70 active:bg-slate-900 transition group">
-                    <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                  <div onclick="openArcherScorecard('${p.id}')" class="cursor-pointer ${isNewPb ? 'pb-holo-row py-3.5' : 'py-3 hover:bg-slate-900/70 active:bg-slate-900'} px-3 sm:px-3.5 flex items-center justify-between gap-2 transition group">
+                    ${isNewPb ? `
+                      <div class="pb-holo-sheen"></div>
+                      <span class="absolute top-1.5 right-24 pointer-events-none pb-float-1 z-10 hidden sm:inline">${renderPbSparkleSvg('w-3.5 h-3.5', false)}</span>
+                      <span class="absolute bottom-1.5 right-40 pointer-events-none pb-twinkle-3 z-10 hidden sm:inline">${renderPbSparkleSvg('w-3 h-3', true)}</span>
+                    ` : ''}
+                    <div class="relative z-10 flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                       ${rankBadge}
                       <div class="relative shrink-0">
-                        ${renderArcherAvatarCircle(p.name, p.avatar_id, 'w-11 h-11')}
-                        <span class="absolute -bottom-1 -right-1 px-1 py-0.1 rounded bg-slate-900 border border-amber-500/50 text-amber-300 font-mono text-[9px] font-black">
+                        ${isNewPb ? renderPbHoloAvatarCircle(p.name, p.avatar_id, 'w-11 h-11') : renderArcherAvatarCircle(p.name, p.avatar_id, 'w-11 h-11')}
+                        <span class="absolute -bottom-1 -right-1 px-1 py-0.1 rounded bg-slate-900 border border-amber-500/50 text-amber-300 font-mono text-[9px] font-black z-20">
                           ${p.designation}
                         </span>
                       </div>
                       <div class="min-w-0 flex-1">
                         <div class="text-sm font-extrabold text-white group-hover:text-amber-300 transition flex items-center gap-1.5 flex-wrap">
                           <span>${escapeHtml(p.name)}</span>
+                          ${isNewPb ? renderPbHoloPill(pbInfo.delta, 'NEW PB') : ''}
+                          ${cardJumpBtn}
                           <i class="fa-solid fa-table-list text-[10px] text-slate-500 group-hover:text-amber-400"></i>
                         </div>
                         ${(av.species && av.species !== 'Cat Archer' && av.species !== 'Dog Archer' && av.species !== 'New Archer') ? `
@@ -6245,19 +6705,19 @@
                           </span>
                         </div>` : ''}
                         <div class="text-[10px] text-slate-400 mt-1 leading-tight">
-                          ${p.ends_completed}/${ev.ends_per_round * ev.rounds} Ends • Avg ${p.avg_per_arrow}${sdInline} • <span class="text-amber-400/80 underline">Ends</span>
+                          ${p.ends_completed}/${ev.ends_per_round * ev.rounds} Ends • Avg ${p.avg_per_arrow}${sdInline}${prevBestInline} • <span class="text-amber-400/80 underline">Ends</span>
                         </div>
                       </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5 sm:gap-4 text-right shrink-0">
+                    <div class="relative z-10 flex items-center gap-2.5 sm:gap-4 text-right shrink-0">
                       <div>
                         <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase">${goldLabel}</div>
                         <div class="text-xs font-extrabold font-mono text-amber-300">${stats.xs}<span class="text-slate-500 font-normal">/</span>${stats.pureTens}<span class="text-slate-500 font-normal">/</span>${stats.nines}</div>
                       </div>
                       <div class="min-w-[44px] sm:min-w-[52px]">
-                        <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase">Score</div>
-                        <div class="text-base font-black text-emerald-400">${p.running_total}</div>
+                        <div class="text-[9px] sm:text-[10px] ${isNewPb ? 'text-fuchsia-400' : 'text-slate-400'} font-bold uppercase">${isNewPb ? '✦ PB' : 'Score'}</div>
+                        <div class="${isNewPb ? 'text-lg' : 'text-base'} font-black text-emerald-400 leading-tight">${p.running_total}</div>
                       </div>
                     </div>
                   </div>
@@ -6605,6 +7065,40 @@
       document.getElementById('sc-modal-name').textContent = p.name;
       document.getElementById('sc-modal-meta').innerHTML =
         `${renderBowCategoryBadge(p.bow_category, 'sm')} <span class="ml-1">${p.category_rank ? '• Division Rank #' + p.category_rank : ''}${av.species && av.species !== 'Cat Archer' && av.species !== 'Dog Archer' && av.species !== 'New Archer' ? ' • ' + av.emoji + ' ' + escapeHtml(av.species) : ''}</span>`;
+
+      const pbBannerEl = document.getElementById('sc-modal-pb-banner');
+      if (pbBannerEl) {
+        const pbInfo = getParticipantPbInfo(ev, p);
+        if (pbInfo && pbInfo.isNewPb) {
+          const safeName = escapeHtml(p.name).replace(/'/g, "\\'");
+          const gearLine = pbInfo.equipment && pbInfo.equipment.name
+            ? `<div class="text-[11px] text-slate-300 truncate">🏹 ${escapeHtml(pbInfo.equipment.name)}</div>`
+            : '';
+          const cardBtn = appMode === 'league'
+            ? `<button type="button" onclick="openPbCardFromScorecard('${safeName}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900/85 border border-fuchsia-400/50 text-fuchsia-300 hover:border-fuchsia-300 transition whitespace-nowrap shrink-0">🃏 View PB Card</button>`
+            : '';
+          pbBannerEl.className = 'pb-holo-row rounded-xl px-3.5 py-2.5 border border-fuchsia-400/45 space-y-1';
+          pbBannerEl.innerHTML = `
+            <div class="pb-holo-sheen"></div>
+            <span class="absolute top-1.5 right-10 pointer-events-none pb-twinkle-1 z-10">${renderPbSparkleSvg('w-3.5 h-3.5', true)}</span>
+            <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${renderPbHoloPill(pbInfo.delta, 'NEW PB')}
+                <span class="text-xs font-extrabold text-white">Personal Best Achieved!</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-mono font-black text-fuchsia-400">${pbInfo.prevPb} → ${pbInfo.score}</span>
+                ${cardBtn}
+              </div>
+            </div>
+            <div class="relative z-10 text-[11px] text-slate-300 font-semibold">${escapeHtml(pbInfo.conditionFull || formatPbConditionFull(pbInfo.condition))}</div>
+            ${gearLine}
+          `;
+        } else {
+          pbBannerEl.className = 'hidden';
+          pbBannerEl.innerHTML = '';
+        }
+      }
 
       const stats = getParticipantGoldAndStdDev(p, ev.scoring_type);
       const sdMeta = getStdDevTierMeta(stats.stdDev, ev.scoring_type);
@@ -7402,9 +7896,12 @@
       try {
         if (appMode === 'private') {
           await deletePrivateScoringEvent(activeEventData.event.id);
+          privatePbIndex = null;
         } else {
           await deleteScoringEvent(activeEventData.event.id);
+          leaguePbIndex = null;
         }
+        invalidatePbCache(activePrivateHub ? activePrivateHub.id : null);
         showEventsHub();
       } catch (err) {
         console.error(err);
@@ -8756,8 +9253,391 @@
       }
     }
 
+    // ========================================================================
+    // LEAGUE ARCHER PB CARDS (HOLOGRAPHIC SCROLLABLE GRID FEED)
+    // ========================================================================
+    async function showPbCardsPage(focusArcherName = null, pushHistory = true) {
+      appMode = 'league';
+      stopLiveEvent();
+      activeEventData = null;
+      closeKeypad();
+      closeArcherScorecard();
+      closeQrModal();
+      applyModeUIChrome();
+
+      document.getElementById('view-hub')?.classList.add('hidden');
+      document.getElementById('view-event')?.classList.add('hidden');
+      document.getElementById('view-private-auth')?.classList.add('hidden');
+      document.getElementById('view-loadouts')?.classList.add('hidden');
+      document.getElementById('view-analytics')?.classList.add('hidden');
+      document.getElementById('btn-all-events')?.classList.add('hidden');
+      document.getElementById('view-pb-cards')?.classList.remove('hidden');
+      setLeagueTopNavActive('pb-cards');
+
+      const focusKey = focusArcherName ? archerDirectory.key(focusArcherName) : null;
+      pbCardsSpotlightKey = focusKey;
+      if (focusKey) {
+        pbCardsDivisionFilter = 'ALL';
+        pbCardsSearchQuery = '';
+        const searchEl = document.getElementById('pb-cards-search-input');
+        if (searchEl) searchEl.value = '';
+      }
+
+      if (pushHistory) {
+        const qs = focusArcherName
+          ? `?view=pb-cards&archer=${encodeURIComponent(archerDirectory.display(focusArcherName))}`
+          : '?view=pb-cards';
+        window.history.pushState({ mode: 'league', view: 'pb-cards', archer: focusArcherName || null }, '', `${window.location.pathname}${qs}`);
+      }
+
+      const gridEl = document.getElementById('pb-cards-grid');
+      if (!leaguePbIndex && gridEl) {
+        gridEl.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-slate-900/90 border border-slate-800 p-8 text-center space-y-2">
+            <div class="inline-flex items-center gap-2 text-xs font-bold text-fuchsia-300">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span>Loading Holographic Archer PB Cards…</span>
+            </div>
+          </div>
+        `;
+      }
+
+      topProgress.start();
+      try {
+        await ensurePbIndexLoaded();
+        renderPbCardsView();
+        if (focusKey) {
+          requestAnimationFrame(() => {
+            const target = document.querySelector(`[data-pb-card-archer="${CSS.escape(focusKey)}"]`);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+        }
+      } finally {
+        topProgress.done();
+      }
+    }
+
+    function openPbCardFromScorecard(archerName) {
+      closeArcherScorecard();
+      showPbCardsPage(archerName, true);
+    }
+
+    function setPbCardsDivision(divId) {
+      pbCardsDivisionFilter = divId || 'ALL';
+      pbCardsSpotlightKey = null;
+      renderPbCardsView();
+    }
+
+    function onPbCardsSearchInput(val) {
+      pbCardsSearchQuery = String(val || '').trim().toLowerCase();
+      pbCardsSpotlightKey = null;
+      renderPbCardsView();
+    }
+
+    function selectPbCardCondition(archerKey, idx) {
+      pbCardsSelectedIdx[archerKey] = Number(idx) || 0;
+      renderPbCardsView();
+    }
+
+    function togglePbCardFlip(archerKey) {
+      pbCardsFlipped[archerKey] = !pbCardsFlipped[archerKey];
+      renderPbCardsView();
+    }
+
+    function selectPbCardConditionAndFront(archerKey, idx) {
+      pbCardsSelectedIdx[archerKey] = Number(idx) || 0;
+      pbCardsFlipped[archerKey] = false;
+      renderPbCardsView();
+    }
+
+    function attachPbCardsHoloTilt() {
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!canHover || reduced) return;
+
+      document.querySelectorAll('#pb-cards-grid .pb-card-shell').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - y) * 8;
+          const ry = (x - 0.5) * 10;
+          card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+          card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+          card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+          card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+          card.style.setProperty('--glare-op', '0.88');
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+          card.style.setProperty('--glare-op', '0');
+        });
+      });
+    }
+
+    function renderPbCategoryBadgeHtml(cat) {
+      if (cat === 'Competition') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35 whitespace-nowrap">🏅 Competition</span>`;
+      }
+      if (cat === 'Practice') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 whitespace-nowrap">🎯 Practice</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap">🏆 League</span>`;
+    }
+
+    function renderPbCardHtml(card) {
+      const pbs = Array.isArray(card.pbs) ? card.pbs : [];
+      if (pbs.length === 0) return '';
+
+      const rawIdx = pbCardsSelectedIdx[card.archerKey] || 0;
+      const activeIdx = rawIdx < pbs.length ? rawIdx : 0;
+      const pb = pbs[activeIdx];
+      const isFlipped = Boolean(pbCardsFlipped[card.archerKey]);
+      const isSpotlight = pbCardsSpotlightKey && pbCardsSpotlightKey === card.archerKey;
+      const av = getAvatarForArcher(card.name, card.avatarId);
+      const safeKey = escapeHtml(card.archerKey).replace(/'/g, "\\'");
+      const safeEventId = (!pb.isPrivateSource && pb.eventId) ? escapeHtml(pb.eventId).replace(/'/g, "\\'") : '';
+      const goldLabel = pb.condition && pb.condition.scoringType && pb.condition.scoringType.startsWith('NFAA') ? 'X/5/4' : 'X/10/9';
+      const goldSplit = `${pb.xCount || 0}/${pb.pureTenCount || 0}/${pb.nineCount || 0}`;
+      const sdText = pb.stdDev !== null && pb.stdDev !== undefined ? `σ ${Number(pb.stdDev).toFixed(2)}` : '';
+
+      const condTabsHtml = pbs.length > 1
+        ? `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span class="font-bold">PB Conditions (${pbs.length})</span>
+              <span class="truncate max-w-[170px]">${escapeHtml(pb.eventName || '')}</span>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${pbs.map((item, idx) => {
+                const active = idx === activeIdx;
+                const catShort = item.condition.category === 'Competition' ? 'Comp' : item.condition.category;
+                const label = `${catShort} · ${item.condition.distance} · ${item.condition.sessionLayout}${item.condition.scoringType.startsWith('NFAA') ? ' · NFAA' : ''}`;
+                return `
+                  <button type="button" onclick="selectPbCardCondition('${safeKey}', ${idx})"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'pb-holo-pill border-transparent'
+                        : 'bg-slate-950/75 text-slate-300 border-slate-700 hover:border-fuchsia-400/60'
+                    }">
+                    ${escapeHtml(label)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `
+        : `
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
+            <span class="truncate">📅 ${escapeHtml(pb.eventName || 'League Night')}</span>
+            ${safeEventId ? `<button type="button" onclick="openEventWorkspace('${safeEventId}', 'leaderboard')" class="text-fuchsia-400 hover:underline font-bold shrink-0">View Event →</button>` : ''}
+          </div>
+        `;
+
+      const gearSummary = pb.equipment && pb.equipment.name
+        ? [pb.equipment.riser, pb.equipment.draw_weight_otf, pb.equipment.arrows].filter(Boolean).join(' · ')
+        : '';
+
+      const frontBody = `
+        <div class="pb-card-hero rounded-2xl p-3.5 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-2 right-3 pointer-events-none pb-twinkle-2">${renderPbSparkleSvg('w-4 h-4', true)}</span>
+          <span class="absolute bottom-2 right-12 pointer-events-none pb-float-1">${renderPbSparkleSvg('w-3 h-3', false)}</span>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${renderPbCategoryBadgeHtml(pb.condition.category)}
+              ${pb.isNewPb && pb.delta > 0
+                ? renderPbHoloPill(pb.delta, 'PB')
+                : `<span class="pb-holo-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black">✦ PB</span>`}
+            </div>
+            <span class="text-[11px] font-mono font-bold text-slate-400">${escapeHtml(pb.date || '')}</span>
+          </div>
+
+          <div class="flex items-end justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-3xl sm:text-4xl font-black tracking-tight text-emerald-400 leading-none">${pb.score}</span>
+                <span class="text-xs font-mono font-bold text-slate-400">/ ${pb.maxPossible}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
+                ${pb.prevPb !== null && pb.prevPb !== undefined ? `<span>Prev <strong class="font-mono text-white">${pb.prevPb}</strong> ·</span>` : ''}
+                <span>Avg <strong class="font-mono text-white">${Number(pb.avgPerArrow || 0).toFixed(2)}</strong></span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] font-bold uppercase text-slate-400">${goldLabel}</div>
+              <div class="text-xs sm:text-sm font-black font-mono text-amber-300">${goldSplit}</div>
+              ${sdText ? `<div class="text-[10px] font-mono text-slate-400">${sdText}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/40 flex flex-wrap gap-1.5">
+            <span class="bg-slate-950/80 border border-slate-700/80 px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-200">📐 ${escapeHtml(pb.condition.scoringLabel)} · ${escapeHtml(pb.condition.sessionLayout)}</span>
+            <span class="bg-slate-950/80 border border-slate-700/80 px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-200">📏 ${escapeHtml(pb.condition.distance)}</span>
+            <span class="bg-slate-950/80 border border-slate-700/80 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-300">🎯 ${escapeHtml(pb.condition.targetFace)}</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-extrabold text-white truncate">🏹 ${escapeHtml(pb.equipment && pb.equipment.name ? pb.equipment.name : getBowCategoryMeta(pb.condition.bowDiscipline).label)}</div>
+            <div class="text-[10px] text-slate-400 truncate">${escapeHtml(gearSummary || getBowCategoryMeta(pb.condition.bowDiscipline).subtitle)}</div>
+          </div>
+          ${safeEventId && pbs.length > 1 ? `<button type="button" onclick="openEventWorkspace('${safeEventId}', 'leaderboard')" class="text-[11px] font-bold text-fuchsia-400 hover:underline shrink-0">Event →</button>` : ''}
+        </div>
+
+        ${condTabsHtml}
+      `;
+
+      const backBody = `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-400">All PBs · League, Comp &amp; Practice (${pbs.length})</span>
+            <span class="text-[11px] text-slate-400 shrink-0">Tap to feature</span>
+          </div>
+          <div class="space-y-2">
+            ${pbs.map((item, idx) => `
+              <div onclick="selectPbCardConditionAndFront('${safeKey}', ${idx})"
+                class="bg-slate-950/85 border border-slate-800 hover:border-fuchsia-400/60 rounded-xl p-2.5 cursor-pointer transition space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    ${renderPbCategoryBadgeHtml(item.condition.category)}
+                    <span class="text-xs font-bold text-white">${escapeHtml(item.condition.distance)} · ${escapeHtml(item.condition.sessionLayout)}</span>
+                  </div>
+                  <div class="flex items-baseline gap-1 shrink-0">
+                    <span class="text-base font-black text-emerald-400">${item.score}</span>
+                    <span class="text-[11px] font-mono text-slate-400">/${item.maxPossible}</span>
+                    ${item.isNewPb && item.delta > 0 ? `<span class="text-[11px] font-mono font-bold text-fuchsia-400">+${item.delta}</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400">
+                  <span class="truncate">${escapeHtml(item.condition.scoringLabel)} · ${escapeHtml(item.condition.targetFace)}</span>
+                  <span class="font-mono shrink-0">${escapeHtml(item.date || '')}</span>
+                </div>
+                ${item.equipment && item.equipment.name ? `
+                  <div class="text-[10px] text-slate-400 truncate">🏹 ${escapeHtml(item.equipment.name)}</div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      return `
+        <article class="pb-card-shell ${isSpotlight ? 'pb-card-spotlight' : ''}" data-pb-card-archer="${escapeHtml(card.archerKey)}">
+          <div class="pb-card-inner">
+            <div class="pb-card-face p-4 space-y-3">
+              <div class="pb-holo-sheen"></div>
+              <div class="pb-card-glare"></div>
+
+              <span class="absolute top-3 right-12 pointer-events-none pb-twinkle-1 z-10">${renderPbSparkleSvg('w-3.5 h-3.5', false)}</span>
+              <span class="absolute top-12 right-4 pointer-events-none pb-twinkle-3 z-10">${renderPbSparkleSvg('w-3 h-3', true)}</span>
+
+              <!-- Card Header -->
+              <div class="relative z-10 flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  ${renderPbHoloAvatarCircle(card.name, card.avatarId, 'w-12 h-12')}
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="text-base font-black text-white truncate">${escapeHtml(card.name)}</h3>
+                      ${card.hasRecentNewPb ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 leading-none">NEW</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                      ${renderBowCategoryBadge(card.bowDiscipline, 'sm')}
+                      ${(av.species && av.species !== 'Cat Archer' && av.species !== 'Dog Archer' && av.species !== 'New Archer')
+                        ? `<span class="text-[11px] text-slate-400 truncate">${av.emoji} ${escapeHtml(av.species)}</span>`
+                        : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="text-[11px] font-mono font-bold text-slate-400">${escapeHtml(card.cardNo || '')}</span>
+                  ${pbs.length > 1 ? `
+                    <button type="button" onclick="togglePbCardFlip('${safeKey}')"
+                      class="bg-slate-950/80 border border-slate-700 hover:border-fuchsia-400 px-2 py-1 rounded-lg text-[11px] font-bold text-slate-200 transition cursor-pointer whitespace-nowrap">
+                      ${isFlipped ? '↩ Front' : `⇄ All (${pbs.length})`}
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="relative z-10 space-y-3">
+                ${isFlipped ? backBody : frontBody}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPbCardsView() {
+      const filtersEl = document.getElementById('pb-cards-division-filters');
+      const gridEl = document.getElementById('pb-cards-grid');
+      const countBadge = document.getElementById('pb-cards-count-badge');
+      if (!gridEl) return;
+
+      const divisions = [
+        ['ALL', 'All Divisions'],
+        ['BAREBOW', 'Barebow'],
+        ['OLYMPIC_RECURVE', 'Olympic Recurve'],
+        ['TRADITIONAL', 'Traditional']
+      ];
+      if (filtersEl) {
+        filtersEl.innerHTML = divisions.map(([id, label]) => {
+          const active = pbCardsDivisionFilter === id;
+          return `
+            <button type="button" onclick="setPbCardsDivision('${id}')"
+              class="px-3 py-1 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap shrink-0 ${
+                active
+                  ? 'pb-holo-pill border-transparent'
+                  : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-fuchsia-400/50'
+              }">
+              ${label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const allCards = (leaguePbIndex && Array.isArray(leaguePbIndex.archerCards)) ? leaguePbIndex.archerCards : [];
+      const filtered = allCards.filter(card => {
+        if (pbCardsDivisionFilter !== 'ALL' && card.bowDiscipline !== pbCardsDivisionFilter) return false;
+        if (pbCardsSearchQuery && !card.name.toLowerCase().includes(pbCardsSearchQuery)) return false;
+        return true;
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `${filtered.length} Archer${filtered.length === 1 ? '' : 's'}`;
+      }
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-slate-900/90 border border-slate-800 p-8 text-center space-y-2">
+            <div class="text-sm font-bold text-white">No Archer PB Cards found</div>
+            <p class="text-xs text-slate-400">Completed league rounds will automatically appear here as holographic archer cards.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(renderPbCardHtml).join('');
+      attachPbCardsHoloTilt();
+    }
+
     // Expose all interactive functions to window because this script is type="module"
     Object.assign(window, {
+      showPbCardsPage,
+      openPbCardFromScorecard,
+      setPbCardsDivision,
+      onPbCardsSearchInput,
+      selectPbCardCondition,
+      togglePbCardFlip,
+      selectPbCardConditionAndFront,
       openImportScorecardModal,
       closeImportScorecardModal,
       showImportStep,

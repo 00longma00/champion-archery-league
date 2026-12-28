@@ -50,6 +50,10 @@ import {
   normalizeSessionMode,
   normalizeArrowEntries
 } from "./equipment-diagnostics.js?v=20261226d";
+import {
+  buildPbEntry,
+  computePbRecords
+} from "./pb-tracker.js?v=20261227";
 
 // Same SDK version as firebase-config.js; loaded only when the Private Hub needs it.
 const FIREBASE_AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -2028,6 +2032,208 @@ export async function getPrivateAnalyticsData(hubId = "long_weijia", linkedArche
     ...buildArcherAnalytics({ events, participants, endsByParticipant, rosterBadges }),
     hubGear
   };
+}
+
+// ============================================================================
+// CONDITION-BOUNDED PERSONAL BEST (PB) INDEXES (LEAGUE & PRIVATE HUB)
+// ============================================================================
+const PB_CACHE_TTL_MS = 5 * 60 * 1000;
+let leaguePbCache = null;
+let leaguePbCacheAt = 0;
+const privatePbCaches = new Map();
+
+export function invalidatePbCache(hubId = null) {
+  leaguePbCache = null;
+  leaguePbCacheAt = 0;
+  if (hubId) privatePbCaches.delete(hubId);
+  else privatePbCaches.clear();
+}
+
+export async function getLeaguePbIndex({ forceRefresh = false } = {}) {
+  if (!forceRefresh && leaguePbCache && (Date.now() - leaguePbCacheAt < PB_CACHE_TTL_MS)) {
+    return leaguePbCache;
+  }
+  const now = new Date();
+  const [rosterDocs, evSnap, partSnap, privEvSnap, privPartSnap, hubsSnap] = await Promise.all([
+    loadRosterDocs().catch(() => []),
+    getDocs(collection(db, "scoring_events")),
+    getDocs(collection(db, "event_participants")),
+    getDocs(collection(db, "private_events")).catch(() => null),
+    getDocs(collection(db, "private_participants")).catch(() => null),
+    getDocs(collection(db, "private_hubs")).catch(() => null)
+  ]);
+  const rosterBadges = rosterAvatarsByArcher(rosterDocs);
+  const rosterDisciplineByKey = new Map();
+  rosterByArcher(rosterDocs).forEach(r => {
+    if (r.bowCategory) rosterDisciplineByKey.set(archerDirectory.key(r.name), r.bowCategory);
+  });
+
+  // Map setup_id -> equipment metadata across hubs (never exposing hub keys or private notes)
+  const setupById = new Map();
+  if (hubsSnap) {
+    docList(hubsSnap).forEach(h => {
+      const gear = normalizeHubGear(h);
+      (gear.setups || []).forEach(s => {
+        if (s && s.setup_id) setupById.set(s.setup_id, s);
+      });
+    });
+  }
+
+  const events = docList(evSnap).filter(e => !isTestLeagueEventName(e.name));
+  const evById = new Map(events.map(e => [e.id, e]));
+  const parts = docList(partSnap).filter(p => evById.has(p.event_id));
+
+  const privEvents = privEvSnap ? docList(privEvSnap) : [];
+  const privById = new Map(privEvents.map(e => [e.id, e]));
+  const privParts = privPartSnap ? docList(privPartSnap).filter(p => privById.has(p.event_id)) : [];
+
+  const [endsMap, privEndsMap] = await Promise.all([
+    endsForParticipants(
+      parts,
+      "end_scores",
+      "event_participants",
+      p => leagueEventLockFields(evById.get(p.event_id) || {}, now).is_locked
+    ),
+    privParts.length > 0
+      ? endsForParticipants(privParts, "private_end_scores", "private_participants", () => false)
+      : Promise.resolve({})
+  ]);
+
+  const entries = [];
+  const leagueDateArchers = new Set();
+  for (const p of parts) {
+    const ev = evById.get(p.event_id);
+    if (!ev) continue;
+    const entry = buildPbEntry({
+      event: { ...ev, session_category: "League", distance: ev.distance || "18m", target_face: ev.target_face || "Multi-color face" },
+      participant: p,
+      ends: endsMap[p.id] || [],
+      defaultCategory: "League",
+      rosterBadges
+    });
+    if (entry) {
+      entries.push(entry);
+      if (entry.date) leagueDateArchers.add(`${entry.date}__${entry.archerKey}`);
+    }
+  }
+
+  // Include Practice & Competition (and non-duplicate League) sessions so flipping an
+  // archer's card shows all of their PBs across League, Competition, and Practice.
+  for (const pp of privParts) {
+    const pev = privById.get(pp.event_id);
+    if (!pev) continue;
+    const cat = String(pev.session_category || "Practice").trim();
+    const archerKey = archerDirectory.key(archerDirectory.display(pp.name));
+    if (cat.toLowerCase() === "league" && pev.date && leagueDateArchers.has(`${pev.date}__${archerKey}`)) {
+      continue;
+    }
+    const setup = pp.setup_id ? setupById.get(pp.setup_id) || null : null;
+    const bowCategory = pp.bow_category || rosterDisciplineByKey.get(archerKey) || "BAREBOW";
+    const entry = buildPbEntry({
+      event: { ...pev, is_private_source: true },
+      participant: { ...pp, bow_category: bowCategory },
+      ends: privEndsMap[pp.id] || [],
+      defaultCategory: cat || "Practice",
+      rosterBadges,
+      equipment: setup
+    });
+    if (entry) entries.push(entry);
+  }
+
+  flushScoreSummaries();
+  const index = computePbRecords(entries);
+  leaguePbCache = index;
+  leaguePbCacheAt = Date.now();
+  return index;
+}
+
+export async function getPrivatePbIndex(hubId = "long_weijia", linkedArchers = ["Long", "Weijia"], { forceRefresh = false } = {}) {
+  const cached = privatePbCaches.get(hubId);
+  if (!forceRefresh && cached && (Date.now() - cached.at < PB_CACHE_TTL_MS)) {
+    return cached.index;
+  }
+  linkedArchers = linkedArcherNames(linkedArchers);
+  const now = new Date();
+  const [rosterDocs, privEvSnap, privPartSnap, leagueEvSnap, leaguePartSnap, leagueNotesSnap, hubSnap] = await Promise.all([
+    loadRosterDocs().catch(() => []),
+    getDocs(query(collection(db, "private_events"), where("hub_id", "==", hubId))),
+    getDocs(query(collection(db, "private_participants"), where("hub_id", "==", hubId))),
+    getDocs(collection(db, "scoring_events")),
+    getDocs(collection(db, "event_participants")),
+    getDocs(query(collection(db, "private_league_notes"), where("hub_id", "==", hubId))),
+    getDoc(doc(db, "private_hubs", hubId)).catch(() => null)
+  ]);
+
+  const hubGear = normalizeHubGear(hubSnap && hubSnap.exists() ? hubSnap.data() : {});
+  const setupById = new Map((hubGear.setups || []).map(s => [s.setup_id, s]));
+  const rosterBadges = rosterAvatarsByArcher(rosterDocs);
+  const leagueNotesDocs = docList(leagueNotesSnap);
+  const setupIdsMap = leagueSetupIdsMap(leagueNotesDocs);
+
+  const privEvents = docList(privEvSnap);
+  const privById = new Map(privEvents.map(e => [e.id, e]));
+  const privateDatesSet = new Set(privEvents.map(e => `${e.session_category || "Practice"}_${e.date}`));
+  const privParts = docList(privPartSnap).filter(p => privById.has(p.event_id));
+
+  const leagueEvents = docList(leagueEvSnap).filter(lev => !isTestLeagueEventName(lev.name) && !privateDatesSet.has(`League_${lev.date}`));
+  const leagueById = new Map(leagueEvents.map(e => [e.id, e]));
+  const leagueParts = docList(leaguePartSnap).filter(lp => leagueById.has(lp.event_id) && normalizeLinkedArcherMatch(lp.name, linkedArchers));
+
+  const [privateEnds, leagueEnds] = await Promise.all([
+    endsForParticipants(privParts, "private_end_scores", "private_participants", () => true),
+    endsForParticipants(
+      leagueParts,
+      "end_scores",
+      "event_participants",
+      p => leagueEventLockFields(leagueById.get(p.event_id) || {}, now).is_locked
+    )
+  ]);
+
+  const entries = [];
+  for (const p of privParts) {
+    const ev = privById.get(p.event_id);
+    if (!ev) continue;
+    const setup = p.setup_id ? setupById.get(p.setup_id) || null : null;
+    const entry = buildPbEntry({
+      event: ev,
+      participant: p,
+      ends: privateEnds[p.id] || [],
+      defaultCategory: ev.session_category || "Practice",
+      rosterBadges,
+      equipment: setup
+    });
+    if (entry) entries.push(entry);
+  }
+
+  for (const lp of leagueParts) {
+    const lev = leagueById.get(lp.event_id);
+    if (!lev) continue;
+    const dispName = normalizeLinkedArcherMatch(lp.name, linkedArchers) || lp.name;
+    const noteKey = `${lev.id}_${archerDirectory.key(dispName)}`;
+    const setupId = setupIdsMap[noteKey] || lp.setup_id || null;
+    const setup = setupId ? setupById.get(setupId) || null : null;
+    const entry = buildPbEntry({
+      event: {
+        ...lev,
+        id: `league:${lev.id}`,
+        raw_league_id: lev.id,
+        session_category: "League",
+        distance: lev.distance || "18m",
+        target_face: lev.target_face || "Multi-color face"
+      },
+      participant: { ...lp, name: dispName, setup_id: setupId },
+      ends: leagueEnds[lp.id] || [],
+      defaultCategory: "League",
+      rosterBadges,
+      equipment: setup
+    });
+    if (entry) entries.push(entry);
+  }
+
+  flushScoreSummaries();
+  const index = computePbRecords(entries);
+  privatePbCaches.set(hubId, { index, at: Date.now() });
+  return index;
 }
 
 // ============================================================================
