@@ -74,6 +74,18 @@ test("buildPbCondition buckets by total arrows per session (30 Arr vs 60 Arr) an
   assert.equal(formatPbConditionShort(cLeague10x3), "League · 18m · 30 Arr");
   assert.match(formatPbConditionFull(cLeague10x3), /League · USAA 10-Ring 30 Arr · 18m · Multi-color face/);
 
+  // Full-sized face and multi-color face variants unify into the same PB bucket
+  const cFullSized = buildPbCondition({ ...baseEv, target_face: "Full sized face" }, part);
+  const cFullSizeHyphen = buildPbCondition({ ...baseEv, target_face: "Full-size 40cm face" }, part);
+  const cMulticolored = buildPbCondition({ ...baseEv, target_face: "Multicolored" }, part);
+  const cSingleSpot = buildPbCondition({ ...baseEv, target_face: "40cm single spot" }, part);
+  assert.equal(cFullSized.key, cLeague10x3.key);
+  assert.equal(cFullSizeHyphen.key, cLeague10x3.key);
+  assert.equal(cMulticolored.key, cLeague10x3.key);
+  assert.equal(cSingleSpot.key, cLeague10x3.key);
+  assert.equal(cFullSized.targetFace, "Multi-color face");
+  assert.notEqual(cThreeSpot.key, cLeague10x3.key);
+
   // Odd practice sessions (not a multiple of 30 arrows) are filtered out
   const oddEv18 = { ...baseEv, id: "odd1", session_category: "Practice", ends_per_round: 6, arrows_per_end: 3 };
   const oddEv36 = { ...baseEv, id: "odd2", session_category: "Practice", ends_per_round: 6, arrows_per_end: 6 };

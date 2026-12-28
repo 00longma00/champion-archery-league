@@ -52,15 +52,25 @@ export function displayPbDistance(raw) {
   return clean || "18m";
 }
 
+function isStandardFullMultiColorFace(lower) {
+  if (!lower) return true;
+  if (/(3[-\s]?spot|5[-\s]?spot|blue\s?face|nfaa|vegas|60\s?cm|80\s?cm|122\s?cm)/.test(lower)) {
+    return false;
+  }
+  return /(multi[-\s]?colou?r|full[-\s]?size|full\s+face|single[-\s]?spot|^40\s?cm(\s+face)?$)/.test(lower);
+}
+
 export function normalizePbTargetFace(raw) {
   const clean = String(raw ?? "").trim().replace(/\s+/g, " ");
-  if (!clean) return "multi-color face";
-  return clean.toLowerCase();
+  const lower = clean.toLowerCase();
+  if (isStandardFullMultiColorFace(lower)) return "multi-color face";
+  return lower;
 }
 
 export function displayPbTargetFace(raw) {
   const clean = String(raw ?? "").trim().replace(/\s+/g, " ");
-  return clean || "Multi-color face";
+  if (isStandardFullMultiColorFace(clean.toLowerCase())) return "Multi-color face";
+  return clean;
 }
 
 export function normalizePbBowDiscipline(raw) {
