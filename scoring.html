@@ -9410,6 +9410,10 @@
       const safeKey = escapeHtml(card.archerKey).replace(/'/g, "\\'");
       const divLabel = getBowCategoryMeta(card.bowDiscipline).label.replace(' Recurve', '');
       const dateShort = formatPbShortDate(pb.date);
+      const formatTag = (cond) => {
+        const isNfaa = cond && cond.scoringType && cond.scoringType.startsWith('NFAA');
+        return isNfaa ? `NFAA ${cond.sessionLayout}` : cond.sessionLayout;
+      };
 
       const frontBody = `
         <!-- Top: Avatar + Name + Flip -->
@@ -9446,7 +9450,7 @@
 
         <!-- Bottom: Single Clean Condition Line -->
         <div class="relative z-10 pt-1.5 border-t border-slate-800/40 flex items-center justify-between gap-1.5 text-[11px] text-slate-400">
-          <span class="truncate font-medium">${escapeHtml(pb.condition.distance)} · ${escapeHtml(pb.condition.sessionLayout)}</span>
+          <span class="truncate font-medium">${escapeHtml(pb.condition.distance)} · ${escapeHtml(formatTag(pb.condition))}</span>
           <span class="shrink-0">${escapeHtml(dateShort)}</span>
         </div>
       `;
@@ -9464,7 +9468,7 @@
             <button type="button" onclick="selectPbCardConditionAndFront('${safeKey}', ${idx})"
               class="w-full text-left bg-slate-950/80 border border-slate-800 hover:border-fuchsia-400/60 rounded-lg px-2 py-1.5 cursor-pointer transition space-y-0.5">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] font-bold text-white truncate">${pbCatIcon(item.condition.category)} ${escapeHtml(item.condition.distance)} · ${escapeHtml(item.condition.sessionLayout)}</span>
+                <span class="text-[11px] font-bold text-white truncate">${pbCatIcon(item.condition.category)} ${escapeHtml(item.condition.distance)} · ${escapeHtml(formatTag(item.condition))}</span>
                 <span class="text-[11px] font-black text-emerald-400 shrink-0">${item.score}<span class="font-normal text-slate-400">/${item.maxPossible}</span></span>
               </div>
               <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400">
