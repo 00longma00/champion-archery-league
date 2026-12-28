@@ -121,7 +121,6 @@ export function buildPbCondition(ev = {}, participant = {}, defaultCategory = "L
   const key = [
     category.toLowerCase(),
     scoringType,
-    `${expectedArrows}arr`,
     distanceNorm,
     targetFaceNorm,
     bowDiscipline
@@ -145,6 +144,15 @@ export function buildPbCondition(ev = {}, participant = {}, defaultCategory = "L
     targetFaceNorm,
     bowDiscipline
   };
+}
+
+// Exact cross-multiplied comparison of score/arrows so 30-arrow and 60-arrow
+// sessions compare fairly by per-arrow average without floating-point drift.
+export function isHigherPbRate(scoreA, arrowsA, scoreB, arrowsB) {
+  const aArr = Number(arrowsA) || 0;
+  const bArr = Number(arrowsB) || 0;
+  if (aArr <= 0 || bArr <= 0) return false;
+  return (Number(scoreA) || 0) * bArr > (Number(scoreB) || 0) * aArr;
 }
 
 export function formatPbConditionShort(cond) {
@@ -261,16 +269,22 @@ export function computePbRecords(entries = [], { recentDays = 14, nowMs = Date.n
     let isBaseline = false;
     let isNewPb = false;
     let prevPb = null;
+    let prevPbArrows = null;
+    let prevPbMaxPossible = null;
+    let prevPbAvg = null;
     let prevPbDate = null;
     let delta = null;
 
     if (!prevBest) {
       isBaseline = true;
-    } else if (e.score > prevBest.score) {
+    } else if (isHigherPbRate(e.score, e.arrowsShot, prevBest.score, prevBest.arrowsShot)) {
       isNewPb = true;
       prevPb = prevBest.score;
+      prevPbArrows = prevBest.arrowsShot;
+      prevPbMaxPossible = prevBest.maxPossible;
+      prevPbAvg = prevBest.avgPerArrow;
       prevPbDate = prevBest.date;
-      delta = e.score - prevBest.score;
+      delta = prevBest.arrowsShot === e.arrowsShot ? (e.score - prevBest.score) : null;
     }
 
     const record = {
@@ -284,6 +298,7 @@ export function computePbRecords(entries = [], { recentDays = 14, nowMs = Date.n
       archerName: e.archerName,
       avatarId: e.avatarId,
       score: e.score,
+      arrowsShot: e.arrowsShot,
       maxPossible: e.maxPossible,
       avgPerArrow: e.avgPerArrow,
       xCount: e.xCount,
@@ -301,9 +316,12 @@ export function computePbRecords(entries = [], { recentDays = 14, nowMs = Date.n
       isNewPb,
       isAllTimeBest: false,
       prevPb,
+      prevPbArrows,
+      prevPbMaxPossible,
+      prevPbAvg,
       prevPbDate,
       delta,
-      currentBestScore: prevBest ? Math.max(prevBest.score, e.score) : e.score
+      currentBestScore: prevBest ? (isNewPb ? e.score : prevBest.score) : e.score
     };
 
     if (isBaseline || isNewPb) {
@@ -344,7 +362,7 @@ export function computePbRecords(entries = [], { recentDays = 14, nowMs = Date.n
       const cb = categoryRank[b.condition?.category] ?? 3;
       if (ca !== cb) return ca - cb;
       return String(b.date || "").localeCompare(String(a.date || ""))
-        || (b.score - a.score)
+        || (b.avgPerArrow - a.avgPerArrow)
         || a.conditionKey.localeCompare(b.conditionKey);
     });
     const meta = archerMeta.get(archerKey) || { archerKey, name: pbs[0].archerName, avatarId: pbs[0].avatarId, bowDiscipline: pbs[0].condition.bowDiscipline };
@@ -354,7 +372,8 @@ export function computePbRecords(entries = [], { recentDays = 14, nowMs = Date.n
       const ms = Date.parse(`${p.date}T12:00:00Z`);
       return Number.isFinite(ms) && ms >= recentCutoffMs;
     });
-    const bestScore = pbs.reduce((m, p) => Math.max(m, p.score), 0);
+    const bestAvg = pbs.reduce((m, p) => Math.max(m, Number(p.avgPerArrow) || 0), 0);
+    const bestScore = pbs[0]?.score || 0;
 
     archerCards.push({
       archerKey,
@@ -363,16 +382,17 @@ export function computePbRecords(entries = [], { recentDays = 14, nowMs = Date.n
       bowDiscipline: pbs[0]?.condition?.bowDiscipline || meta.bowDiscipline || "BAREBOW",
       latestPbDate,
       bestScore,
+      bestAvg,
       pbCount: pbs.length,
       hasRecentNewPb,
       pbs
     });
   }
 
-  // Sort cards: recent new PBs first, then highest score, then alphabetical
+  // Sort cards: recent new PBs first, then highest avg/arrow, then alphabetical
   archerCards.sort((a, b) =>
     (Number(b.hasRecentNewPb) - Number(a.hasRecentNewPb))
-    || (b.bestScore - a.bestScore)
+    || (b.bestAvg - a.bestAvg)
     || a.name.localeCompare(b.name)
   );
   archerCards.forEach((card, idx) => {
@@ -410,6 +430,7 @@ export function resolveLiveParticipantPb(pbIndex, event, participant, { defaultC
   const arrowsShot = Number(participant.arrows_shot) || 0;
   const endsCompleted = Number(participant.ends_completed) || 0;
   const score = Number(participant.running_total) || 0;
+  const avgPerArrow = arrowsShot > 0 ? Number((score / arrowsShot).toFixed(2)) : 0;
   const isComplete = arrowsShot >= condition.expectedArrows && endsCompleted >= condition.expectedEnds;
 
   // If the cached record matches this exact score & completion, return it directly.
@@ -427,7 +448,12 @@ export function resolveLiveParticipantPb(pbIndex, event, participant, { defaultC
       isBaseline: false,
       isAllTimeBest: false,
       score,
+      arrowsShot,
+      avgPerArrow,
       prevPb: existingBest.score,
+      prevPbArrows: existingBest.arrowsShot,
+      prevPbMaxPossible: existingBest.maxPossible,
+      prevPbAvg: existingBest.avgPerArrow,
       currentBestScore: existingBest.score,
       delta: null,
       condition,
@@ -442,19 +468,26 @@ export function resolveLiveParticipantPb(pbIndex, event, participant, { defaultC
   const bucketKey = `${archerKey}||${condition.key}`;
   const existingBest = pbIndex.bestByBucket?.[bucketKey] || null;
 
-  // If the cached record was from this same event, compare against its prevPb;
-  // otherwise compare against existingBest.score.
   let priorBestScore = null;
+  let priorBestArrows = null;
+  let priorBestMaxPossible = null;
+  let priorBestAvg = null;
   let priorBestDate = null;
   if (cached && cached.conditionKey === condition.key) {
     priorBestScore = cached.prevPb;
+    priorBestArrows = cached.prevPbArrows || condition.expectedArrows;
+    priorBestMaxPossible = cached.prevPbMaxPossible || condition.maxPossible;
+    priorBestAvg = cached.prevPbAvg ?? null;
     priorBestDate = cached.prevPbDate || null;
   } else if (existingBest && existingBest.eventId !== event.id && existingBest.rawLeagueId !== event.raw_league_id) {
     priorBestScore = existingBest.score;
+    priorBestArrows = existingBest.arrowsShot || existingBest.condition?.expectedArrows || condition.expectedArrows;
+    priorBestMaxPossible = existingBest.maxPossible;
+    priorBestAvg = existingBest.avgPerArrow;
     priorBestDate = existingBest.date || null;
   }
 
-  const isNewPb = priorBestScore !== null && score > priorBestScore;
+  const isNewPb = priorBestScore !== null && isHigherPbRate(score, arrowsShot, priorBestScore, priorBestArrows);
   const isBaseline = priorBestScore === null;
 
   return {
@@ -465,6 +498,8 @@ export function resolveLiveParticipantPb(pbIndex, event, participant, { defaultC
     archerKey,
     archerName: archerDirectory.display(participant.name),
     score,
+    arrowsShot,
+    avgPerArrow,
     maxPossible: condition.maxPossible,
     condition,
     conditionKey: condition.key,
@@ -475,8 +510,11 @@ export function resolveLiveParticipantPb(pbIndex, event, participant, { defaultC
     isNewPb,
     isAllTimeBest: isBaseline || isNewPb,
     prevPb: priorBestScore,
+    prevPbArrows: priorBestArrows,
+    prevPbMaxPossible: priorBestMaxPossible,
+    prevPbAvg: priorBestAvg,
     prevPbDate: priorBestDate,
-    delta: isNewPb ? score - priorBestScore : null,
-    currentBestScore: priorBestScore !== null ? Math.max(priorBestScore, score) : score
+    delta: isNewPb && priorBestArrows === arrowsShot ? (score - priorBestScore) : null,
+    currentBestScore: priorBestScore !== null ? (isNewPb ? score : priorBestScore) : score
   };
 }

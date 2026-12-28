@@ -54,25 +54,40 @@ test("buildPbCondition buckets by total arrows per session (30 Arr vs 60 Arr) an
   const cOutdoor122 = buildPbCondition({ ...baseEv, target_face: "122cm Outdoor Face" }, part);
   const cOlympic = buildPbCondition(baseEv, { ...part, bow_category: "OLYMPIC_RECURVE" });
 
-  // Same total arrows (10x3 vs 5x6 = 30 Arr, and 2x10x3 vs 10x6 = 60 Arr) share the same bucket
+  // 30-arrow (10x3, 5x6) and 60-arrow (2x10x3, 10x6) share the same PB bucket
   assert.equal(cLeague10x3.key, cLeague5x6.key);
+  assert.equal(cLeague10x3.key, cLeague60.key);
   assert.equal(cLeague60.key, cLeague10x6.key);
-  assert.notEqual(cLeague10x3.key, cLeague60.key);
 
   const distinctKeys = new Set([
     cLeague10x3.key,
     cPractice30.key,
     cComp30.key,
-    cLeague60.key,
     cOutdoor50m.key,
     cOutdoor122.key,
     cOlympic.key
   ]);
-  assert.equal(distinctKeys.size, 7);
+  assert.equal(distinctKeys.size, 6);
   assert.equal(cLeague10x3.sessionLayout, "30 Arr");
   assert.equal(cLeague60.sessionLayout, "60 Arr");
   assert.equal(formatPbConditionShort(cLeague10x3), "League · 18m · 30 Arr");
   assert.match(formatPbConditionFull(cLeague10x3), /League · USAA 10-Ring 30 Arr · 18m · Multi-color face/);
+
+  // Cross-length comparison by per-arrow rate: 516/600 (8.60) beats 254/300 (8.47),
+  // whereas 480/600 (8.00) does NOT beat 254/300 (8.47).
+  const ev30 = { ...baseEv, id: "m30", date: "2026-12-01", session_category: "Practice" };
+  const ev60Low = { ...baseEv, id: "m60a", date: "2026-12-08", session_category: "Practice", rounds: 2 };
+  const ev60High = { ...baseEv, id: "m60b", date: "2026-12-15", session_category: "Practice", rounds: 2 };
+  const crossRes = computePbRecords([
+    buildPbEntry({ event: ev30, participant: { id: "p1", name: "Long Ma", bow_category: "BAREBOW" }, ends: makeEnds(254), defaultCategory: "Practice" }),
+    buildPbEntry({ event: ev60Low, participant: { id: "p2", name: "Long Ma", bow_category: "BAREBOW" }, ends: makeEnds(480, { rounds: 2 }), defaultCategory: "Practice" }),
+    buildPbEntry({ event: ev60High, participant: { id: "p3", name: "Long Ma", bow_category: "BAREBOW" }, ends: makeEnds(516, { rounds: 2 }), defaultCategory: "Practice" })
+  ]);
+  assert.equal(crossRes.bySessionKey["m60a__long ma"].isNewPb, false);
+  assert.equal(crossRes.bySessionKey["m60b__long ma"].isNewPb, true);
+  assert.equal(crossRes.archerCards[0].pbs.length, 1);
+  assert.equal(crossRes.archerCards[0].pbs[0].score, 516);
+  assert.equal(crossRes.archerCards[0].pbs[0].avgPerArrow, 8.6);
 
   // Full-sized face, 3-spot, and multi-color face variants unify into the same PB bucket
   const cFullSized = buildPbCondition({ ...baseEv, target_face: "Full sized face" }, part);

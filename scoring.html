@@ -2759,12 +2759,12 @@
       getLeaguePbIndex,
       getPrivatePbIndex,
       invalidatePbCache
-    } from './firebase-adapter.js?v=20261227e';
+    } from './firebase-adapter.js?v=20261227f';
     import {
       resolveLiveParticipantPb,
       formatPbConditionShort,
       formatPbConditionFull
-    } from './pb-tracker.js?v=20261227e';
+    } from './pb-tracker.js?v=20261227f';
     import { initBackupStatus } from './backup-status.js?v=20261206b';
     import { initFeatureRequests } from './feature-requests.js?v=20261209c';
     import { archerDirectory } from './archer-names.js';
@@ -7089,6 +7089,9 @@
           const cardBtn = appMode === 'league'
             ? `<button type="button" onclick="openPbCardFromScorecard('${safeName}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-slate-900/85 border border-fuchsia-400/50 text-fuchsia-300 hover:border-fuchsia-300 transition whitespace-nowrap shrink-0">🃏 View PB Card</button>`
             : '';
+          const pbCompareLabel = (pbInfo.prevPbMaxPossible && pbInfo.prevPbMaxPossible !== pbInfo.maxPossible && pbInfo.prevPbAvg !== null && pbInfo.prevPbAvg !== undefined)
+            ? `${Number(pbInfo.prevPbAvg).toFixed(2)} → ${Number(pbInfo.avgPerArrow || 0).toFixed(2)}/arr`
+            : `${pbInfo.prevPb} → ${pbInfo.score}`;
           pbBannerEl.className = 'pb-holo-row rounded-xl px-3.5 py-2.5 border border-fuchsia-400/45 space-y-1';
           pbBannerEl.innerHTML = `
             <div class="pb-holo-sheen"></div>
@@ -7099,7 +7102,7 @@
                 <span class="text-xs font-extrabold text-white">Personal Best Achieved!</span>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-mono font-black text-fuchsia-400">${pbInfo.prevPb} → ${pbInfo.score}</span>
+                <span class="text-xs font-mono font-black text-fuchsia-400">${pbCompareLabel}</span>
                 ${cardBtn}
               </div>
             </div>

@@ -53,7 +53,7 @@ import {
 import {
   buildPbEntry,
   computePbRecords
-} from "./pb-tracker.js?v=20261227e";
+} from "./pb-tracker.js?v=20261227f";
 
 // Same SDK version as firebase-config.js; loaded only when the Private Hub needs it.
 const FIREBASE_AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
