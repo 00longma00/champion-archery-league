@@ -2054,53 +2054,23 @@ export async function getLeaguePbIndex({ forceRefresh = false } = {}) {
     return leaguePbCache;
   }
   const now = new Date();
-  const [rosterDocs, evSnap, partSnap, privEvSnap, privPartSnap, hubsSnap] = await Promise.all([
+  const [rosterDocs, evSnap, partSnap] = await Promise.all([
     loadRosterDocs().catch(() => []),
     getDocs(collection(db, "scoring_events")),
-    getDocs(collection(db, "event_participants")),
-    getDocs(collection(db, "private_events")).catch(() => null),
-    getDocs(collection(db, "private_participants")).catch(() => null),
-    getDocs(collection(db, "private_hubs")).catch(() => null)
+    getDocs(collection(db, "event_participants"))
   ]);
   const rosterBadges = rosterAvatarsByArcher(rosterDocs);
-  const rosterDisciplineByKey = new Map();
-  rosterByArcher(rosterDocs).forEach(r => {
-    if (r.bowCategory) rosterDisciplineByKey.set(archerDirectory.key(r.name), r.bowCategory);
-  });
-
-  // Map setup_id -> equipment metadata across hubs (never exposing hub keys or private notes)
-  const setupById = new Map();
-  if (hubsSnap) {
-    docList(hubsSnap).forEach(h => {
-      const gear = normalizeHubGear(h);
-      (gear.setups || []).forEach(s => {
-        if (s && s.setup_id) setupById.set(s.setup_id, s);
-      });
-    });
-  }
-
   const events = docList(evSnap).filter(e => !isTestLeagueEventName(e.name));
   const evById = new Map(events.map(e => [e.id, e]));
   const parts = docList(partSnap).filter(p => evById.has(p.event_id));
-
-  const privEvents = privEvSnap ? docList(privEvSnap) : [];
-  const privById = new Map(privEvents.map(e => [e.id, e]));
-  const privParts = privPartSnap ? docList(privPartSnap).filter(p => privById.has(p.event_id)) : [];
-
-  const [endsMap, privEndsMap] = await Promise.all([
-    endsForParticipants(
-      parts,
-      "end_scores",
-      "event_participants",
-      p => leagueEventLockFields(evById.get(p.event_id) || {}, now).is_locked
-    ),
-    privParts.length > 0
-      ? endsForParticipants(privParts, "private_end_scores", "private_participants", () => false)
-      : Promise.resolve({})
-  ]);
+  const endsMap = await endsForParticipants(
+    parts,
+    "end_scores",
+    "event_participants",
+    p => leagueEventLockFields(evById.get(p.event_id) || {}, now).is_locked
+  );
 
   const entries = [];
-  const leagueDateArchers = new Set();
   for (const p of parts) {
     const ev = evById.get(p.event_id);
     if (!ev) continue;
@@ -2110,32 +2080,6 @@ export async function getLeaguePbIndex({ forceRefresh = false } = {}) {
       ends: endsMap[p.id] || [],
       defaultCategory: "League",
       rosterBadges
-    });
-    if (entry) {
-      entries.push(entry);
-      if (entry.date) leagueDateArchers.add(`${entry.date}__${entry.archerKey}`);
-    }
-  }
-
-  // Include Practice & Competition (and non-duplicate League) sessions so flipping an
-  // archer's card shows all of their PBs across League, Competition, and Practice.
-  for (const pp of privParts) {
-    const pev = privById.get(pp.event_id);
-    if (!pev) continue;
-    const cat = String(pev.session_category || "Practice").trim();
-    const archerKey = archerDirectory.key(archerDirectory.display(pp.name));
-    if (cat.toLowerCase() === "league" && pev.date && leagueDateArchers.has(`${pev.date}__${archerKey}`)) {
-      continue;
-    }
-    const setup = pp.setup_id ? setupById.get(pp.setup_id) || null : null;
-    const bowCategory = pp.bow_category || rosterDisciplineByKey.get(archerKey) || "BAREBOW";
-    const entry = buildPbEntry({
-      event: { ...pev, is_private_source: true },
-      participant: { ...pp, bow_category: bowCategory },
-      ends: privEndsMap[pp.id] || [],
-      defaultCategory: cat || "Practice",
-      rosterBadges,
-      equipment: setup
     });
     if (entry) entries.push(entry);
   }

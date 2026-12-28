@@ -677,7 +677,7 @@
               <span id="pb-cards-count-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 Archers</span>
             </div>
             <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Archer PB Cards</h2>
-            <p class="text-xs text-slate-400">League PB featured on each tile — tap any tile to pop out all League, Competition, and Practice PBs.</p>
+            <p class="text-xs text-slate-400">League personal bests — tap any tile to inspect full League PB details.</p>
           </div>
           <button type="button" onclick="showEventsHub()"
                   class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer">
@@ -2759,7 +2759,7 @@
       getLeaguePbIndex,
       getPrivatePbIndex,
       invalidatePbCache
-    } from './firebase-adapter.js?v=20261227f';
+    } from './firebase-adapter.js?v=20261227g';
     import {
       resolveLiveParticipantPb,
       formatPbConditionShort,
@@ -9557,10 +9557,10 @@
               </button>
             </div>
 
-            <!-- All PBs List -->
+            <!-- All League PBs List -->
             <div class="relative z-10 space-y-2.5 max-h-[65vh] overflow-y-auto pr-0.5">
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-400">
-                Personal Bests (${pbs.length})
+                League Personal Bests (${pbs.length})
               </div>
               ${rowsHtml}
             </div>
