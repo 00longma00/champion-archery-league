@@ -2599,6 +2599,25 @@
           <input type="text" id="eq-pm-notes" placeholder='e.g. 18m crawl 18mm · BH 8.75"'
             class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
         </div>
+        <div class="sm:col-span-2 rounded-xl bg-slate-950/75 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label for="eq-pm-custom-details" class="text-slate-200 font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-align-left text-sky-400"></i>
+              <span>Additional Details <span class="text-slate-400 font-normal">(Any Custom Text Format)</span></span>
+            </label>
+            <span id="eq-pm-custom-details-count" class="text-[10px] font-mono text-slate-500">0 / 4,000</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-snug">Freeform text — paste or type in any format (lists, crawl charts, limb/tiller specs, sight marks, tab, tuning log). Line breaks and spacing are preserved.</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] text-slate-500 font-semibold">Quick insert:</span>
+            <button type="button" onclick="insertLoadoutDetailSnippet('crawl')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-sky-300 transition">+ Crawl Chart</button>
+            <button type="button" onclick="insertLoadoutDetailSnippet('tuning')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-300 transition">+ Bow Tuning</button>
+            <button type="button" onclick="insertLoadoutDetailSnippet('arrows')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-amber-300 transition">+ Arrow Build</button>
+          </div>
+          <textarea id="eq-pm-custom-details" rows="5" maxlength="4000" oninput="updateLoadoutCustomDetailsCounter()"
+            placeholder="Example:&#10;Limbs: Uukha SX50 36# Medium&#10;Brace Height: 8.75&quot; | Tiller: +3mm | Nock: +5mm&#10;Crawl:&#10;  18m = 18mm&#10;  25m = 11mm&#10;  50m = 2mm&#10;Tab: Yost Pro · Plunger: Beiter med spring"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs leading-relaxed resize-y min-h-[96px] focus:outline-none focus:border-sky-500"></textarea>
+        </div>
         <label class="sm:col-span-2 inline-flex items-center gap-2 text-slate-200 font-semibold cursor-pointer pt-1">
           <input type="checkbox" id="eq-pm-default" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
           <span>Equip as Default Loadout (auto-used for Practice, Comp &amp; League)</span>
@@ -2759,7 +2778,7 @@
       getLeaguePbIndex,
       getPrivatePbIndex,
       invalidatePbCache
-    } from './firebase-adapter.js?v=20261227g';
+    } from './firebase-adapter.js?v=20261230a';
     import {
       resolveLiveParticipantPb,
       formatPbConditionShort,
@@ -2822,6 +2841,7 @@
       DEFAULT_ARROW_IDS,
       COMPARE_PALETTE,
       LOADOUT_TEMPLATES,
+      MAX_CUSTOM_DETAILS_LENGTH,
       normalizeSessionMode,
       normalizeSetupProfile,
       normalizeArrowSet,
@@ -2837,7 +2857,7 @@
       buildPerArrowReport,
       buildEquipmentTrendSvg,
       buildPerArrowDivergingSvg
-    } from './equipment-diagnostics.js?v=20261226d';
+    } from './equipment-diagnostics.js?v=20261230a';
     // Every spelling of an archer ("Max", "Maxwell Shepherd") compares equal.
     const sameArcher = (a, b) => archerDirectory.key(a) === archerDirectory.key(b);
     let appMode = 'league'; // 'league' | 'private'
@@ -11374,6 +11394,43 @@
                       </div>
                     </div>
                     ${sp.notes ? `<div class="text-[11px] text-slate-400 italic bg-slate-950/70 border border-slate-800/60 rounded-lg px-2.5 py-1.5">${escapeHtml(sp.notes)}</div>` : ''}
+                    ${(() => {
+                      const details = String(sp.custom_details || '');
+                      if (!details) {
+                        return `
+                          <button type="button" onclick="openEquipmentPresetModal(null, { editSetupId: '${safeId}', ownerName: '${safeArcher}', focusCustomDetails: true })"
+                            class="w-full text-left rounded-xl border border-dashed border-slate-800 hover:border-sky-500/45 bg-slate-950/40 hover:bg-slate-950/80 px-2.5 py-1.5 text-[11px] text-slate-400 hover:text-sky-300 transition flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-align-left text-sky-400/70"></i><span>Add additional custom details...</span></span>
+                            <span class="text-[10px] font-bold text-sky-400 shrink-0">+ Add</span>
+                          </button>
+                        `;
+                      }
+                      const lines = details.split('\n');
+                      const isLong = lines.length > 5 || details.length > 260;
+                      const isExpanded = expandedLoadoutDetailsIds.has(sp.setup_id);
+                      const displayText = (isLong && !isExpanded)
+                        ? (lines.length > 5 ? lines.slice(0, 5).join('\n') : details.slice(0, 260).trimEnd()) + '…'
+                        : details;
+                      return `
+                        <div class="rounded-xl bg-slate-950/90 border border-sky-500/25 p-2.5 space-y-1.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-[9px] uppercase tracking-wider font-extrabold text-sky-400 flex items-center gap-1">
+                              <i class="fa-solid fa-align-left"></i>
+                              <span>Additional Details</span>
+                            </span>
+                            <button type="button" onclick="openEquipmentPresetModal(null, { editSetupId: '${safeId}', ownerName: '${safeArcher}', focusCustomDetails: true })"
+                              class="text-[10px] font-bold text-slate-400 hover:text-sky-300 transition">Edit</button>
+                          </div>
+                          <div class="text-[11px] text-slate-200 leading-relaxed whitespace-pre-wrap break-words font-sans">${escapeHtml(displayText)}</div>
+                          ${isLong ? `
+                            <button type="button" onclick="toggleLoadoutDetailsExpand('${safeId}')"
+                              class="text-[10px] font-bold text-sky-400 hover:text-sky-300 transition">
+                              ${isExpanded ? 'Show less' : 'Show full details'}
+                            </button>
+                          ` : ''}
+                        </div>
+                      `;
+                    })()}
                   </div>
                   <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 flex-wrap">
                     ${isDef
@@ -11399,6 +11456,18 @@
           </div>
         `;
       }
+    }
+
+    const expandedLoadoutDetailsIds = new Set();
+
+    function toggleLoadoutDetailsExpand(setupId) {
+      if (!setupId) return;
+      if (expandedLoadoutDetailsIds.has(setupId)) {
+        expandedLoadoutDetailsIds.delete(setupId);
+      } else {
+        expandedLoadoutDetailsIds.add(setupId);
+      }
+      renderLoadoutsPage();
     }
 
     function openSwapLoadoutModal(ctx) {
@@ -11511,6 +11580,36 @@
       });
     }
 
+    const LOADOUT_DETAIL_SNIPPETS = {
+      crawl: 'Crawl Chart:\n  18m = \n  25m = \n  30m = \n  50m = ',
+      tuning: 'Bow Tuning:\n- Limbs: \n- Brace Height: \n- Tiller (Top / Bottom): \n- Nock Point: \n- Plunger Setting: ',
+      arrows: 'Arrow Build:\n- Shaft / Length: \n- Point Weight: \n- Fletching / Vanes: \n- Nock / Pin: \n- Total Weight (gr): '
+    };
+
+    function updateLoadoutCustomDetailsCounter() {
+      const ta = document.getElementById('eq-pm-custom-details');
+      const cnt = document.getElementById('eq-pm-custom-details-count');
+      if (!ta || !cnt) return;
+      const len = ta.value.length;
+      cnt.textContent = `${len.toLocaleString()} / ${MAX_CUSTOM_DETAILS_LENGTH.toLocaleString()}`;
+      cnt.className = len >= MAX_CUSTOM_DETAILS_LENGTH
+        ? 'text-[10px] font-mono text-amber-400 font-bold'
+        : 'text-[10px] font-mono text-slate-500';
+    }
+
+    function insertLoadoutDetailSnippet(snippetKey) {
+      const ta = document.getElementById('eq-pm-custom-details');
+      const snippet = LOADOUT_DETAIL_SNIPPETS[snippetKey];
+      if (!ta || !snippet) return;
+      const existing = ta.value;
+      const sep = existing.trim() ? (existing.endsWith('\n') ? '\n' : '\n\n') : '';
+      const combined = (existing + sep + snippet).slice(0, MAX_CUSTOM_DETAILS_LENGTH);
+      ta.value = combined;
+      updateLoadoutCustomDetailsCounter();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+
     function applyLoadoutTemplate(templateKey) {
       const tpl = LOADOUT_TEMPLATES[templateKey];
       if (!tpl) return;
@@ -11524,6 +11623,8 @@
       setVal('eq-pm-rest', tpl.rest_plunger);
       setVal('eq-pm-string', tpl.string);
       setVal('eq-pm-notes', tpl.notes);
+      setVal('eq-pm-custom-details', tpl.custom_details || '');
+      updateLoadoutCustomDetailsCounter();
     }
 
     async function autoStampDefaultLoadoutsForActiveLeagueEvents(events) {
@@ -11677,11 +11778,20 @@
       document.getElementById('eq-pm-rest').value = src ? (src.rest_plunger || '') : '';
       document.getElementById('eq-pm-string').value = src ? (src.string || '') : '';
       document.getElementById('eq-pm-notes').value = src ? (src.notes || '') : '';
+      const customDetailsEl = document.getElementById('eq-pm-custom-details');
+      if (customDetailsEl) customDetailsEl.value = src ? (src.custom_details || '') : '';
       if (!src && opts && opts.templateKey) {
         applyLoadoutTemplate(opts.templateKey);
       }
+      updateLoadoutCustomDetailsCounter();
       document.getElementById('eq-pm-default').checked = isEdit ? Boolean(src.is_default) : true;
       document.getElementById('equipment-preset-modal').classList.remove('hidden');
+      if (opts && opts.focusCustomDetails && customDetailsEl) {
+        setTimeout(() => {
+          customDetailsEl.focus();
+          customDetailsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 40);
+      }
     }
 
     function closeEquipmentPresetModal() {
@@ -11729,6 +11839,7 @@
         rest_plunger: document.getElementById('eq-pm-rest')?.value || '',
         string: document.getElementById('eq-pm-string')?.value || '',
         notes: document.getElementById('eq-pm-notes')?.value || '',
+        custom_details: document.getElementById('eq-pm-custom-details')?.value || '',
         is_default: makeDefault,
         archived: false,
         created_at: existing ? existing.created_at : now,
@@ -11874,7 +11985,7 @@
         } else {
           const diffHtml = cmp.fieldDiffs.diffs.length > 0
             ? cmp.fieldDiffs.diffs.map(d => `<strong class="text-white">${escapeHtml(d.label)}:</strong> ${d.values.map(v => escapeHtml(v)).join(' vs ')}`).join(' · ')
-            : 'Tracked specs match across selected presets (check Notes for crawl/tune differences).';
+            : 'Tracked specs match across selected presets (check Notes / Additional Details for crawl/tune differences).';
           diffEl.innerHTML = `
             <div class="font-extrabold text-sky-300">What Differs Between Selected Presets</div>
             <div class="text-slate-300">${diffHtml}</div>
@@ -11982,6 +12093,7 @@
                 ${sp.weights_desc ? `<span>Weights: <strong class="text-slate-200">${escapeHtml(sp.weights_desc)}</strong></span>` : ''}
                 ${sp.arrows ? `<span>Arrows: <strong class="text-slate-200">${escapeHtml(sp.arrows)}</strong></span>` : ''}
                 ${sp.notes ? `<span class="w-full text-[10px] italic">Notes: ${escapeHtml(sp.notes)}</span>` : ''}
+                ${sp.custom_details ? `<div class="w-full mt-1 rounded-lg bg-slate-900/80 border border-sky-500/20 px-2 py-1.5 text-[10px] text-slate-200 whitespace-pre-wrap break-words leading-relaxed"><div class="text-[9px] uppercase tracking-wider font-extrabold text-sky-400 mb-0.5">Additional Details</div>${escapeHtml(sp.custom_details)}</div>` : ''}
               </div>
             </div>
           `;
@@ -12141,6 +12253,9 @@
       applySwapLoadoutSelection,
       openBuilderFromSwapModal,
       applyLoadoutTemplate,
+      toggleLoadoutDetailsExpand,
+      updateLoadoutCustomDetailsCounter,
+      insertLoadoutDetailSnippet,
       openEquipmentPresetModal,
       closeEquipmentPresetModal,
       saveEquipmentPresetModal,

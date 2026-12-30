@@ -53,8 +53,16 @@ export const LOADOUT_TEMPLATES = {
   }
 };
 
+export const MAX_CUSTOM_DETAILS_LENGTH = 4000;
+
 function cleanStr(val, maxLen = 140) {
   return String(val ?? "").trim().slice(0, maxLen);
+}
+
+function cleanMultilineStr(val, maxLen = MAX_CUSTOM_DETAILS_LENGTH) {
+  const normalized = String(val ?? "").replace(/\r\n?/g, "\n");
+  if (!normalized.trim()) return "";
+  return normalized.replace(/^\n+|\s+$/g, "").slice(0, maxLen);
 }
 
 export function isNfaaScoring(scoringType = "USAA_10") {
@@ -116,6 +124,7 @@ export function normalizeSetupProfile(raw, fallbackOwner = "") {
     arrows: cleanStr(raw.arrows, 100),
     arrow_ids: normalizeArrowIds(raw.arrow_ids),
     notes: cleanStr(raw.notes, 200),
+    custom_details: cleanMultilineStr(raw.custom_details, MAX_CUSTOM_DETAILS_LENGTH),
     is_default: Boolean(raw.is_default),
     archived: Boolean(raw.archived),
     created_at: cleanStr(raw.created_at, 40) || new Date().toISOString(),

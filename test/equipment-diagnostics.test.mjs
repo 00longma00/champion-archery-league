@@ -4,6 +4,7 @@ import {
   DEFAULT_ARROW_IDS,
   COMPARE_PALETTE,
   LOADOUT_TEMPLATES,
+  MAX_CUSTOM_DETAILS_LENGTH,
   normalizeSessionMode,
   normalizeSetupProfile,
   normalizeArrowSet,
@@ -336,4 +337,40 @@ test('Loadout embeds arrow_ids, getLoadoutArrowConfig resolves from equipped Loa
   assert.equal(combinedReport.totalTaggedShots, 4);
 });
 
+test('normalizeSetupProfile preserves custom_details multiline formatting, normalizes CRLF, and caps length', () => {
+  const customText = 'Crawl Chart:\r\n  18m = 18mm\r\n  25m = 11mm\r\n\r\n- Limbs: Uukha SX50\r\n- Tiller: +3mm\r\n';
+  const profile = normalizeSetupProfile({
+    setup_id: 'sCustom',
+    owner_name: 'Long',
+    name: 'Indoor Detailed',
+    custom_details: customText
+  });
+  assert.equal(
+    profile.custom_details,
+    'Crawl Chart:\n  18m = 18mm\n  25m = 11mm\n\n- Limbs: Uukha SX50\n- Tiller: +3mm'
+  );
 
+  // Leading indentation on first line is preserved; whitespace-only becomes empty string
+  const indented = normalizeSetupProfile({
+    setup_id: 'sIndent',
+    name: 'Indented',
+    custom_details: '\n  18m: 18mm\n  25m: 11mm   '
+  });
+  assert.equal(indented.custom_details, '  18m: 18mm\n  25m: 11mm');
+
+  const blank = normalizeSetupProfile({
+    setup_id: 'sBlank',
+    name: 'Blank',
+    custom_details: '   \n\t\n  '
+  });
+  assert.equal(blank.custom_details, '');
+
+  // Backward compatible when omitted
+  const legacy = normalizeSetupProfile({ setup_id: 'sLegacy', name: 'Legacy' });
+  assert.equal(legacy.custom_details, '');
+
+  // Enforces MAX_CUSTOM_DETAILS_LENGTH cap
+  const huge = 'x'.repeat(MAX_CUSTOM_DETAILS_LENGTH + 500);
+  const capped = normalizeSetupProfile({ setup_id: 'sCap', name: 'Capped', custom_details: huge });
+  assert.equal(capped.custom_details.length, MAX_CUSTOM_DETAILS_LENGTH);
+});
