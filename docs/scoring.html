@@ -4160,8 +4160,8 @@
                 actualScore: ps.arrows > 0 ? ps.score : undefined,
                 sessionArrows: ps.arrows > 0 ? ps.arrows : undefined
               }) : null;
-              const psSetup = ps.setup_id && hubGear && Array.isArray(hubGear.setup_profiles)
-                ? hubGear.setup_profiles.find(sp => sp.setup_id === ps.setup_id)
+              const psSetup = ps.setup_id && activeHubGear && Array.isArray(activeHubGear.setup_profiles)
+                ? activeHubGear.setup_profiles.find(sp => sp.setup_id === ps.setup_id)
                 : null;
               const tBowStyle = inferBowStyleFromSetup(psSetup);
               const tCoach = tProj ? buildCenterShotCoaching(tProj, {
@@ -10407,8 +10407,8 @@
       });
 
       const latestSess = items[items.length - 1]?.session;
-      const latestSetup = latestSess && latestSess.setup_id && hubGear && Array.isArray(hubGear.setup_profiles)
-        ? hubGear.setup_profiles.find(sp => sp.setup_id === latestSess.setup_id)
+      const latestSetup = latestSess && latestSess.setup_id && activeHubGear && Array.isArray(activeHubGear.setup_profiles)
+        ? activeHubGear.setup_profiles.find(sp => sp.setup_id === latestSess.setup_id)
         : null;
       const effectiveBow = analyticsCenterShotBow || inferBowStyleFromSetup(latestSetup);
       const csCoach = buildCenterShotCoaching(csProj, {
@@ -10851,8 +10851,8 @@
         actualScore: (Number(sessionArrows) > 0 && Number(actualScore) > 0) ? Number(actualScore) : undefined,
         sessionArrows: Number(sessionArrows) > 0 ? Number(sessionArrows) : undefined
       });
-      const setupObj = setupId && hubGear && Array.isArray(hubGear.setup_profiles)
-        ? hubGear.setup_profiles.find(sp => sp.setup_id === setupId)
+      const setupObj = setupId && activeHubGear && Array.isArray(activeHubGear.setup_profiles)
+        ? activeHubGear.setup_profiles.find(sp => sp.setup_id === setupId)
         : null;
       const effectiveBow = viewState.bowStyle || inferBowStyleFromSetup(setupObj);
       const coach = buildCenterShotCoaching(proj, {
