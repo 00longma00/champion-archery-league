@@ -150,7 +150,7 @@ export function formatNycCountdown(nowMs, timeline = NYC2027_TIMELINE) {
 }
 
 // Pure state machine for both live countdown before New Year and automatic
-// 10-second first-visit drop replay when revisiting after New Year.
+// 10-second drop replay on every visit/refresh after New Year.
 export function computeNycDropState({
   nowMs,
   prevMs = null,
@@ -192,7 +192,7 @@ export function computeNycDropState({
     };
   }
 
-  // First visit after New Year: play the full 10-second drop down the mast
+  // Visit/refresh after New Year: play the full 10-second drop down the mast
   if (!seenDrop && !reduceMotion) {
     const elapsed = Math.max(0, replayElapsedSec);
     if (elapsed < replayDur) {
@@ -888,21 +888,10 @@ function mountNycScene({ showHero = true, interactiveFireworks = true } = {}) {
     if (param === 'drop' || param === 'midnight' || param === '2027') previewMode = param;
   } catch (_) {}
 
-  const readSeenDrop = () => {
-    if (previewMode === 'drop' || previewMode === 'midnight') return false;
-    if (previewMode === '2027') return true;
-    try {
-      return localStorage.getItem(NYC2027_TIMELINE.DROP_SEEN_STORAGE_KEY) === '1';
-    } catch (_) {
-      return false;
-    }
-  };
-  const persistSeenDrop = () => {
-    if (previewMode) return;
-    try {
-      localStorage.setItem(NYC2027_TIMELINE.DROP_SEEN_STORAGE_KEY, '1');
-    } catch (_) {}
-  };
+  // Play the 10-second ball drop replay on every visit/refresh after New Year
+  // (only skip when explicitly testing ?nyc2027=2027).
+  const readSeenDrop = () => previewMode === '2027';
+  const persistSeenDrop = () => {};
 
   let seenDrop = readSeenDrop();
   const simStartWall = performance.now();
