@@ -1035,42 +1035,66 @@ export function getDiagnosticZone(visualIdx, hand = "RH") {
 // PURE SVG RENDERING HELPERS (USED FOR THUMBNAILS, RECONSTRUCTION, OVERLAYS)
 // ============================================================================
 
-export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, faceType = "USAA_SINGLE") {
+export function buildTargetRingsMarkup(cx, cy, outerPx, maxRingRadius = 6.0, faceType = "USAA_SINGLE", options = {}) {
   const nfaa = isNfaaFace(faceType);
+  const muted = Boolean(options && options.muted);
   const effMax = nfaa ? Math.min(5.0, maxRingRadius) : maxRingRadius;
   const pxPerRing = outerPx / effMax;
 
   const rings = nfaa
-    ? [
-        { r: 5, fill: "#1d4ed8", stroke: "#93c5fd" },
-        { r: 4, fill: "#1d4ed8", stroke: "#93c5fd" },
-        { r: 3, fill: "#1d4ed8", stroke: "#93c5fd" },
-        { r: 2, fill: "#1d4ed8", stroke: "#93c5fd" },
-        { r: 1, fill: "#f8fafc", stroke: "#1d4ed8" },
-        { r: 0.5, fill: "#f8fafc", stroke: "#1d4ed8" }
-      ]
-    : [
-        { r: 10, fill: "#f8fafc", stroke: "#64748b" },
-        { r: 9, fill: "#f8fafc", stroke: "#94a3b8" },
-        { r: 8, fill: "#111827", stroke: "#94a3b8" },
-        { r: 7, fill: "#111827", stroke: "#64748b" },
-        { r: 6, fill: "#0ea5e9", stroke: "#0c4a6e" },
-        { r: 5, fill: "#0ea5e9", stroke: "#0c4a6e" },
-        { r: 4, fill: "#ef4444", stroke: "#7f1d1d" },
-        { r: 3, fill: "#ef4444", stroke: "#7f1d1d" },
-        { r: 2, fill: "#facc15", stroke: "#854d0e" },
-        { r: 1, fill: "#facc15", stroke: "#854d0e" },
-        { r: 0.5, fill: "#facc15", stroke: "#854d0e" }
-      ];
+    ? (muted
+        ? [
+            { r: 5, fill: "#4a74b8", stroke: "#93c5fd" },
+            { r: 4, fill: "#4a74b8", stroke: "#93c5fd" },
+            { r: 3, fill: "#4a74b8", stroke: "#93c5fd" },
+            { r: 2, fill: "#4a74b8", stroke: "#93c5fd" },
+            { r: 1, fill: "#e2e8f0", stroke: "#3b6b8a" },
+            { r: 0.5, fill: "#e2e8f0", stroke: "#3b6b8a" }
+          ]
+        : [
+            { r: 5, fill: "#1d4ed8", stroke: "#93c5fd" },
+            { r: 4, fill: "#1d4ed8", stroke: "#93c5fd" },
+            { r: 3, fill: "#1d4ed8", stroke: "#93c5fd" },
+            { r: 2, fill: "#1d4ed8", stroke: "#93c5fd" },
+            { r: 1, fill: "#f8fafc", stroke: "#1d4ed8" },
+            { r: 0.5, fill: "#f8fafc", stroke: "#1d4ed8" }
+          ])
+    : (muted
+        ? [
+            { r: 10, fill: "#e2e8f0", stroke: "#94a3b8" },
+            { r: 9, fill: "#e2e8f0", stroke: "#94a3b8" },
+            { r: 8, fill: "#334155", stroke: "#64748b" },
+            { r: 7, fill: "#334155", stroke: "#64748b" },
+            { r: 6, fill: "#6ba7cc", stroke: "#3b6b8a" },
+            { r: 5, fill: "#6ba7cc", stroke: "#3b6b8a" },
+            { r: 4, fill: "#c96b6b", stroke: "#8a3c3c" },
+            { r: 3, fill: "#c96b6b", stroke: "#8a3c3c" },
+            { r: 2, fill: "#dfc56a", stroke: "#8f7932" },
+            { r: 1, fill: "#dfc56a", stroke: "#8f7932" },
+            { r: 0.5, fill: "#dfc56a", stroke: "#8f7932" }
+          ]
+        : [
+            { r: 10, fill: "#f8fafc", stroke: "#64748b" },
+            { r: 9, fill: "#f8fafc", stroke: "#94a3b8" },
+            { r: 8, fill: "#111827", stroke: "#94a3b8" },
+            { r: 7, fill: "#111827", stroke: "#64748b" },
+            { r: 6, fill: "#0ea5e9", stroke: "#0c4a6e" },
+            { r: 5, fill: "#0ea5e9", stroke: "#0c4a6e" },
+            { r: 4, fill: "#ef4444", stroke: "#7f1d1d" },
+            { r: 3, fill: "#ef4444", stroke: "#7f1d1d" },
+            { r: 2, fill: "#facc15", stroke: "#854d0e" },
+            { r: 1, fill: "#facc15", stroke: "#854d0e" },
+            { r: 0.5, fill: "#facc15", stroke: "#854d0e" }
+          ]);
 
   let out = "";
   for (const ring of rings) {
     if (ring.r > effMax + 0.1) continue;
     out += `<circle cx="${cx}" cy="${cy}" r="${(ring.r * pxPerRing).toFixed(2)}" fill="${ring.fill}" stroke="${ring.stroke}" stroke-width="0.9"/>`;
   }
-  const crossStroke = nfaa ? "#1d4ed8" : "#854d0e";
-  out += `<line x1="${cx - 3}" y1="${cy}" x2="${cx + 3}" y2="${cy}" stroke="${crossStroke}" stroke-width="0.9"/>`;
-  out += `<line x1="${cx}" y1="${cy - 3}" x2="${cx}" y2="${cy + 3}" stroke="${crossStroke}" stroke-width="0.9"/>`;
+  const crossStroke = nfaa ? "#1d4ed8" : (muted ? "#574a1a" : "#854d0e");
+  out += `<line x1="${cx - 3.5}" y1="${cy}" x2="${cx + 3.5}" y2="${cy}" stroke="${crossStroke}" stroke-width="0.9"/>`;
+  out += `<line x1="${cx}" y1="${cy - 3.5}" x2="${cx}" y2="${cy + 3.5}" stroke="${crossStroke}" stroke-width="0.9"/>`;
   return { markup: out, pxPerRing };
 }
 
@@ -1080,18 +1104,18 @@ export const GROUPING_CIRCLE_STYLES = {
   p50: {
     key: "p50",
     label: "P50",
-    stroke: "#e879f9",
-    fill: "rgba(217,70,239,0.15)",
+    stroke: "#ffffff",
+    fill: "rgba(255,255,255,0.16)",
     dash: "",
-    strokeWidth: 2.4
+    strokeWidth: 2.3
   },
   p90: {
     key: "p90",
     label: "P90",
-    stroke: "#fb923c",
-    fill: "rgba(249,115,22,0.08)",
+    stroke: "#ffffff",
+    fill: "none",
     dash: "5 3.5",
-    strokeWidth: 2.1
+    strokeWidth: 1.6
   }
 };
 
@@ -1120,13 +1144,13 @@ export function buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, options = {}) 
 
   if (items.length === 0) return "";
 
-  const clipId = options.clipId || `tp-grp-clip-${++_groupingClipSeq}`;
+  const seq = ++_groupingClipSeq;
+  const clipId = options.clipId || `tp-grp-clip-${seq}`;
+  const shadowId = `tp-grp-sh-${seq}`;
   let circles = "";
   for (const { style, radiusRings } of items) {
     const rPx = Math.max(4, radiusRings * pxPerRing);
     const dashAttr = style.dash ? ` stroke-dasharray="${style.dash}"` : "";
-    const haloW = (style.strokeWidth + 2.2).toFixed(1);
-    circles += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${rPx.toFixed(1)}" fill="none" stroke="#0f172a" stroke-opacity="0.82" stroke-width="${haloW}"${dashAttr}${pointerNone}/>`;
     circles += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${style.fill}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}"${dashAttr} data-grouping-ring="${style.key}"${pointerNone}/>`;
   }
 
@@ -1138,12 +1162,15 @@ export function buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, options = {}) 
       const ang = labelAngles[idx % labelAngles.length];
       const lx = Math.max(20, Math.min(vb - 20, mx + rPx * Math.cos(ang)));
       const ly = Math.max(14, Math.min(vb - 14, my + rPx * Math.sin(ang)));
-      labels += `<rect x="${(lx - 14).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="28" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.94" stroke="${style.stroke}" stroke-width="1.3"${pointerNone}/>`;
+      labels += `<rect x="${(lx - 14).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="28" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.92" stroke="${style.key === "p50" ? "#ffffff" : "#94a3b8"}" stroke-width="1.1"${pointerNone}/>`;
       labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff"${pointerNone}>${style.label}</text>`;
     });
   }
 
-  return `<defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 6).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${clipId})">${circles}</g>${labels}`;
+  return `<defs>`
+    + `<clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 6).toFixed(1)}"/></clipPath>`
+    + `<filter id="${shadowId}" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="1" stdDeviation="1.3" flood-color="#0f172a" flood-opacity="0.72"/></filter>`
+    + `</defs><g clip-path="url(#${clipId})" filter="url(#${shadowId})">${circles}</g>${labels}`;
 }
 
 export function buildTargetSvgMarkup(pattern, options = {}) {
@@ -1160,7 +1187,7 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   const centerFactor = Number.isFinite(rawAlpha) ? Math.max(0, Math.min(1, rawAlpha)) : 1.0;
   const groupingKeys = Array.isArray(options.groupingKeys) ? options.groupingKeys : ["p50", "p90"];
   const showGroupingLabels = options.groupingLabels !== undefined ? Boolean(options.groupingLabels) : size >= 200;
-  const pinRadius = options.pinRadius || (size <= 80 ? 2.4 : 4.2);
+  const pinRadius = options.pinRadius || (size <= 80 ? 2.4 : 4.0);
 
   const vb = 260;
   const cx = 130;
@@ -1169,18 +1196,23 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   const faceType = pat ? pat.face_type : "USAA_SINGLE";
   const maxR = isNfaaFace(faceType) ? 5.0 : (zoomed ? 6.0 : 10.0);
 
-  const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType);
   const st = pat ? computeTargetStats(pat) : computeTargetStats([]);
-
   const csActive = showCenterShot && centerFactor > 0 && st.count > 0;
-  const csArrowId = csActive ? `tp-cs-arrow-${++_groupingClipSeq}` : "";
-  const csClipId = csActive ? `tp-cs-clip-${_groupingClipSeq}` : "";
+  const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType, {
+    muted: csActive && size > 80
+  });
+
+  const csSeq = csActive ? ++_groupingClipSeq : 0;
+  const csArrowId = csActive ? `tp-cs-arrow-${csSeq}` : "";
+  const csClipId = csActive ? `tp-cs-clip-${csSeq}` : "";
+  const csShadowId = csActive ? `tp-cs-sh-${csSeq}` : "";
 
   let body = "";
   if (csActive) {
     body += `<defs>`
-      + `<clipPath id="${csClipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 5).toFixed(1)}"/></clipPath>`
-      + `<marker id="${csArrowId}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/></marker>`
+      + `<clipPath id="${csClipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 4).toFixed(1)}"/></clipPath>`
+      + `<filter id="${csShadowId}" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="1" stdDeviation="1.4" flood-color="#0f172a" flood-opacity="0.72"/></filter>`
+      + `<marker id="${csArrowId}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ffffff"/></marker>`
       + `</defs>`;
   }
 
@@ -1189,7 +1221,7 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   if (showClock) {
     for (const c of [12, 3, 6, 9]) {
       const ang = clockToAngleRad(c);
-      body += `<line x1="${cx}" y1="${cy}" x2="${(cx + outerPx * Math.cos(ang)).toFixed(1)}" y2="${(cy + outerPx * Math.sin(ang)).toFixed(1)}" stroke="rgba(15,23,42,0.22)" stroke-dasharray="3 3" stroke-width="0.9"/>`;
+      body += `<line x1="${cx}" y1="${cy}" x2="${(cx + outerPx * Math.cos(ang)).toFixed(1)}" y2="${(cy + outerPx * Math.sin(ang)).toFixed(1)}" stroke="rgba(15,23,42,0.18)" stroke-dasharray="3 3" stroke-width="0.9"/>`;
     }
   }
 
@@ -1204,83 +1236,83 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
     }
   }
 
-  // Soft heatmap layer
-  if (showHeat) {
+  // Soft heatmap layer (only when not in minimal Center-Shot mode)
+  if (showHeat && !csActive) {
     for (const p of st.pts) {
-      body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${(0.75 * pxPerRing).toFixed(1)}" fill="rgba(217,70,239,0.12)"/>`;
+      body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${(0.75 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.14)"/>`;
     }
   }
 
-  // Concentric P50/P90 grouping circles (Actual: Magenta P50 / Orange P90) & Group Center crosshair
-  if (showCenter && st.count > 0) {
+  // Real arrow pins (single layer — never duplicated)
+  if (showPins) {
+    const pinOpacity = csActive && size > 80 ? ' fill-opacity="0.78"' : "";
+    for (const p of st.pts) {
+      const px = cx + p.rx * pxPerRing;
+      const py = cy + p.ry * pxPerRing;
+      body += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pinRadius}" fill="#0f172a" stroke="#ffffff" stroke-width="${size <= 80 ? 0.8 : 1.1}"${pinOpacity}/>`;
+    }
+  }
+
+  // Standard P50/P90 grouping circles when Center-Shot sim is OFF (or small thumbnail)
+  if (showCenter && st.count > 0 && (!csActive || size <= 80)) {
     const mx = cx + st.meanX * pxPerRing;
     const my = cy + st.meanY * pxPerRing;
     if (size > 80) {
       if (showGrouping) {
-        const grpMarkup = buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, {
+        body += buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, {
           keys: groupingKeys,
           outerPx,
           viewBoxSize: vb,
-          showLabels: showGroupingLabels && !csActive
+          showLabels: showGroupingLabels
         });
-        body += csActive ? `<g opacity="0.62">${grpMarkup}</g>` : grpMarkup;
       }
-      if (!csActive) {
-        body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#0f172a" stroke-width="4.2"/>`;
-        body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#0f172a" stroke-width="4.2"/>`;
-        body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#e879f9" stroke-width="2.2"/>`;
-        body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#e879f9" stroke-width="2.2"/>`;
-      }
+      body += `<line x1="${(mx - 6.5).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 6.5).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#0f172a" stroke-width="3.6"/>`;
+      body += `<line x1="${mx.toFixed(1)}" y1="${(my - 6.5).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 6.5).toFixed(1)}" stroke="#0f172a" stroke-width="3.6"/>`;
+      body += `<line x1="${(mx - 6.5).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 6.5).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#ffffff" stroke-width="1.9"/>`;
+      body += `<line x1="${mx.toFixed(1)}" y1="${(my - 6.5).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 6.5).toFixed(1)}" stroke="#ffffff" stroke-width="1.9"/>`;
     } else {
       if (csActive && st.offset > 0.35) {
-        body += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${cx}" y2="${cy}" stroke="#06b6d4" stroke-width="2"/>`;
+        body += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${cx}" y2="${cy}" stroke="#10b981" stroke-width="2"/>`;
       }
-      body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="${csActive ? "#f59e0b" : "#e879f9"}" stroke="#0f172a" stroke-width="1.4"/>`;
+      body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.4"/>`;
     }
   }
 
-  // Arrow pins (actual)
-  if (showPins) {
-    const pinOpacity = csActive && size > 80 ? ' fill-opacity="0.42" stroke-opacity="0.42"' : "";
-    for (const p of st.pts) {
-      const px = cx + p.rx * pxPerRing;
-      const py = cy + p.ry * pxPerRing;
-      body += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pinRadius}" fill="#0f172a" stroke="#ffffff" stroke-width="${size <= 80 ? 0.8 : 1.3}"${pinOpacity}/>`;
-    }
-  }
-
-  // Center-Shot simulated overlay (Centered: Cyan P50 / Emerald P90 + Cyan pins + Amber shift vector)
+  // Option C Minimal Center-Shot Comparison: P50 Core ONLY (Dark Dashed NOW vs Crisp White/Emerald ADJ)
   if (csActive && size > 80) {
     const mx = cx + st.meanX * pxPerRing;
     const my = cy + st.meanY * pxPerRing;
     const smx = cx + (1 - centerFactor) * st.meanX * pxPerRing;
     const smy = cy + (1 - centerFactor) * st.meanY * pxPerRing;
+    const p50Rings = (st.percentiles && st.percentiles.p50 > 0) ? st.percentiles.p50 : Math.max(0.45, st.radius * 0.75);
+    const r50 = Math.max(8, p50Rings * pxPerRing);
+
     let csBody = "";
-    if (showGrouping && st.count >= 2 && st.percentiles) {
-      if (st.percentiles.p90 > 0) {
-        const r90 = Math.max(4, st.percentiles.p90 * pxPerRing).toFixed(1);
-        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r90}" fill="none" stroke="#0f172a" stroke-opacity="0.82" stroke-dasharray="5 3" stroke-width="4.2"/>`;
-        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r90}" fill="rgba(16,185,129,0.08)" stroke="#34d399" stroke-dasharray="5 3" stroke-width="2.1"/>`;
-      }
-      if (st.percentiles.p50 > 0) {
-        const r50 = Math.max(4, st.percentiles.p50 * pxPerRing).toFixed(1);
-        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50}" fill="none" stroke="#0f172a" stroke-opacity="0.85" stroke-width="4.6"/>`;
-        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50}" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2.4"/>`;
-      }
-    }
-    if (showPins) {
-      for (const p of st.pts) {
-        const sx = cx + (p.rx - centerFactor * st.meanX) * pxPerRing;
-        const sy = cy + (p.ry - centerFactor * st.meanY) * pxPerRing;
-        csBody += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${pinRadius}" fill="#06b6d4" stroke="#0f172a" stroke-width="1.3" data-centershot-pin="1"/>`;
-      }
-    }
+    // Actual P50 core (dark dashed)
+    csBody += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${r50.toFixed(1)}" fill="rgba(15,23,42,0.12)" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3" data-grouping-ring="p50"/>`;
+    // Centered P50 core (crisp white + soft emerald tint + subtle drop-shadow) + white shift arrow
+    csBody += `<g filter="url(#${csShadowId})">`;
+    csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50.toFixed(1)}" fill="rgba(16,185,129,0.22)" stroke="#ffffff" stroke-width="2.5" data-centershot-ring="1"/>`;
     if (Math.hypot(mx - smx, my - smy) > 7) {
-      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#0f172a" stroke-opacity="0.82" stroke-width="4.6"/>`;
-      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#${csArrowId})" data-centershot-vector="1"/>`;
+      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#ffffff" stroke-width="2.2" marker-end="url(#${csArrowId})" data-centershot-vector="1"/>`;
     }
-    csBody += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5"/>`;
+    csBody += `</g>`;
+    // Origin dot at actual MPI
+    csBody += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.3"/>`;
+
     body += `<g clip-path="url(#${csClipId})">${csBody}</g>`;
+
+    // Compact NOW / ADJ badges positioned outside each ring
+    if (showGroupingLabels) {
+      const nowX = Math.max(20, Math.min(vb - 20, mx + r50 * 0.72));
+      const nowY = Math.max(14, Math.min(vb - 14, my + r50 * 0.72));
+      const adjX = Math.max(20, Math.min(vb - 20, smx - r50 * 0.72));
+      const adjY = Math.max(14, Math.min(vb - 14, smy - r50 * 0.72));
+      body += `<rect x="${(nowX - 15).toFixed(1)}" y="${(nowY - 8).toFixed(1)}" width="30" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.92" stroke="#94a3b8" stroke-width="1.1"/>`;
+      body += `<text x="${nowX.toFixed(1)}" y="${(nowY + 3.2).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">NOW</text>`;
+      body += `<rect x="${(adjX - 15).toFixed(1)}" y="${(adjY - 8).toFixed(1)}" width="30" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.92" stroke="#34d399" stroke-width="1.2"/>`;
+      body += `<text x="${adjX.toFixed(1)}" y="${(adjY + 3.2).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">ADJ</text>`;
+    }
   }
 
   return `<svg viewBox="0 0 ${vb} ${vb}" width="${size}" height="${size}" class="shrink-0 select-none" role="img" aria-label="Reconstructed archery target">${body}</svg>`;

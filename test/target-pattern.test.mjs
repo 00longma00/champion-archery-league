@@ -378,11 +378,15 @@ test("buildCenterShotCoaching provides accurate Olympic Recurve and Barebow (RH/
   assert.match(bbGap.steps[0].action, /Aim HIGHER/i);
 });
 
-test("buildTargetSvgMarkup renders center-shot simulated pins and shift vector when showCenterShot is true", () => {
+test("buildTargetSvgMarkup renders minimal P50-only NOW vs ADJ center-shot comparison without duplicate pins", () => {
   const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
   const svg = buildTargetSvgMarkup(parsed, { size: 200, showCenterShot: true });
-  assert.ok(svg.includes('data-centershot-pin="1"'));
+  assert.ok(svg.includes('data-centershot-ring="1"'));
   assert.ok(svg.includes('data-centershot-vector="1"'));
+  assert.ok(svg.includes('>NOW<'));
+  assert.ok(svg.includes('>ADJ<'));
+  assert.equal(svg.includes('data-centershot-pin="1"'), false);
+  assert.equal(svg.includes('data-grouping-ring="p90"'), false);
 });
 
 
