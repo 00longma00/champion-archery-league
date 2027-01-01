@@ -495,6 +495,412 @@ export function computeTargetStats(patternOrArrows, faceType = "USAA_SINGLE") {
 }
 
 // ============================================================================
+// CENTER-SHOT ADJUSTMENT PROJECTION & DISCIPLINE COACHING (OLYMPIC / BAREBOW)
+// ============================================================================
+
+export function ringToScoreValue(ring, faceType = "USAA_SINGLE") {
+  const s = String(ring ?? "").trim().toUpperCase();
+  const nfaa = isNfaaFace(faceType);
+  if (s === "X") return nfaa ? 5 : 10;
+  if (!s || s === "M") return 0;
+  const n = Number(s);
+  const maxVal = nfaa ? 5 : 10;
+  if (Number.isInteger(n) && n >= 1 && n <= maxVal) return n;
+  return 0;
+}
+
+/**
+ * Simulates shifting the arrow group's Mean Point of Impact (MPI) toward X-center
+ * by `centerFactor` (0..1, default 1.0) and calculates the center-shot adjusted
+ * session score, potential improvement %, and dropped-points decomposition.
+ */
+export function computeCenteredProjection(patternOrArrows, options = {}) {
+  const isArr = Array.isArray(patternOrArrows);
+  const pat = isArr ? null : deserializeTargetPattern(patternOrArrows);
+  const effectiveFace = options.faceType || (pat ? pat.face_type : "USAA_SINGLE");
+  const st = computeTargetStats(isArr ? patternOrArrows : (pat || []), effectiveFace);
+  const nfaa = isNfaaFace(effectiveFace);
+  const maxPerArrow = nfaa ? 5 : 10;
+
+  const rawAlpha = options.centerFactor !== undefined ? Number(options.centerFactor) : 1.0;
+  const centerFactor = Number.isFinite(rawAlpha) ? Math.max(0, Math.min(1, rawAlpha)) : 1.0;
+  const sessionCount = Math.max(1, Math.round(Number(options.sessionCount) || 1));
+
+  if (st.count === 0) {
+    return {
+      count: 0,
+      faceType: effectiveFace,
+      isNfaa: nfaa,
+      maxPerArrow,
+      centerFactor,
+      meanX: 0,
+      meanY: 0,
+      offset: 0,
+      radius: 0,
+      se: 0,
+      zScore: 0,
+      centerClock: 12,
+      percentiles: { p50: 0, p80: 0, p90: 0, p95: 0 },
+      shiftedPts: [],
+      patternActualSum: 0,
+      patternProjectedSum: 0,
+      patternActualAvg: 0,
+      patternProjectedAvg: 0,
+      gainPerArrow: 0,
+      sessionArrows: 0,
+      maxSessionScore: 0,
+      actualScore: 0,
+      adjustedScore: 0,
+      ptsGain: 0,
+      totalPtsGainWindow: 0,
+      improvementPct: 0,
+      totalDropped: 0,
+      spreadDropped: 0,
+      posSharePct: 0,
+      spreadSharePct: 0,
+      extraTopRing: 0,
+      extraXs: 0,
+      isSignificant: false,
+      confidenceLabel: "No target data"
+    };
+  }
+
+  let patternActualSum = 0;
+  let patternProjectedSum = 0;
+  let patActTop = 0;
+  let patProjTop = 0;
+  let patActX = 0;
+  let patProjX = 0;
+
+  const shiftedPts = st.pts.map(p => {
+    const aRing = p.ring || radiusToRingPos(Math.hypot(p.rx, p.ry), effectiveFace).ring;
+    const actualVal = ringToScoreValue(aRing, effectiveFace);
+    const srx = p.rx - centerFactor * st.meanX;
+    const sry = p.ry - centerFactor * st.meanY;
+    const pRing = radiusToRingPos(Math.hypot(srx, sry), effectiveFace).ring;
+    const projectedVal = ringToScoreValue(pRing, effectiveFace);
+
+    patternActualSum += actualVal;
+    patternProjectedSum += projectedVal;
+    if (actualVal === maxPerArrow) patActTop++;
+    if (projectedVal === maxPerArrow) patProjTop++;
+    if (aRing === "X") patActX++;
+    if (pRing === "X") patProjX++;
+
+    return {
+      ...p,
+      srx,
+      sry,
+      actualRing: aRing,
+      projectedRing: pRing,
+      actualVal,
+      projectedVal,
+      upgraded: projectedVal > actualVal || (pRing === "X" && aRing !== "X")
+    };
+  });
+
+  const n = st.count;
+  const patternActualAvg = patternActualSum / n;
+  const patternProjectedAvg = patternProjectedSum / n;
+  const gainPerArrow = patternProjectedAvg - patternActualAvg;
+
+  const hasSessionArrows = Number.isFinite(Number(options.sessionArrows)) && Number(options.sessionArrows) > 0;
+  const sessionArrows = hasSessionArrows ? Number(options.sessionArrows) : n;
+  const maxSessionScore = Math.round(sessionArrows * maxPerArrow);
+
+  const hasActualScore = Number.isFinite(Number(options.actualScore)) && Number(options.actualScore) > 0;
+  const actualScore = hasActualScore
+    ? Math.max(0, Math.min(maxSessionScore, Math.round(Number(options.actualScore))))
+    : Math.round(patternActualAvg * sessionArrows);
+
+  const rawAdjusted = Math.round(actualScore + gainPerArrow * sessionArrows);
+  const adjustedScore = Math.max(actualScore, Math.min(maxSessionScore, rawAdjusted));
+  const ptsGain = adjustedScore - actualScore;
+  const totalPtsGainWindow = ptsGain * sessionCount;
+  const improvementPct = actualScore > 0 ? (ptsGain / actualScore) * 100 : 0;
+
+  const totalDropped = Math.max(0, maxSessionScore - actualScore);
+  const spreadDropped = Math.max(0, maxSessionScore - adjustedScore);
+  const posSharePct = totalDropped > 0 ? (ptsGain / totalDropped) * 100 : 0;
+  const spreadSharePct = totalDropped > 0 ? 100 - posSharePct : 0;
+
+  const scale = sessionArrows / n;
+  const extraTopRing = Math.max(0, Math.round((patProjTop - patActTop) * scale));
+  const extraXs = Math.max(0, Math.round((patProjX - patActX) * scale));
+
+  const se = st.radius / Math.sqrt(n);
+  const zScore = st.offset / Math.max(0.05, se);
+  const isSignificant = n >= 6 && st.offset >= 0.45 && zScore >= 1.5;
+  const confidenceLabel = n < 6
+    ? `Low Sample (${n} arr)`
+    : isSignificant
+      ? "Clear Center-Shot Bias"
+      : "Centered — Train Spread";
+
+  return {
+    count: n,
+    faceType: effectiveFace,
+    isNfaa: nfaa,
+    maxPerArrow,
+    centerFactor,
+    meanX: st.meanX,
+    meanY: st.meanY,
+    offset: st.offset,
+    radius: st.radius,
+    se,
+    zScore,
+    centerClock: st.centerClock,
+    percentiles: st.percentiles,
+    shiftedPts,
+    patternActualSum,
+    patternProjectedSum,
+    patternActualAvg,
+    patternProjectedAvg,
+    gainPerArrow,
+    sessionArrows,
+    maxSessionScore,
+    actualScore,
+    adjustedScore,
+    ptsGain,
+    totalPtsGainWindow,
+    improvementPct,
+    totalDropped,
+    spreadDropped,
+    posSharePct,
+    spreadSharePct,
+    extraTopRing,
+    extraXs,
+    isSignificant,
+    confidenceLabel
+  };
+}
+
+/**
+ * Infers "olympic" vs "barebow" from a saved equipment setup profile (or descriptive string).
+ */
+export function inferBowStyleFromSetup(setup = null) {
+  if (!setup) return "barebow";
+  const blob = typeof setup === "string"
+    ? setup.toLowerCase()
+    : [setup.name, setup.riser, setup.weights_desc, setup.rest_plunger, setup.notes, setup.custom_details]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+  if (/(olympic|sight|clicker|long\s*rod|v-?bar|stabilizer|shibuya\s*ultima|axcel)/.test(blob)) {
+    return "olympic";
+  }
+  if (/(barebow|string\s*walk|crawl|gap\s*shoot|bottom\s*weight)/.test(blob)) {
+    return "barebow";
+  }
+  return "barebow";
+}
+
+function getRingWidthMm(distanceM = 18, faceType = "USAA_SINGLE") {
+  if (isNfaaFace(faceType)) return 40; // 40cm 5-ring blueface -> 40mm per ring
+  const d = Number(distanceM) || 18;
+  if (d >= 50) return 61; // 122cm WA face -> 61mm per ring
+  if (d >= 30) return 40; // 80cm WA face -> 40mm per ring
+  return 20; // 40cm indoor face -> 20mm per ring
+}
+
+/**
+ * Builds discipline-specific center-shot adjustment instructions for Olympic Recurve
+ * (follow-the-arrow sight clicks/mm) or Barebow (stringwalking crawl / gap shooting,
+ * RH/LH plunger spring CW/CCW, and string blur alignment).
+ */
+export function buildCenterShotCoaching(proj, options = {}) {
+  const bowStyle = String(options.bowStyle || "olympic").toLowerCase() === "barebow" ? "barebow" : "olympic";
+  const barebowAim = String(options.barebowAim || "stringwalk").toLowerCase() === "gap" ? "gap" : "stringwalk";
+  const hand = String(options.hand || "RH").toUpperCase() === "LH" ? "LH" : "RH";
+  const distanceM = Math.max(10, Number(options.distanceM) || 18);
+  const faceType = options.faceType || (proj && proj.faceType) || "USAA_SINGLE";
+
+  const bowLabel = bowStyle === "olympic"
+    ? `Olympic Recurve (${hand} · ${distanceM}m)`
+    : `Barebow · ${barebowAim === "stringwalk" ? "Stringwalk" : "Gap"} (${hand} · ${distanceM}m)`;
+
+  if (!proj || proj.count === 0) {
+    return {
+      bowStyle,
+      bowLabel,
+      isSignificant: false,
+      steps: [],
+      shortSummary: "Add target arrows to calculate center-shot adjustments.",
+      guardrail: ""
+    };
+  }
+
+  if (!proj.isSignificant) {
+    const isLowSample = proj.count < 6;
+    const spreadPts = Number(proj.spreadDropped || 0);
+    return {
+      bowStyle,
+      bowLabel,
+      isSignificant: false,
+      steps: [
+        {
+          title: "Center-Shot Setting",
+          action: isLowSample ? "Shoot 6+ Arrows First" : "Hold Current Setting — Do Not Adjust",
+          note: isLowSample
+            ? `Only ${proj.count} arrows plotted — confirm the group center over at least 6 shots before adjusting.`
+            : `Offset (${proj.offset.toFixed(2)}r) is within normal scatter (SE ${proj.se.toFixed(2)}r). Chasing noise moves good shots off center.`,
+          tone: "neutral"
+        },
+        {
+          title: "Primary Score Lever",
+          action: `Tighten Group Spread (${spreadPts} pts available)`,
+          note: bowStyle === "olympic"
+            ? "Focus on clicker timing, back-tension expansion, and post-release bow-arm stability."
+            : "Lock in repeatable cheekbone anchor, tab stitch position, and smooth 3-under release.",
+          tone: "warn"
+        }
+      ],
+      shortSummary: isLowSample
+        ? `Plot at least 6 arrows before making a ${bowStyle === "olympic" ? "sight" : "crawl/plunger"} adjustment.`
+        : `Group is already centered (${proj.offset.toFixed(2)}r off X). Leave your ${bowStyle === "olympic" ? "sight" : "crawl & plunger"} alone and focus on tightening spread.`,
+      guardrail: "Rule of thumb: if one arrow moves, evaluate the shot; only adjust equipment when a 6+ arrow group shifts clearly off center."
+    };
+  }
+
+  const mmPerRing = getRingWidthMm(distanceM, faceType);
+  const dxMm = proj.meanX * mmPerRing; // + right, - left
+  const dyMm = proj.meanY * mmPerRing; // + low (SVG y down), - high
+  const absX = Math.abs(proj.meanX);
+  const absY = Math.abs(proj.meanY);
+  const isRH = hand === "RH";
+  const hDir = proj.meanX > 0 ? "RIGHT" : "LEFT";
+  const vDir = proj.meanY < 0 ? "HIGH" : "LOW";
+
+  if (bowStyle === "olympic") {
+    const sightRadiusM = 0.80;
+    const clickMm = 0.08;
+    const steps = [];
+    const summaryParts = [];
+
+    if (absY >= 0.30) {
+      const pinY = Math.abs(dyMm) * sightRadiusM / distanceM;
+      const clicksY = Math.max(1, Math.round(pinY / clickMm));
+      const dirArrow = vDir === "HIGH" ? "UP ↑" : "DOWN ↓";
+      steps.push({
+        title: `Sight Elevation (${vDir} ${absY.toFixed(1)}r)`,
+        action: `Move pin ${dirArrow} ~${pinY.toFixed(1)} mm`,
+        note: `Follow-the-arrow · ≈ ${Math.max(1, Math.round(clicksY * 0.75))}–${Math.round(clicksY * 1.25)} micro-clicks`,
+        tone: "primary"
+      });
+      summaryParts.push(`sight ${vDir === "HIGH" ? "UP" : "DOWN"} ~${pinY.toFixed(1)} mm`);
+    } else {
+      steps.push({
+        title: "Sight Elevation",
+        action: "Elevation Centered ✓",
+        note: `Vertical offset is only ${absY.toFixed(2)}r — keep elevation locked.`,
+        tone: "good"
+      });
+    }
+
+    if (absX >= 0.30) {
+      const pinX = Math.abs(dxMm) * sightRadiusM / distanceM;
+      const clicksX = Math.max(1, Math.round(pinX / clickMm));
+      const dirArrow = hDir === "RIGHT" ? "RIGHT →" : "LEFT ←";
+      steps.push({
+        title: `Sight Windage (${hDir} ${absX.toFixed(1)}r)`,
+        action: `Move pin ${dirArrow} ~${pinX.toFixed(1)} mm`,
+        note: `Follow-the-arrow · ≈ ${Math.max(1, Math.round(clicksX * 0.75))}–${Math.round(clicksX * 1.25)} micro-clicks`,
+        tone: "primary"
+      });
+      summaryParts.push(`windage ${hDir} ~${pinX.toFixed(1)} mm`);
+    } else {
+      steps.push({
+        title: "Sight Windage",
+        action: "Windage Centered ✓",
+        note: `Horizontal offset is only ${absX.toFixed(2)}r — leave windage alone.`,
+        tone: "good"
+      });
+    }
+
+    const actsWeak = (isRH && hDir === "RIGHT") || (!isRH && hDir === "LEFT");
+    return {
+      bowStyle,
+      bowLabel,
+      isSignificant: true,
+      steps,
+      shortSummary: `Follow-the-arrow: move ${summaryParts.join(" and ")}. Confirm with 3–6 shots and check string picture alignment.`,
+      guardrail: absX >= 0.45
+        ? `Check string picture alignment first. ${hDir} for ${hand} acts ${actsWeak ? "slightly weak (check release plucking or soft plunger)" : "slightly stiff (check bow-hand torque or stiff plunger)"} — only adjust center-shot/plunger if sight windage runs out of travel.`
+        : `Verify clicker expansion and anchor height (${vDir === "LOW" ? "avoid creeping or dropping bow arm early" : "keep teeth gently together and avoid heeling the grip"}) before locking the new sight mark.`
+    };
+  }
+
+  // BAREBOW (Stringwalking or Gap Shooting)
+  const arrowLenM = 0.72;
+  const steps = [];
+  const summaryParts = [];
+
+  if (absY >= 0.30) {
+    const crawlMm = Math.abs(dyMm) * arrowLenM / distanceM;
+    const halfMarks = Math.max(0.5, Math.round((crawlMm / 1.0) * 2) / 2);
+    if (barebowAim === "stringwalk") {
+      const action = vDir === "HIGH"
+        ? `Deepen crawl (DOWN ↓) ~${crawlMm.toFixed(1)} mm`
+        : `Shorten crawl (UP ↑) ~${crawlMm.toFixed(1)} mm`;
+      steps.push({
+        title: `Vertical · Stringwalking (${vDir} ${absY.toFixed(1)}r)`,
+        action,
+        note: `≈ ${halfMarks} half-mark${halfMarks === 1 ? "" : "s"} / thread${halfMarks === 1 ? "" : "s"} on tab`,
+        tone: "primary"
+      });
+      summaryParts.push(action.toLowerCase());
+    } else {
+      const action = vDir === "HIGH"
+        ? `Aim LOWER ↓ by ${absY.toFixed(1)} rings`
+        : `Aim HIGHER ↑ by ${absY.toFixed(1)} rings`;
+      steps.push({
+        title: `Vertical · Gap Shooting (${vDir} ${absY.toFixed(1)}r)`,
+        action,
+        note: "Keep fixed 3-under hook and shift your arrow-tip aiming gap.",
+        tone: "primary"
+      });
+      summaryParts.push(action.toLowerCase());
+    }
+  } else {
+    steps.push({
+      title: `Vertical (${barebowAim === "stringwalk" ? "Crawl" : "Gap"})`,
+      action: "Elevation Centered ✓",
+      note: `Vertical offset is ${absY.toFixed(2)}r — keep current ${barebowAim === "stringwalk" ? "crawl mark" : "aiming gap"}.`,
+      tone: "good"
+    });
+  }
+
+  if (absX >= 0.30) {
+    const actsStiff = (isRH && hDir === "LEFT") || (!isRH && hDir === "RIGHT");
+    const plungerMove = actsStiff ? "Soften CCW ¼ turn" : "Stiffen CW ¼ turn";
+    const blurDir = hDir === "LEFT" ? "LEFT ←" : "RIGHT →";
+    steps.push({
+      title: `Horizontal · Plunger / Blur (${hDir} ${absX.toFixed(1)}r)`,
+      action: `Plunger: ${plungerMove}`,
+      note: `In-round micro-fix: shift string blur slightly ${blurDir} on riser.`,
+      tone: "primary"
+    });
+    summaryParts.push(`plunger ${plungerMove.toLowerCase()} (or shift string blur ${hDir.toLowerCase()})`);
+  } else {
+    steps.push({
+      title: "Horizontal (Plunger / Blur)",
+      action: "Windage Centered ✓",
+      note: `Horizontal offset is ${absX.toFixed(2)}r — plunger & string blur are dialed in.`,
+      tone: "good"
+    });
+  }
+
+  return {
+    bowStyle,
+    bowLabel,
+    isSignificant: true,
+    steps,
+    shortSummary: `Center-shot fix: ${summaryParts.join("; ")}.`,
+    guardrail: `Check vertical riser (no canting ${hDir.toLowerCase()}) and consistent cheekbone anchor. ${barebowAim === "stringwalk" ? `Deep crawls shift limb balance — log a dedicated plunger click setting for ${distanceM}m.` : "Verify nocking point height (~1/4\"–1/2\" above square) if vertical groups open up."}`
+  };
+}
+
+// ============================================================================
 // CLASSIC ARCHERY IMPACT DIAGNOSTIC WHEEL (8 ZONES, RH/LH MIRRORING)
 // ============================================================================
 
@@ -747,6 +1153,9 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   const showCenter = options.center !== false;
   const showClock = Boolean(options.clock);
   const showGrouping = options.grouping !== false;
+  const showCenterShot = Boolean(options.showCenterShot);
+  const rawAlpha = options.centerFactor !== undefined ? Number(options.centerFactor) : 1.0;
+  const centerFactor = Number.isFinite(rawAlpha) ? Math.max(0, Math.min(1, rawAlpha)) : 1.0;
   const groupingKeys = Array.isArray(options.groupingKeys) ? options.groupingKeys : ["p50", "p90"];
   const showGroupingLabels = options.groupingLabels !== undefined ? Boolean(options.groupingLabels) : size >= 200;
   const pinRadius = options.pinRadius || (size <= 80 ? 2.4 : 4.2);
@@ -761,7 +1170,19 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType);
   const st = pat ? computeTargetStats(pat) : computeTargetStats([]);
 
-  let body = ringsMarkup;
+  const csActive = showCenterShot && centerFactor > 0 && st.count > 0;
+  const csArrowId = csActive ? `tp-cs-arrow-${++_groupingClipSeq}` : "";
+  const csClipId = csActive ? `tp-cs-clip-${_groupingClipSeq}` : "";
+
+  let body = "";
+  if (csActive) {
+    body += `<defs>`
+      + `<clipPath id="${csClipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 5).toFixed(1)}"/></clipPath>`
+      + `<marker id="${csArrowId}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b"/></marker>`
+      + `</defs>`;
+  }
+
+  body += ringsMarkup;
 
   if (showClock) {
     for (const c of [12, 3, 6, 9]) {
@@ -794,27 +1215,63 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
     const my = cy + st.meanY * pxPerRing;
     if (size > 80) {
       if (showGrouping) {
-        body += buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, {
+        const grpMarkup = buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, {
           keys: groupingKeys,
           outerPx,
           viewBoxSize: vb,
-          showLabels: showGroupingLabels
+          showLabels: showGroupingLabels && !csActive
         });
+        body += csActive ? `<g opacity="0.38">${grpMarkup}</g>` : grpMarkup;
       }
-      body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
-      body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
+      if (!csActive) {
+        body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
+        body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
+      }
     } else {
-      body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>`;
+      if (csActive && st.offset > 0.35) {
+        body += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${cx}" y2="${cy}" stroke="#10b981" stroke-width="2"/>`;
+      }
+      body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="${csActive ? "#f59e0b" : "#10b981"}" stroke="#ffffff" stroke-width="1.5"/>`;
     }
   }
 
-  // Arrow pins
+  // Arrow pins (actual)
   if (showPins) {
+    const pinOpacity = csActive && size > 80 ? ' fill-opacity="0.38" stroke-opacity="0.38"' : "";
     for (const p of st.pts) {
       const px = cx + p.rx * pxPerRing;
       const py = cy + p.ry * pxPerRing;
-      body += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pinRadius}" fill="#0f172a" stroke="#ffffff" stroke-width="${size <= 80 ? 0.8 : 1.3}"/>`;
+      body += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pinRadius}" fill="#0f172a" stroke="#ffffff" stroke-width="${size <= 80 ? 0.8 : 1.3}"${pinOpacity}/>`;
     }
+  }
+
+  // Center-Shot simulated overlay (shifted group + P50/P90 + MPI shift vector)
+  if (csActive && size > 80) {
+    const mx = cx + st.meanX * pxPerRing;
+    const my = cy + st.meanY * pxPerRing;
+    const smx = cx + (1 - centerFactor) * st.meanX * pxPerRing;
+    const smy = cy + (1 - centerFactor) * st.meanY * pxPerRing;
+    let csBody = "";
+    if (showGrouping && st.count >= 2 && st.percentiles) {
+      if (st.percentiles.p90 > 0) {
+        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, st.percentiles.p90 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-dasharray="5 3" stroke-width="1.7"/>`;
+      }
+      if (st.percentiles.p50 > 0) {
+        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, st.percentiles.p50 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.20)" stroke="#059669" stroke-width="2.0"/>`;
+      }
+    }
+    if (showPins) {
+      for (const p of st.pts) {
+        const sx = cx + (p.rx - centerFactor * st.meanX) * pxPerRing;
+        const sy = cy + (p.ry - centerFactor * st.meanY) * pxPerRing;
+        csBody += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${pinRadius}" fill="#10b981" stroke="#ffffff" stroke-width="1.3" data-centershot-pin="1"/>`;
+      }
+    }
+    if (Math.hypot(mx - smx, my - smy) > 7) {
+      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#${csArrowId})" data-centershot-vector="1"/>`;
+    }
+    csBody += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.3"/>`;
+    body += `<g clip-path="url(#${csClipId})">${csBody}</g>`;
   }
 
   return `<svg viewBox="0 0 ${vb} ${vb}" width="${size}" height="${size}" class="shrink-0 select-none" role="img" aria-label="Reconstructed archery target">${body}</svg>`;

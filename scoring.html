@@ -1325,9 +1325,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,310px)_1fr] gap-4 items-start">
               <!-- Target SVG (14d Overlay or Single-Day Reconstruction) -->
               <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[11px]">
+                <div class="flex flex-col gap-1.5 text-[11px]">
                   <span id="ana-target-chart-heading" class="font-bold text-slate-200 truncate">14-Day Overlay</span>
-                  <div class="flex flex-wrap items-center gap-2.5 text-slate-400 shrink-0">
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-400 shrink-0">
                     <label class="flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
                       <input id="ana-target-chk-arrows" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
                       <span>Arrows</span>
@@ -1340,13 +1340,29 @@
                       <input id="ana-target-chk-trail" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
                       <span>Center path</span>
                     </label>
+                    <label class="flex items-center gap-1 cursor-pointer select-none whitespace-nowrap text-emerald-300 font-bold">
+                      <input id="ana-target-chk-centershot" type="checkbox" checked onchange="renderAnalyticsTargetPatternSection()" class="accent-emerald-400" />
+                      <span>Center-shot sim</span>
+                    </label>
                   </div>
                 </div>
                 <div id="analytics-target-svg-wrap" class="flex justify-center"></div>
+                <div id="ana-target-cs-slider-wrap" class="space-y-1 pt-2 border-t border-slate-800/80 text-[11px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="ana-target-cs-slider" class="font-bold text-slate-200">Center-Shot Correction</label>
+                    <span id="ana-target-cs-slider-val" class="font-mono font-bold text-emerald-400 tabular-nums">100% (On X)</span>
+                  </div>
+                  <input id="ana-target-cs-slider" type="range" min="0" max="100" step="10" value="100" oninput="onAnalyticsCenterShotSlider(this.value)" class="w-full accent-emerald-400" />
+                  <div class="flex justify-between text-[10px] text-slate-500">
+                    <span>0% (Actual)</span>
+                    <span>50%</span>
+                    <span>100% (On X)</span>
+                  </div>
+                </div>
                 <div id="analytics-target-legend" class="flex flex-wrap gap-1.5 text-[11px] text-slate-300 pt-2 border-t border-slate-800/80"></div>
               </div>
 
-              <!-- Insight KPIs + Scatter Bars -->
+              <!-- Insight KPIs + Center-Shot Adjustment + Scatter Bars -->
               <div class="space-y-3.5 min-w-0">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
@@ -1358,6 +1374,77 @@
                     <div class="text-[11px] text-slate-400">Biggest Opportunity</div>
                     <div id="ana-target-diag" class="text-sm font-black text-amber-300 mt-0.5">—</div>
                     <div id="ana-target-diag-sub" class="text-[11px] text-slate-400 mt-0.5">—</div>
+                  </div>
+                </div>
+
+                <!-- Center-Shot Adjustment Impact & Discipline Playbook -->
+                <div id="ana-target-cs-card" class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/35 space-y-3 text-xs">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-extrabold text-white">Center-Shot Adjustment Impact</span>
+                        <span id="ana-cs-scope-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">14-Day Avg</span>
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">What your current score becomes if this exact group is centered on the X-ring</div>
+                    </div>
+                    <span id="ana-cs-pct-badge" class="text-[11px] font-mono font-black px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums whitespace-nowrap">+0.0% center-shot gain</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                      <div id="ana-cs-actual-lbl" class="text-[10px] text-slate-400">Actual Score</div>
+                      <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="ana-cs-actual-val" class="text-base font-black text-white tabular-nums">—</span>
+                        <span id="ana-cs-max-val" class="text-[10px] text-slate-500 tabular-nums">/ 300</span>
+                      </div>
+                      <div id="ana-cs-actual-sub" class="text-[10px] text-slate-400 mt-0.5 tabular-nums">—</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-emerald-500/35">
+                      <div id="ana-cs-adj-lbl" class="text-[10px] text-slate-400">If Centered (Center-Shot Adj.)</div>
+                      <div class="flex items-baseline gap-1.5 mt-0.5">
+                        <span id="ana-cs-adj-val" class="text-base font-black text-emerald-400 tabular-nums">—</span>
+                        <span id="ana-cs-pts-delta" class="text-[11px] font-mono font-extrabold text-emerald-300 tabular-nums">+0 pts</span>
+                      </div>
+                      <div id="ana-cs-adj-sub" class="text-[10px] text-slate-400 mt-0.5 tabular-nums">—</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                      <div class="text-[10px] text-slate-400">Dropped-Points Split</div>
+                      <div class="mt-1.5 w-full h-2 rounded-full overflow-hidden flex bg-slate-950 border border-slate-800">
+                        <div id="ana-cs-bar-pos" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
+                        <div id="ana-cs-bar-spread" class="h-full bg-amber-400 transition-all" style="width:100%"></div>
+                      </div>
+                      <div id="ana-cs-split-sub" class="text-[10px] text-slate-400 mt-1 tabular-nums">—</div>
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-slate-800/80 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold text-slate-200">
+                        How to Center This Group · <span id="ana-cs-bow-label" class="text-sky-300">Olympic Recurve</span>
+                      </span>
+                      <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                        <div class="inline-flex bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+                          <button type="button" id="ana-cs-bow-olympic" onclick="setAnalyticsCenterShotBow('olympic')" class="px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white">Olympic</button>
+                          <button type="button" id="ana-cs-bow-barebow" onclick="setAnalyticsCenterShotBow('barebow')" class="px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white">Barebow</button>
+                        </div>
+                        <select id="ana-cs-aim-sel" onchange="setAnalyticsCenterShotAim(this.value)" class="hidden bg-slate-900 border border-slate-700 text-slate-200 rounded-md px-1.5 py-0.5 text-[10px] font-bold">
+                          <option value="stringwalk">Stringwalk</option>
+                          <option value="gap">Gap</option>
+                        </select>
+                        <select id="ana-cs-dist-sel" onchange="setAnalyticsCenterShotDist(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 rounded-md px-1.5 py-0.5 text-[10px] font-bold">
+                          <option value="18">18m</option>
+                          <option value="30">30m</option>
+                          <option value="50">50m</option>
+                          <option value="70">70m</option>
+                        </select>
+                        <div class="inline-flex bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+                          <button type="button" id="ana-cs-hand-RH" onclick="setAnalyticsDiagHand('RH')" class="px-1.5 py-0.5 rounded font-bold text-amber-300 bg-slate-800">RH</button>
+                          <button type="button" id="ana-cs-hand-LH" onclick="setAnalyticsDiagHand('LH')" class="px-1.5 py-0.5 rounded font-bold text-slate-400 hover:text-white">LH</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="ana-cs-steps" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    <p id="ana-cs-guardrail" class="text-[11px] text-slate-400 leading-relaxed"></p>
                   </div>
                 </div>
 
@@ -2824,6 +2911,9 @@
       serializeTargetPattern,
       deserializeTargetPattern,
       computeTargetStats,
+      computeCenteredProjection,
+      inferBowStyleFromSetup,
+      buildCenterShotCoaching,
       buildTargetRingsMarkup,
       buildGroupingCirclesMarkup,
       buildTargetSvgMarkup,
@@ -2836,7 +2926,7 @@
       isNfaaFace,
       filterRecentTargetSessions,
       analyzeTargetTrend
-    } from './target-pattern.js?v=20261221a';
+    } from './target-pattern.js?v=20270101a';
     import {
       DEFAULT_ARROW_IDS,
       COMPARE_PALETTE,
@@ -4066,6 +4156,19 @@
                 : '';
               const pat = deserializeTargetPattern(ps.target_pattern);
               const tStats = pat ? computeTargetStats(pat) : null;
+              const tProj = pat ? computeCenteredProjection(pat, {
+                actualScore: ps.arrows > 0 ? ps.score : undefined,
+                sessionArrows: ps.arrows > 0 ? ps.arrows : undefined
+              }) : null;
+              const psSetup = ps.setup_id && hubGear && Array.isArray(hubGear.setup_profiles)
+                ? hubGear.setup_profiles.find(sp => sp.setup_id === ps.setup_id)
+                : null;
+              const tBowStyle = inferBowStyleFromSetup(psSetup);
+              const tCoach = tProj ? buildCenterShotCoaching(tProj, {
+                bowStyle: tBowStyle,
+                hand: analyticsDiagHand || 'RH',
+                distanceM: analyticsCenterShotDist || 18
+              }) : null;
               const sKey = `${ev.id}::${ps.id || ps.name}`;
               const isExpanded = pat && expandedJournalTargetKey === sKey;
               const safeEvId = escapeHtml(ev.id || '').replace(/'/g, "\\'");
@@ -4078,15 +4181,19 @@
                 ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                 : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white';
 
+              const csStripPart = (tProj && tProj.ptsGain > 0)
+                ? ` · <span class="text-emerald-300 font-extrabold">Center-Shot Adj: ${tProj.adjustedScore} (+${tProj.ptsGain} · +${tProj.improvementPct.toFixed(1)}%)</span>`
+                : '';
+
               const targetStripHtml = pat
                 ? `
                   <div onclick="event.stopPropagation()" class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2.5">
                     <div onclick="toggleJournalTargetExpand('${safeKey}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
                       <div class="shrink-0 rounded-full ring-2 ring-slate-800 hover:ring-emerald-400/70 transition">
-                        ${buildTargetSvgMarkup(pat, { size: 42, zoomed: true, pins: true, center: true })}
+                        ${buildTargetSvgMarkup(pat, { size: 42, zoomed: true, pins: true, center: true, showCenterShot: true })}
                       </div>
                       <div class="min-w-0">
-                        <div class="text-[11px] font-bold text-emerald-300 truncate">Center: ${formatClock(tStats.centerClock)} (${tStats.offset.toFixed(1)}r off X)</div>
+                        <div class="text-[11px] font-bold text-slate-200 truncate">Center: ${formatClock(tStats.centerClock)} (${tStats.offset.toFixed(1)}r off X)${csStripPart}</div>
                         <div class="text-[11px] text-slate-400">Spread: <strong class="text-slate-200">${tStats.radius.toFixed(2)}r</strong> · ${tStats.count} arr</div>
                       </div>
                     </div>
@@ -4118,16 +4225,29 @@
                         pins: journalReconLayers.pins,
                         heat: journalReconLayers.heat,
                         center: journalReconLayers.center,
+                        showCenterShot: journalReconLayers.centershot,
                         clock: true
                       })}
                       <div class="flex flex-wrap justify-center gap-1.5">
                         <button type="button" onclick="toggleJournalReconLayer('pins')" class="${btnCls(journalReconLayers.pins)}">Pins</button>
                         <button type="button" onclick="toggleJournalReconLayer('heat')" class="${btnCls(journalReconLayers.heat)}">Heatmap</button>
                         <button type="button" onclick="toggleJournalReconLayer('center')" class="${btnCls(journalReconLayers.center)}">Center &amp; Spread</button>
+                        <button type="button" onclick="toggleJournalReconLayer('centershot')" class="${btnCls(journalReconLayers.centershot)}">Center-Shot</button>
                         <button type="button" onclick="toggleJournalReconZoom()" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-200 border border-slate-700">${journalReconZoom ? '5–10' : '1–10'}</button>
                       </div>
                     </div>
-                    <div class="space-y-2 text-xs min-w-0">
+                    <div class="space-y-2.5 text-xs min-w-0">
+                      ${tProj ? `
+                        <div class="p-2.5 rounded-xl bg-slate-900 border ${tProj.ptsGain > 0 ? 'border-emerald-500/35' : 'border-slate-800'} space-y-1.5">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-200">If Centered (Center-Shot Adj.)</span>
+                            <span class="text-[11px] font-mono font-black tabular-nums ${tProj.ptsGain > 0 ? 'text-emerald-300' : 'text-slate-400'}">
+                              ${tProj.actualScore} → ${tProj.adjustedScore} (${tProj.ptsGain > 0 ? `+${tProj.ptsGain} pts · +${tProj.improvementPct.toFixed(1)}%` : '+0.0%'})
+                            </span>
+                          </div>
+                          ${tCoach ? `<div class="text-[11px] text-slate-300 leading-relaxed"><span class="font-bold text-sky-300">${escapeHtml(tCoach.bowLabel)}:</span> ${escapeHtml(tCoach.shortSummary)}</div>` : ''}
+                        </div>
+                      ` : ''}
                       <div class="font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
                         <span>Target Reconstruction &amp; AI Insight</span>
@@ -8523,7 +8643,7 @@
 
     let expandedJournalTargetKey = null;
     let journalReconZoom = true;
-    let journalReconLayers = { pins: true, heat: true, center: true };
+    let journalReconLayers = { pins: true, heat: true, center: true, centershot: true };
 
     function toggleJournalTargetExpand(sessionKey) {
       expandedJournalTargetKey = expandedJournalTargetKey === sessionKey ? null : sessionKey;
@@ -9779,9 +9899,15 @@
       onAnalyticsTargetDayChange,
       inspectLatestSavedTarget,
       setAnalyticsDiagHand,
+      onAnalyticsCenterShotSlider,
+      setAnalyticsCenterShotBow,
+      setAnalyticsCenterShotAim,
+      setAnalyticsCenterShotDist,
       setInlineTargetTab,
       setInlineDiagHand,
       setInlineDiagZone,
+      toggleInlineCenterShot,
+      setInlineCenterShotBow,
       renderAnalyticsTargetPatternSection,
       toggleJournalTargetExpand,
       toggleJournalReconLayer,
@@ -9804,7 +9930,31 @@
     let analyticsTargetSelectedEventId = null; // event_id when in 'SINGLE' mode
     let analyticsDiagHand = 'RH'; // 'RH' | 'LH'
     let analyticsDiagSelectedZone = 3; // defaults to Low-Right, auto-syncs to user's Group Center
+    let analyticsCenterShotPct = 100; // 0..100% MPI centering simulation
+    let analyticsCenterShotBow = null; // null = auto-infer from setup | 'olympic' | 'barebow'
+    let analyticsCenterShotAim = 'stringwalk'; // 'stringwalk' | 'gap' (for barebow)
+    let analyticsCenterShotDist = 18; // 18 | 30 | 50 | 70
     let lastAnalyticsPrimary = null;
+
+    function onAnalyticsCenterShotSlider(val) {
+      analyticsCenterShotPct = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      renderAnalyticsTargetPatternSection();
+    }
+
+    function setAnalyticsCenterShotBow(bow) {
+      analyticsCenterShotBow = bow === 'olympic' ? 'olympic' : 'barebow';
+      renderAnalyticsTargetPatternSection();
+    }
+
+    function setAnalyticsCenterShotAim(aim) {
+      analyticsCenterShotAim = aim === 'gap' ? 'gap' : 'stringwalk';
+      renderAnalyticsTargetPatternSection();
+    }
+
+    function setAnalyticsCenterShotDist(dist) {
+      analyticsCenterShotDist = Math.max(10, Number(dist) || 18);
+      renderAnalyticsTargetPatternSection();
+    }
 
     let tpModalContext = null; // { eventId, participantId, archerName, eventName, source: 'scorecard' | 'analytics', existingPattern }
     let tpModalDraft = null;
@@ -10076,7 +10226,30 @@
       const faceType = isSingleDay ? (sessionStats[0].pattern.face_type || 'USAA_SINGLE') : 'USAA_SINGLE';
       const maxR = isNfaaFace(faceType) ? 5.0 : 6.0;
       const { markup: ringsMarkup, pxPerRing } = buildTargetRingsMarkup(cx, cy, outerPx, maxR, faceType);
-      let body = ringsMarkup;
+      const showCenterShot = document.getElementById('ana-target-chk-centershot')?.checked !== false;
+      const csAlpha = Math.max(0, Math.min(1, (Number(analyticsCenterShotPct) || 0) / 100));
+      const csSliderWrap = document.getElementById('ana-target-cs-slider-wrap');
+      const csSliderEl = document.getElementById('ana-target-cs-slider');
+      const csSliderVal = document.getElementById('ana-target-cs-slider-val');
+      if (csSliderWrap) csSliderWrap.classList.toggle('hidden', !showCenterShot);
+      if (csSliderEl) csSliderEl.value = String(analyticsCenterShotPct);
+      if (csSliderVal) {
+        csSliderVal.textContent = analyticsCenterShotPct === 0
+          ? '0% (Actual)'
+          : analyticsCenterShotPct === 100
+            ? '100% (On X)'
+            : `${analyticsCenterShotPct}% centered`;
+      }
+
+      const csActive = showCenterShot && csAlpha > 0 && agg.count > 0;
+      let body = '';
+      if (csActive) {
+        body += `<defs>`
+          + `<clipPath id="ana-cs-clip"><circle cx="${cx}" cy="${cy}" r="${outerPx + 5}"/></clipPath>`
+          + `<marker id="ana-cs-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b"/></marker>`
+          + `</defs>`;
+      }
+      body += ringsMarkup;
 
       for (const c of [12, 3, 6, 9]) {
         const ang = clockToAngleRad(c);
@@ -10084,21 +10257,53 @@
       }
 
       if (showArrows) {
+        const actOp = csActive ? '0.35' : (isSingleDay ? '0.9' : '0.78');
         for (const item of sessionStats) {
           const pinFill = isSingleDay ? '#0f172a' : item.color;
           for (const p of item.stats.pts) {
-            body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${isSingleDay ? '3.8' : '3.4'}" fill="${pinFill}" fill-opacity="${isSingleDay ? '0.9' : '0.78'}" stroke="#ffffff" stroke-width="0.9"/>`;
+            body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${isSingleDay ? '3.8' : '3.4'}" fill="${pinFill}" fill-opacity="${actOp}" stroke="#ffffff" stroke-opacity="${actOp}" stroke-width="0.9"/>`;
           }
         }
       }
 
       if (showGroups && agg.count >= 2) {
-        body += buildGroupingCirclesMarkup(agg, cx, cy, pxPerRing, {
+        const grpSvg = buildGroupingCirclesMarkup(agg, cx, cy, pxPerRing, {
           keys: ['p50', 'p90'],
           outerPx,
           viewBoxSize: 300,
-          showLabels: true
+          showLabels: !csActive
         });
+        body += csActive ? `<g opacity="0.38">${grpSvg}</g>` : grpSvg;
+      }
+
+      if (csActive) {
+        const amx = cx + agg.meanX * pxPerRing;
+        const amy = cy + agg.meanY * pxPerRing;
+        const smx = cx + (1 - csAlpha) * agg.meanX * pxPerRing;
+        const smy = cy + (1 - csAlpha) * agg.meanY * pxPerRing;
+        let csLayer = '';
+        if (showGroups && agg.count >= 2 && agg.percentiles) {
+          if (agg.percentiles.p90 > 0) {
+            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, agg.percentiles.p90 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-dasharray="5 3" stroke-width="1.8"/>`;
+          }
+          if (agg.percentiles.p50 > 0) {
+            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, agg.percentiles.p50 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.20)" stroke="#059669" stroke-width="2.1"/>`;
+          }
+        }
+        if (showArrows) {
+          for (const item of sessionStats) {
+            const pinFill = isSingleDay ? '#10b981' : item.color;
+            for (const p of item.stats.pts) {
+              const sx = cx + (p.rx - csAlpha * agg.meanX) * pxPerRing;
+              const sy = cy + (p.ry - csAlpha * agg.meanY) * pxPerRing;
+              csLayer += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${isSingleDay ? '3.8' : '3.4'}" fill="${pinFill}" stroke="#ffffff" stroke-width="1.2"/>`;
+            }
+          }
+        }
+        if (Math.hypot(amx - smx, amy - smy) > 8) {
+          csLayer += `<line x1="${amx.toFixed(1)}" y1="${amy.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#f59e0b" stroke-width="2.6" marker-end="url(#ana-cs-arrow)"/>`;
+        }
+        body += `<g clip-path="url(#ana-cs-clip)">${csLayer}</g>`;
       }
 
       if (showTrail && sessionStats.length > 0) {
@@ -10106,10 +10311,14 @@
           const st = sessionStats[0].stats;
           const mx = cx + st.meanX * pxPerRing;
           const my = cy + st.meanY * pxPerRing;
-          body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
-          body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+          if (csActive) {
+            body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>`;
+          } else {
+            body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+            body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+          }
         } else {
-          if (showGroups && agg.count > 0) {
+          if (showGroups && agg.count > 0 && !csActive) {
             const amx = cx + agg.meanX * pxPerRing;
             const amy = cy + agg.meanY * pxPerRing;
             body += `<line x1="${(amx - 6).toFixed(1)}" y1="${amy.toFixed(1)}" x2="${(amx + 6).toFixed(1)}" y2="${amy.toFixed(1)}" stroke="#059669" stroke-width="2"/>`;
@@ -10155,7 +10364,7 @@
         if (isSingleDay) {
           legendEl.innerHTML = `
             ${groupingLegendHtml}
-            <span class="w-full text-[10px] text-slate-400">Solid emerald = P50 core (50% of arrows) · Dashed orange = P90 match group (90%).</span>
+            <span class="w-full text-[10px] text-slate-400">${csActive ? 'Dark = actual hits · Emerald = center-shot simulated hits · Amber arrow = MPI shift.' : 'Solid emerald = P50 core (50% of arrows) · Dashed orange = P90 match group (90%).'}</span>
           `;
         } else {
           legendEl.innerHTML = sessionStats.map(item => {
@@ -10166,7 +10375,7 @@
                 <span>#${item.order} ${escapeHtml(String(item.session.date || '').slice(5))}</span>
               </button>
             `;
-          }).join('') + (groupingLegendHtml ? `<div class="w-full flex flex-wrap items-center gap-1.5 pt-1">${groupingLegendHtml}</div>` : '') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.</span>`;
+          }).join('') + (groupingLegendHtml ? `<div class="w-full flex flex-wrap items-center gap-1.5 pt-1">${groupingLegendHtml}</div>` : '') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.${csActive ? ' Amber arrow = 14-day center-shot shift.' : ''}</span>`;
         }
       }
 
@@ -10179,6 +10388,135 @@
       if (tSub) tSub.textContent = `${agg.tightnessLabel} · 1σ ${agg.radius.toFixed(2)}r`;
       if (dEl) dEl.textContent = agg.diagnosis;
       if (dSub) dSub.textContent = agg.diagnosisDetail;
+
+      // Center-Shot Adjustment Impact & Discipline Playbook
+      const scoredItems = items.filter(it => (Number(it.session.arrows_shot) || 0) > 0 && (Number(it.session.total_score) || 0) > 0);
+      const avgSessionArrows = scoredItems.length > 0
+        ? Math.round(scoredItems.reduce((s, it) => s + Number(it.session.arrows_shot), 0) / scoredItems.length)
+        : undefined;
+      const avgActualScore = scoredItems.length > 0
+        ? Math.round(scoredItems.reduce((s, it) => s + Number(it.session.total_score), 0) / scoredItems.length)
+        : undefined;
+
+      const csProj = computeCenteredProjection(allPts, {
+        faceType,
+        centerFactor: showCenterShot ? csAlpha : 1.0,
+        actualScore: avgActualScore,
+        sessionArrows: avgSessionArrows,
+        sessionCount: items.length
+      });
+
+      const latestSess = items[items.length - 1]?.session;
+      const latestSetup = latestSess && latestSess.setup_id && hubGear && Array.isArray(hubGear.setup_profiles)
+        ? hubGear.setup_profiles.find(sp => sp.setup_id === latestSess.setup_id)
+        : null;
+      const effectiveBow = analyticsCenterShotBow || inferBowStyleFromSetup(latestSetup);
+      const csCoach = buildCenterShotCoaching(csProj, {
+        bowStyle: effectiveBow,
+        barebowAim: analyticsCenterShotAim,
+        hand: analyticsDiagHand,
+        distanceM: analyticsCenterShotDist,
+        faceType
+      });
+
+      const csCard = document.getElementById('ana-target-cs-card');
+      const csScopePill = document.getElementById('ana-cs-scope-pill');
+      const csPctBadge = document.getElementById('ana-cs-pct-badge');
+      const csActLbl = document.getElementById('ana-cs-actual-lbl');
+      const csActVal = document.getElementById('ana-cs-actual-val');
+      const csMaxVal = document.getElementById('ana-cs-max-val');
+      const csActSub = document.getElementById('ana-cs-actual-sub');
+      const csAdjLbl = document.getElementById('ana-cs-adj-lbl');
+      const csAdjVal = document.getElementById('ana-cs-adj-val');
+      const csPtsDelta = document.getElementById('ana-cs-pts-delta');
+      const csAdjSub = document.getElementById('ana-cs-adj-sub');
+      const csBarPos = document.getElementById('ana-cs-bar-pos');
+      const csBarSpread = document.getElementById('ana-cs-bar-spread');
+      const csSplitSub = document.getElementById('ana-cs-split-sub');
+      const csBowLabel = document.getElementById('ana-cs-bow-label');
+      const csStepsEl = document.getElementById('ana-cs-steps');
+      const csGuardrailEl = document.getElementById('ana-cs-guardrail');
+
+      if (csCard) {
+        csCard.className = `p-3.5 rounded-xl bg-slate-950 border ${csProj.ptsGain > 0 ? 'border-emerald-500/35' : 'border-slate-800'} space-y-3 text-xs`;
+      }
+      if (csScopePill) {
+        csScopePill.textContent = isSingleDay ? 'Single Session' : `14-Day Avg (${items.length} shoot${items.length === 1 ? '' : 's'})`;
+      }
+      if (csPctBadge) {
+        csPctBadge.textContent = `+${csProj.improvementPct.toFixed(1)}% center-shot gain`;
+        csPctBadge.className = csProj.ptsGain > 0
+          ? 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums whitespace-nowrap'
+          : 'text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 tabular-nums whitespace-nowrap';
+      }
+      if (csActLbl) csActLbl.textContent = isSingleDay ? 'Actual Session Score' : 'Actual 14d Avg Score';
+      if (csActVal) csActVal.textContent = String(csProj.actualScore);
+      if (csMaxVal) csMaxVal.textContent = `/ ${csProj.maxSessionScore}`;
+      if (csActSub) csActSub.textContent = csProj.sessionArrows > 0 ? `${(csProj.actualScore / csProj.sessionArrows).toFixed(2)} / arrow` : '—';
+
+      if (csAdjLbl) csAdjLbl.textContent = isSingleDay ? 'If Centered (Center-Shot Adj.)' : 'If Centered (14d Avg Adj.)';
+      if (csAdjVal) {
+        csAdjVal.textContent = String(csProj.adjustedScore);
+        csAdjVal.className = `text-base font-black tabular-nums ${csProj.ptsGain > 0 ? 'text-emerald-400' : 'text-slate-200'}`;
+      }
+      if (csPtsDelta) {
+        csPtsDelta.textContent = isSingleDay
+          ? `+${csProj.ptsGain} pts`
+          : `+${csProj.ptsGain}/shoot`;
+      }
+      if (csAdjSub) {
+        const topLbl = csProj.isNfaa ? '5' : '10';
+        csAdjSub.textContent = isSingleDay
+          ? `${csProj.sessionArrows > 0 ? (csProj.adjustedScore / csProj.sessionArrows).toFixed(2) : '0.00'} / arrow${csProj.extraTopRing > 0 ? ` · +${csProj.extraTopRing}×${topLbl}` : ''}`
+          : `+${csProj.totalPtsGainWindow} pts across ${items.length} shoot${items.length === 1 ? '' : 's'}`;
+      }
+      if (csBarPos) csBarPos.style.width = `${Math.max(0, Math.min(100, csProj.posSharePct)).toFixed(1)}%`;
+      if (csBarSpread) csBarSpread.style.width = `${Math.max(0, Math.min(100, csProj.spreadSharePct)).toFixed(1)}%`;
+      if (csSplitSub) {
+        csSplitSub.textContent = csProj.totalDropped > 0
+          ? `${Math.round(csProj.posSharePct)}% center-shot · ${Math.round(csProj.spreadSharePct)}% spread`
+          : 'Perfect score';
+      }
+
+      // Sync bow/aim/dist/hand mini controls inside the Center-Shot card
+      const bowOlyBtn = document.getElementById('ana-cs-bow-olympic');
+      const bowBbBtn = document.getElementById('ana-cs-bow-barebow');
+      const aimSel = document.getElementById('ana-cs-aim-sel');
+      const distSel = document.getElementById('ana-cs-dist-sel');
+      const csRhBtn = document.getElementById('ana-cs-hand-RH');
+      const csLhBtn = document.getElementById('ana-cs-hand-LH');
+      const miniOn = 'px-2 py-0.5 rounded font-extrabold bg-slate-800 text-sky-300';
+      const miniOff = 'px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white';
+      if (bowOlyBtn) bowOlyBtn.className = effectiveBow === 'olympic' ? miniOn : miniOff;
+      if (bowBbBtn) bowBbBtn.className = effectiveBow === 'barebow' ? miniOn : miniOff;
+      if (aimSel) {
+        aimSel.classList.toggle('hidden', effectiveBow !== 'barebow');
+        aimSel.value = analyticsCenterShotAim;
+      }
+      if (distSel) distSel.value = String(analyticsCenterShotDist);
+      if (csRhBtn) csRhBtn.className = analyticsDiagHand === 'RH' ? 'px-1.5 py-0.5 rounded font-extrabold bg-slate-800 text-amber-300' : 'px-1.5 py-0.5 rounded font-bold text-slate-400 hover:text-white';
+      if (csLhBtn) csLhBtn.className = analyticsDiagHand === 'LH' ? 'px-1.5 py-0.5 rounded font-extrabold bg-slate-800 text-amber-300' : 'px-1.5 py-0.5 rounded font-bold text-slate-400 hover:text-white';
+
+      if (csBowLabel) csBowLabel.textContent = csCoach.bowLabel;
+      if (csStepsEl) {
+        csStepsEl.innerHTML = csCoach.steps.map(step => {
+          const borderCls = step.tone === 'primary'
+            ? 'border-sky-500/40'
+            : step.tone === 'good'
+              ? 'border-emerald-500/35'
+              : step.tone === 'warn'
+                ? 'border-amber-500/35'
+                : 'border-slate-800';
+          return `
+            <div class="p-2.5 rounded-lg bg-slate-900 border ${borderCls} space-y-0.5">
+              <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(step.title)}</div>
+              <div class="text-xs font-extrabold text-white">${escapeHtml(step.action)}</div>
+              <div class="text-[10px] text-slate-400 leading-snug">${escapeHtml(step.note)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (csGuardrailEl) csGuardrailEl.textContent = csCoach.guardrail;
 
       // Left-Right vs High-Low bars
       const maxS = Math.max(agg.sx, agg.sy, 2.2);
@@ -10339,7 +10677,13 @@
 
     function getInlineTargetState(cardKey, defaultZone = 3) {
       if (!inlineTargetViewState[cardKey]) {
-        inlineTargetViewState[cardKey] = { tab: 'target', hand: analyticsDiagHand || 'RH', zone: defaultZone };
+        inlineTargetViewState[cardKey] = {
+          tab: 'target',
+          hand: analyticsDiagHand || 'RH',
+          zone: defaultZone,
+          showCenterShot: true,
+          bowStyle: null
+        };
       }
       return inlineTargetViewState[cardKey];
     }
@@ -10367,6 +10711,18 @@
     function setInlineDiagZone(cardKey, zoneIdx) {
       const st = getInlineTargetState(cardKey);
       st.zone = Number(zoneIdx) || 0;
+      rerenderInlineTargetViews();
+    }
+
+    function toggleInlineCenterShot(cardKey) {
+      const st = getInlineTargetState(cardKey);
+      st.showCenterShot = !st.showCenterShot;
+      rerenderInlineTargetViews();
+    }
+
+    function setInlineCenterShotBow(cardKey, bow) {
+      const st = getInlineTargetState(cardKey);
+      st.bowStyle = bow === 'olympic' ? 'olympic' : 'barebow';
       rerenderInlineTargetViews();
     }
 
@@ -10475,12 +10831,37 @@
       `;
     }
 
-    function buildInlineTargetReconstructionHtml(pat, { cardKey = 'default', title = 'Target Reconstruction', editOnclick = '', size = 185 } = {}) {
+    function buildInlineTargetReconstructionHtml(pat, {
+      cardKey = 'default',
+      title = 'Target Reconstruction',
+      editOnclick = '',
+      size = 185,
+      actualScore = null,
+      sessionArrows = null,
+      setupId = null
+    } = {}) {
       const st = computeTargetStats(pat);
       const defaultZone = st.count > 0 ? clockToZoneIdx(st.centerClock) : 3;
       const viewState = getInlineTargetState(cardKey, defaultZone);
       const safeKey = escapeHtml(cardKey).replace(/'/g, "\\'");
       const isDiag = viewState.tab === 'diagnostic';
+      const showCS = viewState.showCenterShot !== false;
+
+      const proj = computeCenteredProjection(pat, {
+        actualScore: (Number(sessionArrows) > 0 && Number(actualScore) > 0) ? Number(actualScore) : undefined,
+        sessionArrows: Number(sessionArrows) > 0 ? Number(sessionArrows) : undefined
+      });
+      const setupObj = setupId && hubGear && Array.isArray(hubGear.setup_profiles)
+        ? hubGear.setup_profiles.find(sp => sp.setup_id === setupId)
+        : null;
+      const effectiveBow = viewState.bowStyle || inferBowStyleFromSetup(setupObj);
+      const coach = buildCenterShotCoaching(proj, {
+        bowStyle: effectiveBow,
+        barebowAim: analyticsCenterShotAim || 'stringwalk',
+        hand: viewState.hand || 'RH',
+        distanceM: analyticsCenterShotDist || 18,
+        faceType: pat.face_type
+      });
 
       const hvLabel = st.hvRatio > 1.15
         ? `H–L ${st.hvRatio.toFixed(1)}× wider`
@@ -10490,6 +10871,11 @@
 
       const tabActive = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-emerald-500/40 transition whitespace-nowrap';
       const tabIdle = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition whitespace-nowrap';
+      const csBtnCls = showCS
+        ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 transition'
+        : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-white transition';
+      const bowOnCls = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-sky-300';
+      const bowOffCls = 'px-1.5 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white';
 
       const p50r = st.percentiles ? st.percentiles.p50 : 0;
       const p90r = st.percentiles ? st.percentiles.p90 : 0;
@@ -10499,7 +10885,12 @@
         : `
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-3.5 items-center">
             <div class="flex flex-col items-center gap-1.5">
-              ${buildTargetSvgMarkup(pat, { size, zoomed: true, pins: true, heat: true, center: true, clock: true, groupingLabels: true })}
+              ${buildTargetSvgMarkup(pat, { size, zoomed: true, pins: true, heat: true, center: true, clock: true, groupingLabels: true, showCenterShot: showCS })}
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <button type="button" onclick="toggleInlineCenterShot('${safeKey}')" class="${csBtnCls}">
+                  Center-Shot Overlay: ${showCS ? 'ON' : 'OFF'}
+                </button>
+              </div>
               ${st.count >= 2 ? `
                 <div class="flex items-center gap-2 text-[10px] text-slate-400">
                   <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span><span>P50</span></span>
@@ -10508,7 +10899,7 @@
               ` : ''}
             </div>
             <div class="space-y-2.5 min-w-0 text-xs">
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
                   <div class="text-[10px] text-slate-400">Group Center</div>
                   <div class="text-xs font-black text-white tabular-nums">${escapeHtml(formatClock(st.centerClock))}</div>
@@ -10519,6 +10910,21 @@
                   <div class="text-xs font-black text-emerald-400 tabular-nums">${st.count >= 2 ? `${p50r.toFixed(2)}r / ${p90r.toFixed(2)}r` : `${st.radius.toFixed(2)}r`}</div>
                   <div class="text-[10px] text-slate-400">${escapeHtml(hvLabel)}</div>
                 </div>
+                <div class="p-2 rounded-lg bg-slate-900 border ${proj.ptsGain > 0 ? 'border-emerald-500/40' : 'border-slate-800'}">
+                  <div class="text-[10px] text-slate-400">If Centered (Center-Shot)</div>
+                  <div class="text-xs font-black tabular-nums ${proj.ptsGain > 0 ? 'text-emerald-400' : 'text-slate-200'}">${proj.actualScore} → ${proj.adjustedScore}</div>
+                  <div class="text-[10px] font-bold tabular-nums ${proj.ptsGain > 0 ? 'text-emerald-300' : 'text-slate-400'}">${proj.ptsGain > 0 ? `+${proj.ptsGain} pts (+${proj.improvementPct.toFixed(1)}%)` : '+0.0%'}</div>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="text-[11px] font-bold text-sky-300">Center-Shot Quick Fix · ${escapeHtml(coach.bowLabel)}</span>
+                  <div class="inline-flex bg-slate-950 p-0.5 rounded border border-slate-800">
+                    <button type="button" onclick="setInlineCenterShotBow('${safeKey}', 'olympic')" class="${effectiveBow === 'olympic' ? bowOnCls : bowOffCls}">Olympic</button>
+                    <button type="button" onclick="setInlineCenterShotBow('${safeKey}', 'barebow')" class="${effectiveBow === 'barebow' ? bowOnCls : bowOffCls}">Barebow</button>
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(coach.shortSummary)}</p>
               </div>
               ${pat.summary ? `<p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(pat.summary)}</p>` : ''}
               ${pat.coaching_note ? `<div class="text-[11px] text-slate-200"><span class="font-bold text-emerald-300">Coaching cue: </span>${escapeHtml(pat.coaching_note)}</div>` : ''}
@@ -10580,7 +10986,10 @@
                 cardKey: `lb_${ev.id}_${p.id}`,
                 title: participants.length > 1 ? `${p.name} · Target Reconstruction` : 'Target Reconstruction',
                 editOnclick: editCall,
-                size: 195
+                size: 195,
+                actualScore: p.running_total,
+                sessionArrows: p.arrows_shot,
+                setupId: p.setup_id || null
               })}
             </div>
           `;
@@ -10623,7 +11032,10 @@
           cardKey: `sc_${evId}_${participant.id}`,
           title: 'Target Reconstruction',
           editOnclick: 'openScorecardTargetModal()',
-          size: 175
+          size: 175,
+          actualScore: participant.running_total,
+          sessionArrows: participant.arrows_shot,
+          setupId: participant.setup_id || null
         });
       } else {
         previewEl.innerHTML = `

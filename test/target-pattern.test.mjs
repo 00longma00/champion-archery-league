@@ -11,6 +11,10 @@ import {
   xyToClock,
   formatClock,
   computeTargetStats,
+  ringToScoreValue,
+  computeCenteredProjection,
+  inferBowStyleFromSetup,
+  buildCenterShotCoaching,
   clockToZoneIdx,
   getDiagnosticZone,
   buildGroupingCirclesMarkup,
@@ -297,5 +301,89 @@ test("buildGroupingCirclesMarkup and buildTargetSvgMarkup render clipped P50 and
   const thumbSvg = buildTargetSvgMarkup(parsed, { size: 64 });
   assert.equal(thumbSvg.includes('data-grouping-ring="p50"'), false);
 });
+
+test("ringToScoreValue maps USAA and NFAA rings accurately", () => {
+  assert.equal(ringToScoreValue("X", "USAA_SINGLE"), 10);
+  assert.equal(ringToScoreValue("9", "USAA_SINGLE"), 9);
+  assert.equal(ringToScoreValue("M", "USAA_SINGLE"), 0);
+  assert.equal(ringToScoreValue("X", "NFAA_BLUE_SINGLE"), 5);
+  assert.equal(ringToScoreValue("4", "NFAA_BLUE_SINGLE"), 4);
+  assert.equal(ringToScoreValue("10", "NFAA_BLUE_SINGLE"), 0);
+});
+
+test("computeCenteredProjection quantifies center-shot score gain, % improvement, and significance", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  // Tight off-center cluster around 4 o'clock -> centering recovers clear points
+  const proj = computeCenteredProjection(parsed, {
+    actualScore: 258,
+    sessionArrows: 30,
+    sessionCount: 3
+  });
+  assert.equal(proj.actualScore, 258);
+  assert.equal(proj.maxSessionScore, 300);
+  assert.ok(proj.adjustedScore > proj.actualScore);
+  assert.ok(proj.ptsGain > 0);
+  assert.equal(proj.totalPtsGainWindow, proj.ptsGain * 3);
+  assert.ok(proj.improvementPct > 0);
+  assert.equal(proj.isSignificant, true);
+  assert.ok(Math.abs((proj.posSharePct + proj.spreadSharePct) - 100) < 0.01);
+
+  // centerFactor = 0 produces zero gain
+  const zeroShift = computeCenteredProjection(parsed, {
+    actualScore: 258,
+    sessionArrows: 30,
+    centerFactor: 0
+  });
+  assert.equal(zeroShift.ptsGain, 0);
+  assert.equal(zeroShift.adjustedScore, 258);
+
+  // Well-centered wide group triggers statistical guardrail (isSignificant === false)
+  const centeredWide = [
+    { rx: -1.6, ry: -1.2 }, { rx: 1.6, ry: -1.1 },
+    { rx: -1.5, ry: 1.2 }, { rx: 1.5, ry: 1.1 },
+    { rx: 0.1, ry: -1.7 }, { rx: -0.1, ry: 1.7 }
+  ];
+  const wideProj = computeCenteredProjection(centeredWide, { actualScore: 255, sessionArrows: 30 });
+  assert.equal(wideProj.isSignificant, false);
+  assert.equal(wideProj.confidenceLabel, "Centered — Train Spread");
+});
+
+test("inferBowStyleFromSetup distinguishes Olympic Recurve and Barebow loadouts", () => {
+  assert.equal(inferBowStyleFromSetup({ name: "Olympic Recurve 18m", weights_desc: '30" long rod + v-bar' }), "olympic");
+  assert.equal(inferBowStyleFromSetup({ name: "Indoor Primary · Barebow 18m", notes: "18m crawl: 18mm" }), "barebow");
+  assert.equal(inferBowStyleFromSetup(null), "barebow");
+});
+
+test("buildCenterShotCoaching provides accurate Olympic Recurve and Barebow (RH/LH) instructions", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern; // grouped low-right (~4:00)
+  const proj = computeCenteredProjection(parsed, { actualScore: 258, sessionArrows: 30 });
+
+  // Olympic Recurve follows the arrow: low-right -> move pin DOWN and RIGHT
+  const oly = buildCenterShotCoaching(proj, { bowStyle: "olympic", hand: "RH", distanceM: 18 });
+  assert.equal(oly.isSignificant, true);
+  assert.match(oly.shortSummary, /DOWN/i);
+  assert.match(oly.shortSummary, /RIGHT/i);
+
+  // Barebow Stringwalking RH low-right -> shorten crawl (UP) and stiffen plunger (CW)
+  const bbRh = buildCenterShotCoaching(proj, { bowStyle: "barebow", barebowAim: "stringwalk", hand: "RH", distanceM: 18 });
+  assert.match(bbRh.steps[0].action, /Shorten crawl \(UP/i);
+  assert.match(bbRh.steps[1].action, /Stiffen CW/i);
+
+  // Barebow Stringwalking LH low-right -> horizontal plunger direction mirrors to Soften CCW
+  const bbLh = buildCenterShotCoaching(proj, { bowStyle: "barebow", barebowAim: "stringwalk", hand: "LH", distanceM: 18 });
+  assert.match(bbLh.steps[1].action, /Soften CCW/i);
+
+  // Barebow Gap shooting low-right -> aim HIGHER
+  const bbGap = buildCenterShotCoaching(proj, { bowStyle: "barebow", barebowAim: "gap", hand: "RH", distanceM: 18 });
+  assert.match(bbGap.steps[0].action, /Aim HIGHER/i);
+});
+
+test("buildTargetSvgMarkup renders center-shot simulated pins and shift vector when showCenterShot is true", () => {
+  const parsed = parseTargetPatternText(SAMPLE_AI_REPLY).pattern;
+  const svg = buildTargetSvgMarkup(parsed, { size: 200, showCenterShot: true });
+  assert.ok(svg.includes('data-centershot-pin="1"'));
+  assert.ok(svg.includes('data-centershot-vector="1"'));
+});
+
 
 
