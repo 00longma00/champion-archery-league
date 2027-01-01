@@ -12,15 +12,15 @@ import { ACTIVE_AVATAR_THEME } from './archer-avatars.js?v=20261226';
 
 export const ACTIVE_SITE_THEME = ACTIVE_AVATAR_THEME;
 
-// Eastern Time timeline for the NYC 2027 Times Square ball drop.
+// Pacific Standard Time (PST, UTC-8) timeline for the NYC 2027 Times Square ball drop.
 export const NYC2027_TIMELINE = {
-  WEEK_START: Date.UTC(2026, 11, 26, 5, 0, 0),   // Dec 26, 2026 00:00 ET
-  NYE_RAISE: Date.UTC(2026, 11, 31, 23, 0, 0),   // Dec 31, 2026 18:00 ET (ball raised)
-  FINAL_MINUTE: Date.UTC(2027, 0, 1, 4, 59, 0),  // Dec 31, 2026 23:59:00 ET
-  FINAL_TEN: Date.UTC(2027, 0, 1, 4, 59, 50),    // Dec 31, 2026 23:59:50 ET
-  MIDNIGHT: Date.UTC(2027, 0, 1, 5, 0, 0),       // Jan 1, 2027 00:00:00 ET
+  WEEK_START: Date.UTC(2026, 11, 26, 8, 0, 0),   // Dec 26, 2026 00:00 PST
+  NYE_RAISE: Date.UTC(2027, 0, 1, 2, 0, 0),      // Dec 31, 2026 18:00 PST (ball raised)
+  FINAL_MINUTE: Date.UTC(2027, 0, 1, 7, 59, 0),  // Dec 31, 2026 23:59:00 PST
+  FINAL_TEN: Date.UTC(2027, 0, 1, 7, 59, 50),    // Dec 31, 2026 23:59:50 PST
+  MIDNIGHT: Date.UTC(2027, 0, 1, 8, 0, 0),       // Jan 1, 2027 00:00:00 PST
   REPLAY_DURATION_SEC: 10,
-  DROP_SEEN_STORAGE_KEY: 'cal_nyc2027_drop_seen'
+  DROP_SEEN_STORAGE_KEY: 'cal_nyc2027_drop_seen_pst'
 };
 
 const CORNER_DECORATIONS = {
@@ -134,7 +134,7 @@ export function computeNycDropProgress(nowMs, timeline = NYC2027_TIMELINE) {
   return 1;
 }
 
-// Format time remaining until Midnight ET, or null once New Year 2027 has arrived.
+// Format time remaining until Midnight PST, or null once New Year 2027 has arrived.
 export function formatNycCountdown(nowMs, timeline = NYC2027_TIMELINE) {
   const left = timeline.MIDNIGHT - nowMs;
   if (left <= 0) return null;

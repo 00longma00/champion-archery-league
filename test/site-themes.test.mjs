@@ -45,8 +45,9 @@ test('getSiteTheme resolves nyc_2027, christmas, and safely falls back to defaul
   assert.equal(getSiteTheme('nonexistent_theme'), SITE_THEMES.default);
 });
 
-test('computeNycDropProgress increases monotonically toward midnight ET', () => {
+test('computeNycDropProgress increases monotonically toward midnight PST', () => {
   const t = NYC2027_TIMELINE;
+  assert.equal(t.MIDNIGHT, Date.UTC(2027, 0, 1, 8, 0, 0));
   assert.equal(computeNycDropProgress(t.WEEK_START - 1000), 0);
   assert.equal(computeNycDropProgress(t.WEEK_START), 0);
   assert.ok(Math.abs(computeNycDropProgress(t.NYE_RAISE) - 0.2) < 1e-9);
@@ -55,6 +56,11 @@ test('computeNycDropProgress increases monotonically toward midnight ET', () => 
   assert.ok(Math.abs(computeNycDropProgress(t.MIDNIGHT - 5000) - 0.775) < 1e-9);
   assert.equal(computeNycDropProgress(t.MIDNIGHT), 1);
   assert.equal(computeNycDropProgress(t.MIDNIGHT + 86400000), 1);
+
+  // At 23:35:00 PST on Dec 31, 2026 (07:35:00 UTC on Jan 1, 2027), ball has not dropped yet
+  const lateNyePst = Date.UTC(2027, 0, 1, 7, 35, 0);
+  assert.equal(formatNycCountdown(lateNyePst), '00:25:00');
+  assert.equal(computeNycDropState({ nowMs: lateNyePst }).mode, 'pre_midnight');
 });
 
 test('formatNycCountdown formats countdown before midnight and returns null after', () => {
