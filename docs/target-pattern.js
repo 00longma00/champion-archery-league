@@ -1080,18 +1080,18 @@ export const GROUPING_CIRCLE_STYLES = {
   p50: {
     key: "p50",
     label: "P50",
-    stroke: "#10b981",
-    fill: "rgba(16,185,129,0.16)",
+    stroke: "#e879f9",
+    fill: "rgba(217,70,239,0.15)",
     dash: "",
-    strokeWidth: 2.0
+    strokeWidth: 2.4
   },
   p90: {
     key: "p90",
     label: "P90",
-    stroke: "#f97316",
-    fill: "rgba(249,115,22,0.06)",
+    stroke: "#fb923c",
+    fill: "rgba(249,115,22,0.08)",
     dash: "5 3.5",
-    strokeWidth: 1.8
+    strokeWidth: 2.1
   }
 };
 
@@ -1125,6 +1125,8 @@ export function buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, options = {}) 
   for (const { style, radiusRings } of items) {
     const rPx = Math.max(4, radiusRings * pxPerRing);
     const dashAttr = style.dash ? ` stroke-dasharray="${style.dash}"` : "";
+    const haloW = (style.strokeWidth + 2.2).toFixed(1);
+    circles += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${rPx.toFixed(1)}" fill="none" stroke="#0f172a" stroke-opacity="0.82" stroke-width="${haloW}"${dashAttr}${pointerNone}/>`;
     circles += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${style.fill}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}"${dashAttr} data-grouping-ring="${style.key}"${pointerNone}/>`;
   }
 
@@ -1136,8 +1138,8 @@ export function buildGroupingCirclesMarkup(st, cx, cy, pxPerRing, options = {}) 
       const ang = labelAngles[idx % labelAngles.length];
       const lx = Math.max(20, Math.min(vb - 20, mx + rPx * Math.cos(ang)));
       const ly = Math.max(14, Math.min(vb - 14, my + rPx * Math.sin(ang)));
-      labels += `<rect x="${(lx - 14).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="28" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.88" stroke="${style.stroke}" stroke-width="1"${pointerNone}/>`;
-      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff"${pointerNone}>${style.label}</text>`;
+      labels += `<rect x="${(lx - 14).toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="28" height="15" rx="4.5" fill="#0f172a" fill-opacity="0.94" stroke="${style.stroke}" stroke-width="1.3"${pointerNone}/>`;
+      labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff"${pointerNone}>${style.label}</text>`;
     });
   }
 
@@ -1178,7 +1180,7 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   if (csActive) {
     body += `<defs>`
       + `<clipPath id="${csClipId}"><circle cx="${cx}" cy="${cy}" r="${(outerPx + 5).toFixed(1)}"/></clipPath>`
-      + `<marker id="${csArrowId}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b"/></marker>`
+      + `<marker id="${csArrowId}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/></marker>`
       + `</defs>`;
   }
 
@@ -1205,11 +1207,11 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
   // Soft heatmap layer
   if (showHeat) {
     for (const p of st.pts) {
-      body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${(0.75 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.16)"/>`;
+      body += `<circle cx="${(cx + p.rx * pxPerRing).toFixed(1)}" cy="${(cy + p.ry * pxPerRing).toFixed(1)}" r="${(0.75 * pxPerRing).toFixed(1)}" fill="rgba(217,70,239,0.12)"/>`;
     }
   }
 
-  // Concentric P50/P90 grouping circles & Group Center crosshair
+  // Concentric P50/P90 grouping circles (Actual: Magenta P50 / Orange P90) & Group Center crosshair
   if (showCenter && st.count > 0) {
     const mx = cx + st.meanX * pxPerRing;
     const my = cy + st.meanY * pxPerRing;
@@ -1221,23 +1223,25 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
           viewBoxSize: vb,
           showLabels: showGroupingLabels && !csActive
         });
-        body += csActive ? `<g opacity="0.38">${grpMarkup}</g>` : grpMarkup;
+        body += csActive ? `<g opacity="0.62">${grpMarkup}</g>` : grpMarkup;
       }
       if (!csActive) {
-        body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
-        body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#059669" stroke-width="2.2"/>`;
+        body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#0f172a" stroke-width="4.2"/>`;
+        body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#0f172a" stroke-width="4.2"/>`;
+        body += `<line x1="${(mx - 7).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 7).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#e879f9" stroke-width="2.2"/>`;
+        body += `<line x1="${mx.toFixed(1)}" y1="${(my - 7).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 7).toFixed(1)}" stroke="#e879f9" stroke-width="2.2"/>`;
       }
     } else {
       if (csActive && st.offset > 0.35) {
-        body += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${cx}" y2="${cy}" stroke="#10b981" stroke-width="2"/>`;
+        body += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${cx}" y2="${cy}" stroke="#06b6d4" stroke-width="2"/>`;
       }
-      body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="${csActive ? "#f59e0b" : "#10b981"}" stroke="#ffffff" stroke-width="1.5"/>`;
+      body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="${csActive ? "#f59e0b" : "#e879f9"}" stroke="#0f172a" stroke-width="1.4"/>`;
     }
   }
 
   // Arrow pins (actual)
   if (showPins) {
-    const pinOpacity = csActive && size > 80 ? ' fill-opacity="0.38" stroke-opacity="0.38"' : "";
+    const pinOpacity = csActive && size > 80 ? ' fill-opacity="0.42" stroke-opacity="0.42"' : "";
     for (const p of st.pts) {
       const px = cx + p.rx * pxPerRing;
       const py = cy + p.ry * pxPerRing;
@@ -1245,7 +1249,7 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
     }
   }
 
-  // Center-Shot simulated overlay (shifted group + P50/P90 + MPI shift vector)
+  // Center-Shot simulated overlay (Centered: Cyan P50 / Emerald P90 + Cyan pins + Amber shift vector)
   if (csActive && size > 80) {
     const mx = cx + st.meanX * pxPerRing;
     const my = cy + st.meanY * pxPerRing;
@@ -1254,23 +1258,28 @@ export function buildTargetSvgMarkup(pattern, options = {}) {
     let csBody = "";
     if (showGrouping && st.count >= 2 && st.percentiles) {
       if (st.percentiles.p90 > 0) {
-        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, st.percentiles.p90 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-dasharray="5 3" stroke-width="1.7"/>`;
+        const r90 = Math.max(4, st.percentiles.p90 * pxPerRing).toFixed(1);
+        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r90}" fill="none" stroke="#0f172a" stroke-opacity="0.82" stroke-dasharray="5 3" stroke-width="4.2"/>`;
+        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r90}" fill="rgba(16,185,129,0.08)" stroke="#34d399" stroke-dasharray="5 3" stroke-width="2.1"/>`;
       }
       if (st.percentiles.p50 > 0) {
-        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, st.percentiles.p50 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.20)" stroke="#059669" stroke-width="2.0"/>`;
+        const r50 = Math.max(4, st.percentiles.p50 * pxPerRing).toFixed(1);
+        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50}" fill="none" stroke="#0f172a" stroke-opacity="0.85" stroke-width="4.6"/>`;
+        csBody += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50}" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2.4"/>`;
       }
     }
     if (showPins) {
       for (const p of st.pts) {
         const sx = cx + (p.rx - centerFactor * st.meanX) * pxPerRing;
         const sy = cy + (p.ry - centerFactor * st.meanY) * pxPerRing;
-        csBody += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${pinRadius}" fill="#10b981" stroke="#ffffff" stroke-width="1.3" data-centershot-pin="1"/>`;
+        csBody += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${pinRadius}" fill="#06b6d4" stroke="#0f172a" stroke-width="1.3" data-centershot-pin="1"/>`;
       }
     }
     if (Math.hypot(mx - smx, my - smy) > 7) {
-      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#${csArrowId})" data-centershot-vector="1"/>`;
+      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#0f172a" stroke-opacity="0.82" stroke-width="4.6"/>`;
+      csBody += `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#${csArrowId})" data-centershot-vector="1"/>`;
     }
-    csBody += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.3"/>`;
+    csBody += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5"/>`;
     body += `<g clip-path="url(#${csClipId})">${csBody}</g>`;
   }
 

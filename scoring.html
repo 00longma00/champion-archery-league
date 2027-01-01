@@ -2926,7 +2926,7 @@
       isNfaaFace,
       filterRecentTargetSessions,
       analyzeTargetTrend
-    } from './target-pattern.js?v=20270101a';
+    } from './target-pattern.js?v=20270101b';
     import {
       DEFAULT_ARROW_IDS,
       COMPARE_PALETTE,
@@ -10246,7 +10246,7 @@
       if (csActive) {
         body += `<defs>`
           + `<clipPath id="ana-cs-clip"><circle cx="${cx}" cy="${cy}" r="${outerPx + 5}"/></clipPath>`
-          + `<marker id="ana-cs-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b"/></marker>`
+          + `<marker id="ana-cs-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/></marker>`
           + `</defs>`;
       }
       body += ringsMarkup;
@@ -10257,7 +10257,7 @@
       }
 
       if (showArrows) {
-        const actOp = csActive ? '0.35' : (isSingleDay ? '0.9' : '0.78');
+        const actOp = csActive ? '0.40' : (isSingleDay ? '0.9' : '0.78');
         for (const item of sessionStats) {
           const pinFill = isSingleDay ? '#0f172a' : item.color;
           for (const p of item.stats.pts) {
@@ -10273,7 +10273,7 @@
           viewBoxSize: 300,
           showLabels: !csActive
         });
-        body += csActive ? `<g opacity="0.38">${grpSvg}</g>` : grpSvg;
+        body += csActive ? `<g opacity="0.62">${grpSvg}</g>` : grpSvg;
       }
 
       if (csActive) {
@@ -10284,23 +10284,28 @@
         let csLayer = '';
         if (showGroups && agg.count >= 2 && agg.percentiles) {
           if (agg.percentiles.p90 > 0) {
-            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, agg.percentiles.p90 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-dasharray="5 3" stroke-width="1.8"/>`;
+            const r90 = Math.max(4, agg.percentiles.p90 * pxPerRing).toFixed(1);
+            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r90}" fill="none" stroke="#0f172a" stroke-opacity="0.82" stroke-dasharray="5 3" stroke-width="4.2"/>`;
+            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r90}" fill="rgba(16,185,129,0.08)" stroke="#34d399" stroke-dasharray="5 3" stroke-width="2.1"/>`;
           }
           if (agg.percentiles.p50 > 0) {
-            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${Math.max(4, agg.percentiles.p50 * pxPerRing).toFixed(1)}" fill="rgba(16,185,129,0.20)" stroke="#059669" stroke-width="2.1"/>`;
+            const r50 = Math.max(4, agg.percentiles.p50 * pxPerRing).toFixed(1);
+            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50}" fill="none" stroke="#0f172a" stroke-opacity="0.85" stroke-width="4.6"/>`;
+            csLayer += `<circle cx="${smx.toFixed(1)}" cy="${smy.toFixed(1)}" r="${r50}" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2.4"/>`;
           }
         }
         if (showArrows) {
           for (const item of sessionStats) {
-            const pinFill = isSingleDay ? '#10b981' : item.color;
+            const pinFill = isSingleDay ? '#06b6d4' : item.color;
             for (const p of item.stats.pts) {
               const sx = cx + (p.rx - csAlpha * agg.meanX) * pxPerRing;
               const sy = cy + (p.ry - csAlpha * agg.meanY) * pxPerRing;
-              csLayer += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${isSingleDay ? '3.8' : '3.4'}" fill="${pinFill}" stroke="#ffffff" stroke-width="1.2"/>`;
+              csLayer += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${isSingleDay ? '3.8' : '3.4'}" fill="${pinFill}" stroke="${isSingleDay ? '#0f172a' : '#ffffff'}" stroke-width="1.2"/>`;
             }
           }
         }
         if (Math.hypot(amx - smx, amy - smy) > 8) {
+          csLayer += `<line x1="${amx.toFixed(1)}" y1="${amy.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#0f172a" stroke-opacity="0.82" stroke-width="4.8"/>`;
           csLayer += `<line x1="${amx.toFixed(1)}" y1="${amy.toFixed(1)}" x2="${smx.toFixed(1)}" y2="${smy.toFixed(1)}" stroke="#f59e0b" stroke-width="2.6" marker-end="url(#ana-cs-arrow)"/>`;
         }
         body += `<g clip-path="url(#ana-cs-clip)">${csLayer}</g>`;
@@ -10312,17 +10317,21 @@
           const mx = cx + st.meanX * pxPerRing;
           const my = cy + st.meanY * pxPerRing;
           if (csActive) {
-            body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>`;
+            body += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.8" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5"/>`;
           } else {
-            body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
-            body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+            body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#0f172a" stroke-width="4.4"/>`;
+            body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#0f172a" stroke-width="4.4"/>`;
+            body += `<line x1="${(mx - 8).toFixed(1)}" y1="${my.toFixed(1)}" x2="${(mx + 8).toFixed(1)}" y2="${my.toFixed(1)}" stroke="#e879f9" stroke-width="2.4"/>`;
+            body += `<line x1="${mx.toFixed(1)}" y1="${(my - 8).toFixed(1)}" x2="${mx.toFixed(1)}" y2="${(my + 8).toFixed(1)}" stroke="#e879f9" stroke-width="2.4"/>`;
           }
         } else {
           if (showGroups && agg.count > 0 && !csActive) {
             const amx = cx + agg.meanX * pxPerRing;
             const amy = cy + agg.meanY * pxPerRing;
-            body += `<line x1="${(amx - 6).toFixed(1)}" y1="${amy.toFixed(1)}" x2="${(amx + 6).toFixed(1)}" y2="${amy.toFixed(1)}" stroke="#059669" stroke-width="2"/>`;
-            body += `<line x1="${amx.toFixed(1)}" y1="${(amy - 6).toFixed(1)}" x2="${amx.toFixed(1)}" y2="${(amy + 6).toFixed(1)}" stroke="#059669" stroke-width="2"/>`;
+            body += `<line x1="${(amx - 6).toFixed(1)}" y1="${amy.toFixed(1)}" x2="${(amx + 6).toFixed(1)}" y2="${amy.toFixed(1)}" stroke="#0f172a" stroke-width="4"/>`;
+            body += `<line x1="${amx.toFixed(1)}" y1="${(amy - 6).toFixed(1)}" x2="${amx.toFixed(1)}" y2="${(amy + 6).toFixed(1)}" stroke="#0f172a" stroke-width="4"/>`;
+            body += `<line x1="${(amx - 6).toFixed(1)}" y1="${amy.toFixed(1)}" x2="${(amx + 6).toFixed(1)}" y2="${amy.toFixed(1)}" stroke="#e879f9" stroke-width="2"/>`;
+            body += `<line x1="${amx.toFixed(1)}" y1="${(amy - 6).toFixed(1)}" x2="${amx.toFixed(1)}" y2="${(amy + 6).toFixed(1)}" stroke="#e879f9" stroke-width="2"/>`;
           }
           if (sessionStats.length > 1) {
             const d = sessionStats.map((item, idx) =>
@@ -10348,14 +10357,24 @@
       const p90r = agg.percentiles ? agg.percentiles.p90 : 0;
       const groupingLegendHtml = (showGroups && agg.count >= 2)
         ? `
-          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <span>P50 ${p50r.toFixed(2)}r</span>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/40 text-[10px] font-mono text-fuchsia-300">
+            <span class="w-2 h-2 rounded-full bg-fuchsia-400 inline-block"></span>
+            <span>Actual P50 ${p50r.toFixed(2)}r</span>
           </span>
-          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/10 border border-orange-500/30 text-[10px] font-mono text-orange-300">
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/15 border border-orange-400/40 text-[10px] font-mono text-orange-300">
             <span class="w-2 h-2 rounded-full bg-orange-400 inline-block"></span>
-            <span>P90 ${p90r.toFixed(2)}r</span>
+            <span>Actual P90 ${p90r.toFixed(2)}r</span>
           </span>
+          ${csActive ? `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-[10px] font-mono text-cyan-300">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span>
+              <span>Centered P50</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-mono text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span>Centered P90</span>
+            </span>
+          ` : ''}
         `
         : '';
 
@@ -10364,7 +10383,7 @@
         if (isSingleDay) {
           legendEl.innerHTML = `
             ${groupingLegendHtml}
-            <span class="w-full text-[10px] text-slate-400">${csActive ? 'Dark = actual hits · Emerald = center-shot simulated hits · Amber arrow = MPI shift.' : 'Solid emerald = P50 core (50% of arrows) · Dashed orange = P90 match group (90%).'}</span>
+            <span class="w-full text-[10px] text-slate-400">${csActive ? 'Magenta/Orange = actual P50/P90 · Cyan/Emerald = centered P50/P90 · Amber arrow = MPI shift.' : 'Solid magenta = P50 core (50% of arrows) · Dashed orange = P90 match group (90%).'}</span>
           `;
         } else {
           legendEl.innerHTML = sessionStats.map(item => {
@@ -10375,7 +10394,7 @@
                 <span>#${item.order} ${escapeHtml(String(item.session.date || '').slice(5))}</span>
               </button>
             `;
-          }).join('') + (groupingLegendHtml ? `<div class="w-full flex flex-wrap items-center gap-1.5 pt-1">${groupingLegendHtml}</div>` : '') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.${csActive ? ' Amber arrow = 14-day center-shot shift.' : ''}</span>`;
+          }).join('') + (groupingLegendHtml ? `<div class="w-full flex flex-wrap items-center gap-1.5 pt-1">${groupingLegendHtml}</div>` : '') + `<span class="w-full text-[10px] text-slate-500 pt-0.5">Tap any shoot chip above to diagnose that single day's form.${csActive ? ' Magenta/Orange = actual · Cyan/Emerald = centered · Amber arrow = shift.' : ''}</span>`;
         }
       }
 
@@ -10892,9 +10911,13 @@
                 </button>
               </div>
               ${st.count >= 2 ? `
-                <div class="flex items-center gap-2 text-[10px] text-slate-400">
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span><span>P50</span></span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-400 inline-block"></span><span>P90</span></span>
+                <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] text-slate-400">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-fuchsia-400 inline-block"></span><span>Actual P50</span></span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-400 inline-block"></span><span>Actual P90</span></span>
+                  ${showCS ? `
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span><span>Centered P50</span></span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span><span>Centered P90</span></span>
+                  ` : ''}
                 </div>
               ` : ''}
             </div>
